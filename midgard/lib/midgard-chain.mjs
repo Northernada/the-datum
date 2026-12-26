@@ -144,8 +144,8 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
     validAddress: (a) => {
       try { return a.startsWith("addr_test1") && Boolean(kit.paymentKeyHashFromAddress(a, 0)); } catch { return false; }
     },
-    /** Tokens the paper keeps with a record beside them. */
-    records: async () => (await midgard.utxosAt(address)).filter((u) => u.output.datum && tokens(u).length).map((u) => ({ tx: u.txHash, units: tokens(u).map(([k]) => k), datum: datumHex(u.output.datum) })),
+    /** Tokens kept with a record beside them, by the paper unless told otherwise. */
+    records: async (a = address) => (await midgard.utxosAt(a)).filter((u) => u.output.datum && tokens(u).length).map((u) => ({ tx: u.txHash, units: tokens(u).map(([k]) => k), datum: datumHex(u.output.datum) })),
     /** Rewrites the record kept beside one of the paper's own tokens, making the token the first time. Says how long Midgard took to accept it. */
     keep: async ({ name, datum }) => {
       const id = Buffer.from(name).toString("hex"), unit = policy + id, old = (await midgard.utxosAt(address)).find((u) => u.output.assets[unit] === 1n), lovelace = holding(datum), purse = await coins();

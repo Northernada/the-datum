@@ -53,6 +53,8 @@ export const approvedArt = async () => { try { const a = await (await fetch("gal
 export const ada = (lovelace) => (lovelace / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 2 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** A whole issue read back from Midgard: from this reader's copy, or the paper's own record. */
+export const paperFrom = async (kind, id) => { const w = kind === "mine" ? await open() : null; return call(kind === "mine" ? `/api/paper?unit=${encodeURIComponent(id)}${w ? `&address=${w.address}` : ""}` : `/api/paper?date=${encodeURIComponent(id)}`); };
 /** Everything the wallet holds: its pictures, its Datum and its address. */
 export const showWallet = async () => {
   const w = await open(); if (!w) return;
@@ -65,7 +67,7 @@ export const showWallet = async () => {
   const coin = el("img"); coin.src = "datum.svg"; coin.alt = ""; coin.width = coin.height = 44;
   const words = el("div", "", button("Show my 24 words", async () => { const list = await phraseFrom(w.entropy); words.replaceChildren(el("p", "Keep these private. Anyone who has them has your wallet."), el("ol.words", "", ...list.map((x, i) => el("li", "", el("b", String(i + 1)), x)))); }, true));
   body.replaceChildren(el("p", `${ada(p.ada * 1e6)} test ADA to spend`), el("div.coins", "", coin, el("p", p.tokens === 1 ? "1 Datum, the paper’s token" : `${p.tokens} Datum, the paper’s token`)),
-    ...(ours.length ? [el("div.owned", "", ...ours.map((u) => el("figure", "", el("div.frame", "", draw(u.datum)), el("figcaption", labelOf(u.datum)))))] : [el("p", "No pictures yet. Mint an issue and you get seven.")]),
+    ...(ours.length ? [el("div.owned", "", ...ours.map((u) => el("figure", "", el("div.frame", "", draw(u.datum)), el("figcaption", labelOf(u.datum)), ...(p.reads && u.datum.part === "cover" ? [button("Read the paper", () => { end(); location.hash = `mine/${u.unit}`; })] : []))))] : [el("p", "No pictures yet. Mint an issue and you get seven.")]),
     ...(others ? [el("p.meta", `And ${others} from elsewhere on Midgard.`)] : []), el("p", "Your address, which is safe to share:"), address, copy, words);
   const { explorer } = await call("/api/gallery").catch(() => ({}));
   if (/^https:/.test(explorer || "")) { const a = el("a", "See it on Midgard's explorer"); a.href = `${explorer}/address/${w.address}`; a.target = "_blank"; a.rel = "noopener"; copy.after(el("p", "", a)); }

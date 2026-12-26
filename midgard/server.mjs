@@ -35,7 +35,7 @@ await sets.load();
 const wire = new Wire({ mint, stateFile: demo ? null : here("./wire.json"), log: mint.log, ...(demo && { sources: [] }) });
 await wire.load();
 const sold = ({ datum, price, tx }) => { if (datum?.set) wire.sale({ tx, key: `sold-${datum.set}-${datum.n}-${new Date().toISOString().slice(0, 10)}`, kind: "arts", text: `${datum.title}, a print from The Arts, has found a new home for ${(price / 1e6).toLocaleString("en-GB")} test ADA.` }); };
-const market = new Market({ mint, till, sets, onSale: sold, stateFile: demo ? null : here("./starters.json"), starter: Number(env.STARTER_ADA ?? 30), perDay: Number(env.STARTERS_PER_DAY ?? 40) });
+const market = new Market({ mint, till, sets, onSale: sold, stateFile: demo ? null : here("./starters.json"), starter: Number(env.STARTER_ADA ?? 60), perDay: Number(env.STARTERS_PER_DAY ?? 25) });
 await market.load();
 const follow = () => mint.follow().catch((e) => mint.log(`Could not read the paper: ${e.message}`));
 await follow();
@@ -72,6 +72,7 @@ const server = createServer(async (req, res) => {
     if (path === "/api/issue" && mint.issues.has(q.get("date"))) return json(200, mint.view(q.get("date")));
     if (path === "/api/copy") return json(200, mint.copyOf(q.get("date"), q.get("address")));
     if (path === "/api/gallery") return json(200, { items: await market.wall(), explorer: mint.chain?.explorer ?? "" });
+    if (path === "/api/paper") return json(200, await market.paper({ date: q.get("date"), unit: q.get("unit"), address: q.get("address") }));
     if (path === "/api/wire") return json(200, await wire.view());
     if (path === "/api/art") { await sets.read(); const program = sets.program(q.get("set")); return program ? json(200, { program }) : json(404, { error: "That set is not on Midgard." }); }
     if (path === "/api/money") return json(200, await till.view());
