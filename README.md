@@ -20,6 +20,7 @@ The contract cannot see orders that a matcher leaves out. The checker can. Anyon
 ## What is where
 
 - `contracts/`: the rules in Aiken, attack tests, and `mutants.py`, which breaks each rule in turn to prove a test notices
+- `site/`: the app. Orders can go in the next batch, wait at a price, or be spread over up to ten prices
 - `site/core/`: matching, checking, the exchange and the practice chain. The same code runs in the browser and on the server
 - `lib/`: the connection to Midgard, and an in-memory Midgard node for tests that runs its real validation
 - `scripts/rehearse.mjs`: every action, for real. Add `--offline` to use the in-memory node
