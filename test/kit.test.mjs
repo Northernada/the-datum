@@ -38,4 +38,5 @@ test("a paid mint is signed by the reader and the paper, and other payments by t
   log.length = 0; const keys = { pay: "11".repeat(28), stake: null }; await chain.send({ names: ["Rec"], datum: "00", listings: [{ name: "A", keys, price: 1_000_000n }, { name: "B", keys, price: 1_000_000n }] }, async () => {}).catch(() => {});
   const [{ mints, outs }] = log, p = "dd".repeat(28); assert.deepEqual(Object.keys(mints[0]).sort(), ["41", "42", "526563"]); assert.equal(outs.length, 3); assert.equal(outs[0].a, chain.address); assert.deepEqual(Object.keys(outs[0].v), ["lovelace", `${p}526563`]);
   assert.deepEqual(outs[1], { a: chain.market, v: { lovelace: 3_000_000n, [`${p}41`]: 1n } }); assert.equal(outs[2].v[`${p}42`], 1n);
+  log.length = 0; await chain.keep({ name: "W", datum: "00" }).catch(() => {}); assert.deepEqual(log[0].mints, [{ 57: 1n }]); assert.deepEqual(log[0].outs, [{ a: chain.address, v: { lovelace: 5_000_000n, [`${p}57`]: 1n } }]); assert.deepEqual(log[0].have, ["aa".repeat(28)]);
 });

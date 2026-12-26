@@ -50,7 +50,7 @@ if (!demo) {
 setInterval(() => till.sweep().catch((e) => mint.log(`Adverts: ${e.message}`)), demo ? 1000 : 30_000);
 setInterval(() => mint.sweep().catch((e) => mint.log(e.message)), demo ? 1000 : 30_000);
 
-if (demo || env.WIRE === "on") setInterval(() => wire.sweep().catch((e) => mint.log(`The Wire: ${e.message}`)), demo ? 1000 : 10_000);
+if (env.WIRE !== "off") setInterval(() => wire.sweep().catch((e) => mint.log(`The Wire: ${e.message}`)), demo ? 1000 : 10_000);
 setInterval(() => sets.sweep().catch((e) => mint.log(`Sets: ${e.message}`)), demo ? 1000 : 30_000);
 
 const TYPES = { svg: "image/svg+xml", css: "text/css", html: "text/html", js: "text/javascript", json: "application/json", woff: "font/woff" };

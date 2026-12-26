@@ -71,6 +71,7 @@ Everything on-chain runs on Midgard's Preprod test network, with test ADA:
 - **Early and final.** Midgard says yes to a transaction in about a second, then puts it in a block about every 15 minutes. Until then it can still be dropped, along with everything built on it. The mint keeps checking, records an issue again if its record is dropped, and lets a reader mint or claim starter ADA again.
 - **The gallery.** Readers buy pieces in The Arts and list them at `sell.html`, which the paper doesn't link to. A contract (`gallery/validators/gallery.ak`) holds each piece until someone pays the seller in full or the seller takes it back. The paper takes no fee and cannot touch a listing.
 - **The Datum token.** One comes with every mint.
+- **The Wire.** Short updates between issues: new votes, results, releases, epochs and gallery sales. Every sentence is a fixed one with facts filled in, so no AI writes them. One token, `TheDatum-Wire`, carries the latest twelve; the format is at the top of `midgard/lib/wire.mjs`. Set `WIRE=off` to stop it.
 - **The wallet.** The page makes a Midgard wallet in the reader's browser. Its key stays there. The mint prepares each transaction and the browser signs it, so readers trust the mint to prepare what the page says. That is fine for test ADA and not for real money.
 - **Starter ADA.** A new wallet can claim 30 test ADA once, up to 40 wallets a day. Change this with `STARTER_ADA` and `STARTERS_PER_DAY`.
 
