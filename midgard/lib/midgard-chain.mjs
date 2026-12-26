@@ -144,18 +144,21 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
     validAddress: (a) => {
       try { return a.startsWith("addr_test1") && Boolean(kit.paymentKeyHashFromAddress(a, 0)); } catch { return false; }
     },
-    /** Mints the NFTs in `names` together, with `datum`, to `to` (or to the paper itself). */
-    send: async ({ to = address, names, datum }, beforeSend) => {
-      const lovelace = holding(datum);
+    /** Tokens the paper keeps with a record beside them. */
+    records: async () => (await midgard.utxosAt(address)).filter((u) => u.output.datum && tokens(u).length).map((u) => ({ tx: u.txHash, units: tokens(u).map(([k]) => k), datum: datumHex(u.output.datum) })),
+    /** Mints the NFTs in `names` together, with `datum`, to `to` (or to the paper itself). Any in `listings` are minted straight into the gallery. */
+    send: async ({ to = address, names, datum, listings = [] }, beforeSend) => {
+      const lovelace = holding(datum), code = (n) => Buffer.from(n).toString("hex");
       const purse = await coins();
-      if (total(purse) < lovelace + KEEP_LOVELACE) throw Object.assign(new Error("The paper's wallet needs more test ADA."), { broke: true });
-      const minted = Object.fromEntries(names.map((n) => [Buffer.from(n).toString("hex"), 1n]));
-      const units = Object.fromEntries(Object.keys(minted).map((n) => [policy + n, 1n]));
+      if (total(purse) < lovelace + HOLD * BigInt(listings.length) + KEEP_LOVELACE) throw Object.assign(new Error("The paper's wallet needs more test ADA."), { broke: true });
+      const minted = Object.fromEntries([...names, ...listings.map((l) => l.name)].map((n) => [code(n), 1n]));
+      const units = Object.fromEntries(names.map((n) => [policy + code(n), 1n]));
       const expires = (await midgard.currentSlot()) + VALID_FOR_SLOTS;
-      const built = await midgard.newTx()
+      const start = midgard.newTx()
         .attach.NativeScript(policyScript)
         .mintAssets(policy, minted)
-        .pay.ToAddress(to, { lovelace, ...units }, { datum })
+        .pay.ToAddress(to, { lovelace, ...units }, { datum });
+      const built = await listings.reduce((t, l) => t.pay.ToContract(MARKET, listingData(l.keys, l.price), { lovelace: HOLD, [policy + code(l.name)]: 1n }), start)
         .validTo(expires)
         .complete({ presetWalletInputs: purse });
       const signed = await built.sign.withWallet().complete();

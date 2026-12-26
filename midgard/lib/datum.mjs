@@ -24,14 +24,15 @@ const head = (major, n) => {
   return b;
 };
 // Plutus data splits byte strings over 64 bytes into chunks.
-const bytes = (v) => {
+export const bytes = (v) => {
   const b = Buffer.from(v);
   if (b.length <= 64) return Buffer.concat([head(2, b.length), b]);
   const parts = [Buffer.from([0x5f])];
   for (let i = 0; i < b.length; i += 64) { const c = b.subarray(i, i + 64); parts.push(head(2, c.length), c); }
   return Buffer.concat([...parts, Buffer.from([0xff])]);
 };
-const constr = (...fields) => Buffer.concat([Buffer.from([0xd8, 0x79, 0x9f]), ...fields, Buffer.from([0xff])]).toString("hex");
+export const listOf = (...items) => Buffer.concat([Buffer.from([0x9f]), ...items, Buffer.from([0xff])]);
+export const constr = (...fields) => Buffer.concat([Buffer.from([0xd8, 0x79, 0x9f]), ...fields, Buffer.from([0xff])]).toString("hex");
 
 export const fingerprint = (issue) => createHash("sha256").update(recordOf(issue)).digest("hex");
 

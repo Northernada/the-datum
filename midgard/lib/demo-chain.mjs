@@ -7,7 +7,7 @@ import { hash28 } from "../../site/wallet.js";
 const own = (c) => sellerAddress({ seller: c.repeat(56), stake: null }, "preprod");
 export const demoWallets = { minting: own("a"), adverts: own("b") };
 export const demoChain = () => {
-  const policy = "d0".repeat(28), dropped = new Set(), sent = new Map(), purses = new Map(), wall = new Map(), coins = [], at = (a) => purses.get(a) ?? purses.set(a, { lovelace: 0n, units: [] }).get(a);
+  const policy = "d0".repeat(28), dropped = new Set(), sent = new Map(), purses = new Map(), wall = new Map(), records = [], coins = [], at = (a) => purses.get(a) ?? purses.set(a, { lovelace: 0n, units: [] }).get(a);
   const fail = (m) => { throw Object.assign(new Error(m), { plain: true, short: true }); };
   const signed = (address, needs, run) => {
     if (at(address).lovelace < needs) fail(`You need about ${Number(needs) / 1e6} test ADA for this and have ${Number(at(address).lovelace) / 1e6}.`);
@@ -22,11 +22,15 @@ export const demoChain = () => {
   return {
     demo: true, explorer: "", policy, address: "",
     validAddress: (a) => /^addr_test1[02-9ac-hj-np-z]{40,120}$/.test(a),
-    send: async ({ to, names }, beforeSend) => {
+    records: async () => records,
+    send: async ({ to, names, datum, listings = [] }, beforeSend) => {
       const tx = randomBytes(32).toString("hex");
       await beforeSend(tx, "0");
       await new Promise((r) => setTimeout(r, 300));
       sent.set(tx, createHash("sha256").update(tx).digest("hex").slice(0, 56));
+      const unit = (n) => policy + Buffer.from(n).toString("hex");
+      if (!to) records.push({ tx, units: names.map(unit), datum });
+      listings.forEach((l, i) => wall.set(`${tx}#${i + 1}`, { ref: `${tx}#${i + 1}`, assets: { lovelace: 3_000_000n, [unit(l.name)]: 1n }, datum: listingData(l.keys, l.price) }));
       at(to ?? "").units.push(...names.map((n) => policy + Buffer.from(n).toString("hex")));
     },
     outcome: async ({ tx }) => (sent.has(tx) ? "minted" : "failed"), refused: async ({ tx }) => dropped.has(tx), drop: (tx) => { sent.delete(tx); dropped.add(tx); },

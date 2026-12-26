@@ -6,8 +6,8 @@ import { keysOf, readData, readListing, sellerAddress } from "../../lib/gallery.
 
 const PARTS = { "": "cover", "-gov": "governance", "-cabal": "cabal", "-art": "gallery", "-figs": "figures", "-guest": "guest", "-back": "back" };
 export class Market {
-  constructor({ mint, till = null, stateFile = null, starter = 25, perDay = 40, now = Date.now, log = console.log }) {
-    Object.assign(this, { mint, till, stateFile, starter, perDay, now, log }); this.ready = new Map(); this.given = {}; this.cache = null;
+  constructor({ mint, till = null, sets = null, stateFile = null, starter = 25, perDay = 40, now = Date.now, log = console.log }) {
+    Object.assign(this, { mint, till, sets, stateFile, starter, perDay, now, log }); this.ready = new Map(); this.given = {}; this.cache = null;
   }
   async load() { if (this.stateFile) this.given = await readFile(this.stateFile, "utf8").then(JSON.parse, (e) => { if (e.code === "ENOENT") return {}; throw e; }); }
   async save() { if (this.stateFile) { await writeFile(`${this.stateFile}.tmp`, JSON.stringify(this.given), { mode: 0o600 }); await rename(`${this.stateFile}.tmp`, this.stateFile); } }
@@ -16,12 +16,13 @@ export class Market {
   get token() { return this.chain.policy + TOKEN.toString("hex"); }
   /** What a token shows, if the paper made it. */
   piece(unit) {
+    const made = this.sets?.piece(unit); if (made) return made;
     const m = unit.startsWith(this.chain.policy) && /^TheDatum-(\d{4}-\d\d-\d\d)-(\d{1,9})(-[a-z]+)?$/.exec(Buffer.from(unit.slice(56), "hex").toString()), part = m && PARTS[m[3] ?? ""], issue = m && this.mint.issues.get(m[1]);
     return part && issue ? { date: m[1], number: issue.number, copy: Number(m[2]), part, seed: issue.art.seed, ...(part === "cover" && { shapes: issue.cover.shapes }) } : null;
   }
   async wall() {
     if (this.cache && this.now() - this.cache.at < 4000) return this.cache.items;
-    const items = [];
+    const items = []; await this.sets?.read();
     for (const u of await this.chain.listings()) {
       const l = readListing(plain(readData(u.datum))), [unit, ...more] = Object.keys(u.assets).filter((k) => k !== "lovelace");
       if (l && unit && !more.length && u.assets[unit] === 1n) items.push({ ref: u.ref, unit, price: l.price, seller: sellerAddress(l, "preprod"), owner: l.owner, datum: this.piece(unit) });
@@ -30,7 +31,7 @@ export class Market {
   }
   async purse(address) {
     if (!keysOf(address)) throw plainly("That is not a Midgard test address.");
-    const { lovelace, units } = await this.chain.purse(address), g = this.given[address];
+    await this.sets?.read(); const { lovelace, units } = await this.chain.purse(address), g = this.given[address];
     // Starter ADA that never reached a block did not count.
     if (g && !g.block) {
       const block = g.tx && await this.chain.blockOf(g.tx).catch(() => null);

@@ -9,6 +9,7 @@ gallery/node_modules/
 midgard/starters.json*
 midgard/wallets.json
 midgard/payments.json*
+midgard/sets.json*
 midgard/.minting-wallet
 midgard/.adverts-wallet
 midgard/.rehearsed

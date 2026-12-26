@@ -5,6 +5,7 @@ import { connect } from "./connect.mjs";
 import { demoChain, demoWallets } from "./lib/demo-chain.mjs";
 import { Market } from "./lib/market.mjs";
 import { Mint } from "./lib/mint.mjs";
+import { loadSet, Sets } from "./lib/sets.mjs";
 import { Till } from "./lib/till.mjs";
 import { readWallets } from "./lib/wallets.mjs";
 
@@ -28,7 +29,9 @@ if (!Number.isInteger(mint.price) || mint.price < 2) { console.error("MINT_PRICE
 await mint.load();
 const till = new Till({ mint, wallets, stateFile: demo ? null : here("./payments.json") });
 await till.load();
-const market = new Market({ mint, till, stateFile: demo ? null : here("./starters.json"), starter: Number(env.STARTER_ADA ?? 30), perDay: Number(env.STARTERS_PER_DAY ?? 40) });
+const sets = new Sets({ mint, sets: [await loadSet("eras")], seller: wallets.minting, price: Number(env.SET_PRICE ?? 100), stateFile: demo ? null : here("./sets.json"), log: mint.log });
+await sets.load();
+const market = new Market({ mint, till, sets, stateFile: demo ? null : here("./starters.json"), starter: Number(env.STARTER_ADA ?? 30), perDay: Number(env.STARTERS_PER_DAY ?? 40) });
 await market.load();
 const follow = () => mint.follow().catch((e) => mint.log(`Could not read the paper: ${e.message}`));
 await follow();
@@ -42,6 +45,8 @@ if (!demo) {
 }
 setInterval(() => till.sweep().catch((e) => mint.log(`Adverts: ${e.message}`)), demo ? 1000 : 30_000);
 setInterval(() => mint.sweep().catch((e) => mint.log(e.message)), demo ? 1000 : 30_000);
+
+setInterval(() => sets.sweep().catch((e) => mint.log(`Sets: ${e.message}`)), demo ? 1000 : 30_000);
 
 const TYPES = { svg: "image/svg+xml", css: "text/css", html: "text/html", js: "text/javascript", json: "application/json", woff: "font/woff" };
 const ipHeader = env.CLIENT_IP_HEADER?.toLowerCase();
@@ -62,6 +67,7 @@ const server = createServer(async (req, res) => {
     if (path === "/api/issue" && mint.issues.has(q.get("date"))) return json(200, mint.view(q.get("date")));
     if (path === "/api/copy") return json(200, mint.copyOf(q.get("date"), q.get("address")));
     if (path === "/api/gallery") return json(200, { items: await market.wall(), explorer: mint.chain?.explorer ?? "" });
+    if (path === "/api/art") { await sets.read(); const program = sets.program(q.get("set")); return program ? json(200, { program }) : json(404, { error: "That set is not on Midgard." }); }
     if (path === "/api/money") return json(200, await till.view());
     if (path === "/api/purse") return json(200, await market.purse(q.get("address")));
     const desk = { "/api/start": (b, ip) => market.start(b.address, ip), "/api/prepare": (b) => market.prepare(b), "/api/finish": (b) => market.finish(b) }[path];

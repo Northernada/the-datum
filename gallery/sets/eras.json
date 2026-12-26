@@ -1,0 +1,11 @@
+{
+  "id": "Eras",
+  "title": "Cardano's Eras",
+  "pieces": [
+    { "id": "Byron", "title": "Byron", "when": "September 2017", "alt": "Seven ringed circles, each joined to all the others by bands of coloured lines." },
+    { "id": "Shelley", "title": "Shelley", "when": "July 2020", "alt": "One large ringed circle in a corner, with hundreds of smaller ones streaming away from it across the page." },
+    { "id": "Goguen", "title": "Goguen", "when": "September 2021", "alt": "Yellow bars joined by white uprights: a program that works out factorials, drawn as a diagram." },
+    { "id": "Basho", "title": "Basho", "when": "September 2022", "alt": "Seventeen drops in rows of five, seven and five, with their ripples crossing in green, white and red." },
+    { "id": "Voltaire", "title": "Voltaire", "when": "September 2024", "alt": "Curved rows of pink, white and blue seats around a single point, like a voting chamber." }
+  ]
+}
