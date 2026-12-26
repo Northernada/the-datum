@@ -1,0 +1,62 @@
+// Runs the exchange and serves the app:  node server.mjs [--practice]
+import { readFile, rename, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
+import { crowd, House } from "./site/core/crowd.js";
+import { ADA } from "./site/core/data.js";
+import { Exchange } from "./site/core/exchange.js";
+import { DOLLAR, MARKET, PracticeChain } from "./site/core/practice.js";
+
+const env = process.env, here = (p) => fileURLToPath(new URL(p, import.meta.url)), practice = process.argv.includes("--practice"), port = Number(env.PORT ?? 4190), log = (m) => console.log(`${new Date().toISOString().slice(0, 19)} ${m}`);
+const load = async (f, other) => JSON.parse(await readFile(here(f), "utf8").catch(() => JSON.stringify(other))), writing = new Map(), keep = (f, v) => { const text = JSON.stringify(v), next = (writing.get(f) ?? Promise.resolve()).then(async () => { await writeFile(`${here(f)}.new`, text); await rename(`${here(f)}.new`, here(f)); }).catch((e) => log(`Could not save ${f}: ${e.message}`)); writing.set(f, next); return next; };
+let x = null, chain = null, gifts = null, down = "The exchange is starting.";
+const GIFT = { ada: Number(env.GIFT_ADA ?? 60) * 1e6, dollars: 100e6 }, PER_DAY = Number(env.GIFTS_PER_DAY ?? 20);
+
+if (practice) {
+  chain = new PracticeChain(); x = new Exchange({ chain, market: MARKET, max: 40, log, names: { [DOLLAR]: "practice dollars" } }); await x.refresh(); const c = crowd({ exchange: x, chain, units: { base: ADA, quote: DOLLAR } }); setInterval(c.bot, 3500); setInterval(c.someone, 1100); setInterval(() => x.tick().catch((e) => log(e.message)), 500);
+} else {
+  const start = async () => {
+    try {
+      const { connect, secret } = await import("./lib/connect.mjs"); chain = await connect(); let m = await load("market.json", null);
+      if (!m) { m = { ...(await chain.open({ quote: chain.dollar, lot: 1_000_000, tick: 100, price: Math.round((await fair() ?? 263_000) / 100) * 100, gap: Number(env.GAP ?? 10) * 1000 })), quote: chain.dollar }; await keep("market.json", m); log(`Market opened: ${m.unit}`); }
+      const made = new Exchange({ chain, market: m.unit, max: Number(env.MAX_ORDERS ?? 40), log, history: await load("history.json", []), save: (v) => keep("history.json", v), names: { [chain.dollar]: "test dollars" } });
+      for (let i = 0; ; i++) { try { await made.refresh(); break; } catch (e) { if (i > 30) throw e; await new Promise((r) => setTimeout(r, 1000)); } }
+      x = made; gifts = await load("gifts.json", {}); down = null; log(`Connected to Midgard. Wallet: ${chain.address}`);
+      const beat = async () => { await x.tick().catch((e) => { x.trouble = e.message; log(e.message); }); setTimeout(beat, 1000); }; void beat(); setInterval(() => x.follow().catch(() => {}), 20_000);
+      if (env.HOUSE !== "off") await house(secret);
+    } catch (e) { down = "The exchange cannot reach Midgard. It tries again every minute."; log(`Not connected: ${e.code === "ERR_MODULE_NOT_FOUND" ? "Midgard's kit was not found. Set MIDGARD_SDK to its folder." : e.message}`); setTimeout(start, 60_000); }
+  };
+  void start();
+}
+/** The going price of real ADA, so the test market looks sensible. */
+async function fair() { try { const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=cardano&vs_currencies=usd", { signal: AbortSignal.timeout(10_000) }), p = (await r.json()).cardano?.usd; return p > .01 && p < 100 ? Math.round(p * 1e6) : null; } catch { return null; } }
+/** The exchange's own trader. It has its own wallet and uses the same doors as everyone else. */
+async function house(secret) {
+  const { entropyFrom, makeWallet, signerFrom } = await import("./site/wallet.js"), words = await secret("house-wallet", async () => (await makeWallet()).words.join(" ")), w = await signerFrom(await entropyFrom(words.split(" ")));
+  if (((await chain.purse(w.address))[ADA] ?? 0) < 100e6 && !x.orders.some((o) => o.owner === w.pay)) await chain.gift(w.address, { ada: 400e6, dollars: 1_000e6 });
+  let price = null, asked = 0; const send = async (r) => { const { id } = await x.prepare(r); return x.finish({ id, ...(await w.sign(id)) }); }, bot = new House({ exchange: x, address: w.address, send, options: { levels: 4, lots: 20, step: .002 }, fair: async (last) => { if (Date.now() - asked > 60_000) { asked = Date.now(); price = await fair() ?? price; } return price ?? last; } });
+  const turn = async () => { await bot.turn().catch((e) => log(`House: ${e.message}`)); setTimeout(turn, 15_000); }; void turn();
+}
+const gift = async (address, visitor) => {
+  const plain = (m) => Object.assign(new Error(m), { plain: true }); if (!chain.keysOf(address)) throw plain("That is not a test wallet address."); const day = new Date().toISOString().slice(0, 10), today = Object.values(gifts).filter((g) => g.day === day);
+  if (gifts[address]) throw plain("This wallet has already had its test money."); if (today.length >= PER_DAY || today.filter((g) => g.visitor === visitor).length >= 2) throw plain("No more test money today. Try again tomorrow."); if (await chain.balance() < GIFT.ada + 30e6) throw plain("The exchange has run out of test ADA to give away.");
+  gifts[address] = { day, visitor }; await keep("gifts.json", gifts); try { return { tx: await chain.gift(address, GIFT) }; } catch (e) { delete gifts[address]; await keep("gifts.json", gifts); throw e; }
+};
+
+const TYPES = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", woff: "font/woff" }, hits = new Map(); setInterval(() => hits.clear(), 10_000);
+const body = async (req) => { let n = 0; const p = []; for await (const c of req) { n += c.length; if (n > 2048) throw new Error("too large"); p.push(c); } return JSON.parse(Buffer.concat(p)) ?? {}; };
+createServer(async (req, res) => {
+  const { pathname: path, searchParams: q } = new URL(req.url, "http://x"), reply = (code, type, v) => { res.writeHead(code, { "content-type": type, "cache-control": "no-cache", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'" }); res.end(v); }, json = (code, v) => reply(code, "application/json", JSON.stringify(v));
+  try {
+    if (path.startsWith("/api/") && !x) return json(path === "/api/state" ? 200 : 503, path === "/api/state" ? { ready: false, trouble: down } : { error: down });
+    if (path === "/api/state") { const a = q.get("address"), keys = a ? chain.keysOf(a) : null; return json(200, { ...x.view(keys?.pay), ...(keys && { purse: await chain.purse(a) }), gifts: Boolean(gifts) }); }
+    const does = { "/api/prepare": (b) => x.prepare(b), "/api/finish": (b) => x.finish(b), "/api/gift": (b, ip) => gift(b.address, ip) }[path];
+    if (req.method === "POST" && does) {
+      if (!/^application\/json\b/.test(req.headers["content-type"] ?? "")) return json(415, { error: "json only" }); const ip = (env.CLIENT_IP_HEADER && req.headers[env.CLIENT_IP_HEADER]?.split(",").at(-1).trim()) || req.socket.remoteAddress, n = (hits.get(ip) ?? 0) + 1; hits.set(ip, n); if (n > 30) return json(429, { error: "Too fast. Wait a few seconds." });
+      return json(200, await does(await body(req), ip));
+    }
+    if (req.method !== "GET") return json(405, { error: "not allowed" }); const f = path === "/" ? "index.html" : path.slice(1);
+    if (/^(core\/|fonts\/)?[A-Za-z0-9-]+\.(html|js|css|svg|woff)$/.test(f)) { let v = await readFile(here(`site/${f}`)).catch(() => null); if (v && f === "index.html" && practice) v = v.toString().replace("{practice:false}", "{practice:true}"); if (v) return reply(200, `${TYPES[f.split(".").at(-1)]}; charset=utf-8`, v); }
+    return json(404, { error: "not found" });
+  } catch (e) { if (!e.plain) log(`${path}: ${e.message}`); if (!res.headersSent) json(e.plain ? 400 : 502, { error: e.plain ? e.message : "Midgard did not accept that. Please try again." }); }
+}).listen(port, "127.0.0.1", () => log(`Callover${practice ? " (practice)" : ""}: http://127.0.0.1:${port}`));

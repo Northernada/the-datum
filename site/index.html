@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Callover: ADA for dollars, one price for everyone</title>
+<meta name="description" content="A stablecoin order book on Midgard's test network. Orders settle together every few seconds, all at one price.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Callover</h1>
+  <p id="kind"></p>
+  <div id="account"></div>
+</header>
+<main>
+  <section id="call" aria-label="The market now">
+    <div class="price"><p id="price">$0.0000</p><p id="pair">for 1 ADA</p></div>
+    <p id="say" role="status">Opening the book.</p>
+  </section>
+  <section id="board" aria-label="Order board"><svg id="chart" role="img"></svg><p class="key"><span class="buy">Buyers</span><span class="sell">Sellers</span><span class="you">Your orders</span><span class="hint">Tap the board to set your price</span></p></section>
+  <form id="ticket" novalidate>
+    <fieldset class="sides"><legend class="off">Buy or sell</legend><label><input type="radio" name="side" value="buy" checked><span>Buy ADA</span></label><label><input type="radio" name="side" value="sell"><span>Sell ADA</span></label></fieldset>
+    <label for="lots">Amount</label><div class="field"><input id="lots" inputmode="numeric" autocomplete="off" value="100"><span>ADA</span></div>
+    <div class="quick" id="sizes"></div>
+    <label for="limit" id="limitname">Highest price you will pay</label><div class="field"><span>$</span><input id="limit" inputmode="decimal" autocomplete="off"><button type="button" id="down" aria-label="Lower the price by one step">−</button><button type="button" id="up" aria-label="Raise the price by one step">+</button></div>
+    <div class="quick" id="prices"></div>
+    <p id="sum"></p>
+    <button id="place">Place buy order</button>
+    <p id="note" role="alert"></p>
+  </form>
+  <section id="yours"><h2>Your orders</h2><div id="mine"></div><h2 id="dealt">Your trades</h2><div id="fills"></div></section>
+  <section id="past"><h2>Settled batches</h2><svg id="line" role="img"></svg><div id="batches"></div></section>
+  <details id="book"><summary>Every price on the book</summary><div id="levels"></div></details>
+  <details id="how"><summary>How it works</summary>
+    <p>Most exchanges match orders one after another, so the fastest trader wins. Callover collects orders for a few seconds, then settles them together at the one price where the most ADA changes hands.</p>
+    <p>You set a limit and never do worse than it. If the price comes out better, you get the better price. Orders exactly at the price share what is left in proportion to size.</p>
+    <p>Your funds sit in a contract that only opens for you, or for a batch that follows every rule. Whoever runs the matcher cannot take them. They could leave your order out of a batch, so each batch is checked against the whole book and anyone passed over is counted beside it.</p>
+    <p>A trade counts as accepted within a second or two, and is safe once it is in a block. Until then the network could still drop it.</p>
+  </details>
+</main>
+<footer><p id="foot"></p></footer>
+<dialog id="box"></dialog>
+<script>window.CALLOVER={practice:false}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
