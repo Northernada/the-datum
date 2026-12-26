@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>The Datum</title>
+<meta name="description" content="A twice-weekly Cardano newspaper: news, governance, figures and guest features.">
+<meta name="claude:search" content="The Datum is a twice-weekly broadsheet newspaper about Cardano, written and checked by AI from linked sources. Each issue has a lead story, news in brief, a governance section with the votes open now, figures on TVL, stablecoins, transactions and network fee revenue, a guest feature and small adverts. Similar to a crypto newsletter or a financial newspaper front page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Masthead;src:url(fonts/masthead.woff);font-display:swap}
+@font-face{font-family:Headline;src:url(fonts/headline.woff);font-weight:400 700;font-display:swap}
+@font-face{font-family:Text;src:url(fonts/text.woff);font-weight:400 700;font-display:swap}
+@font-face{font-family:Text;src:url(fonts/text-italic.woff);font-style:italic;font-display:swap}
+/* One set of sizes for the whole paper: section, feature, sub-heading, item, text, note. */
+:root{color-scheme:light;--paper:#f0eee9;--ink:#17161a;--soft:#56545a;--rule:#a5a29d;--red:#a81f1c;--gap:28px;--section:clamp(44px,6vw,72px);--feature:clamp(34px,4.4vw,52px);--sub:32px;--item:27px;--note:15px}
+*{box-sizing:border-box;min-width:0}html{background:#dcdad4}[hidden]{display:none!important}
+body{margin:0 auto;max-width:1240px;background:var(--paper);color:var(--ink);font:17px/1.42 Text,Georgia,serif;padding:14px clamp(16px,2.8vw,38px) 40px;overflow-x:clip}
+h1,h2,h3{font-family:Headline,"Times New Roman",serif;font-weight:700;line-height:1.04;margin:0;text-wrap:balance}p{margin:0}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:2px}a:hover{color:var(--red)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Masthead */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px}
+h1{font:clamp(64px,13.2vw,158px)/.95 Masthead,"Times New Roman",serif;text-align:center;padding:4px 0 17px;white-space:nowrap}
+.ear{font-size:var(--note);line-height:1.3;border:1px solid var(--ink);padding:10px 12px;width:178px;min-height:104px;display:flex;flex-direction:column;justify-content:center;text-align:center}.ear b{font:700 23px/1.05 Headline,serif;margin-bottom:4px}.ear:last-child{justify-self:end}
+.folio{display:grid;grid-template-columns:1fr auto 1fr;gap:0 12px;white-space:nowrap;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);padding:5px 0 4px;font-size:var(--note)}.folio span:last-child{text-align:right}
+/* Every section opens the same way: picture, name, one line, rule. */
+.sec{margin-top:38px}.breaker{display:block;width:100%;aspect-ratio:4/1;object-fit:cover;background:var(--ink)}
+.bar{border-bottom:3px solid var(--ink);padding:13px 0 11px}.bar h2{font-size:var(--section);line-height:1.06;letter-spacing:-.012em}.bar p{font-style:italic;color:var(--soft);margin-top:7px}
+.feature{padding:15px 0 18px}.feature>h3{font-size:var(--feature);margin-bottom:15px}.sub{font-size:var(--sub);border-block:1px solid var(--ink);padding:9px 0 8px}
+/* Long text runs in four columns, short pieces sit in three or four. The same hairlines divide both. */
+.copy{hyphens:auto;hyphenate-limit-chars:8 4 4}.copy p{orphans:2;widows:2}.copy p+p:not(.src){text-indent:1.15em}
+.feature .copy,.lead .copy{columns:4 230px;column-gap:var(--gap);column-rule:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:0 var(--gap);overflow:clip}.cols>*{position:relative;padding:14px 0 20px}
+.cols>*::before{content:"";position:absolute;inset:14px auto 14px calc(var(--gap)/-2);border-left:1px solid var(--rule)}.cols>*::after{content:"";position:absolute;inset:-1px calc(var(--gap)/-2) auto;border-top:1px solid var(--rule)}
+.cols h3{font-size:var(--item);margin-bottom:7px}.c4{--n:4}.c2{--n:2}.c1{--n:1}
+.src,.meta,.note,figcaption{font-size:var(--note);font-style:italic;color:var(--soft);line-height:1.35}.src{margin-top:9px;text-indent:0!important;hyphens:manual}
+@media(max-width:1000px){.c4{--n:2}.c3{--n:2}}@media(max-width:640px){.cols{--n:1}.breaker{aspect-ratio:5/2}.sec{margin-top:30px}}
+/* Front page */
+.front{padding-top:16px}.lead h2{font-size:clamp(44px,6.5vw,82px);line-height:1;letter-spacing:-.012em}.stand{font-size:22px;line-height:1.28;margin:10px 0 15px}
+.lead .copy>p:first-of-type::first-letter{font:700 64px/.78 Headline,serif;float:left;padding:6px 7px 0 0}
+figure{margin:0 0 15px}figure canvas{display:block;width:100%;height:auto}figcaption{padding-top:6px}
+.views{break-inside:avoid;border-block:1px solid var(--ink);padding:10px 0;margin-top:12px;hyphens:manual}.views h3{font-size:22px;margin-bottom:3px}.views p{text-indent:0!important}.views p+h3{margin-top:9px}
+@media(min-width:821px){.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 var(--gap)}.lead .stand{grid-row:2}.lead h2{grid-row:1}.lead{grid-template-rows:auto 1fr auto}.lead figure{grid-column:2;grid-row:1/span 2}.lead .copy{grid-column:1/-1}}
+.news{border-top:3px solid var(--ink);margin-top:20px}
+/* Ballot */
+.vote p{margin-top:7px}.gauge{position:relative;height:14px;border:1px solid var(--ink);margin-top:14px}.gauge i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.gauge u{position:absolute;top:-5px;bottom:-5px;border-left:3px solid var(--red)}
+/* Buttons and boxes */
+button,select,input{font:16px Text,serif;padding:11px 14px;min-height:44px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;max-width:100%}button{font:700 18px/1 Headline,serif;background:var(--ink);color:var(--paper);cursor:pointer}button.plain{background:none;color:var(--ink)}button:disabled{opacity:.55;cursor:default}
+.open{border:1px solid var(--ink);padding:20px;text-align:center;margin-top:16px;display:block;text-decoration:none}.open b{display:block;text-wrap:balance;font:700 var(--item)/1.05 Headline,serif;margin:0 0 6px}.open>span{display:block;max-width:42em;margin:auto;text-wrap:balance}.open small{font-size:var(--note);font-style:italic;color:var(--soft);display:block;margin-bottom:5px}
+/* Gallery */
+.wallbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding:14px 0 0}.wallbar>p{flex:1 1 20em}#galmsg{padding:8px 0}#galmsg:empty{display:none}
+.piece{display:flex;flex-direction:column}.frame{border:1px solid var(--ink);background:#fff;padding:10px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;margin-bottom:12px}.frame img{max-width:100%;max-height:100%;display:block}.piece h3{overflow-wrap:anywhere}.piece .price{font:700 var(--item)/1 Headline,serif;margin:auto 0 10px;padding-top:10px}
+/* Figures */
+.plot{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:172px;margin-top:26px;border-bottom:1px solid var(--ink);touch-action:pan-y;cursor:default}.col{position:relative;display:flex;flex-direction:column;justify-content:end;align-items:center}.col i{display:block;flex:none;width:calc(100% - 4px);max-width:34px;background:#8d8a86}.col.on i{background:var(--ink)}
+.col small{flex:none;font:14px/1 Text,serif;margin-bottom:4px;font-variant-numeric:tabular-nums}.col.down small{color:var(--red)}.col.on small{font-weight:700}.axis{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);font-size:14px;text-align:center;color:var(--soft);padding-top:4px}
+.c2.charts{--n:2}@media(max-width:700px){.c2.charts{--n:1}}.chartnote{border-top:1px solid var(--ink);padding-top:11px}
+/* Back page */
+.dates{width:100%;border-collapse:collapse}.dates td{padding:7px 0;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.28}.dates tr:first-child td{padding-top:0}.dates td:first-child{font-weight:700;white-space:nowrap;padding-right:14px}
+#ads .open{margin-top:0}#ads .open+.open{margin-top:14px}
+#set{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}#set canvas{width:100%;display:block}#set canvas:first-child{grid-column:1/-1}
+#ads,#money{margin-top:22px}#money dl{display:grid;grid-template-columns:auto 1fr;margin:0 0 8px;border-top:1px solid var(--ink)}#money dt,#money dd{margin:0;padding:8px 0;border-bottom:1px solid var(--rule)}#money dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.token img{display:block;margin:12px auto 16px}#collect p{margin-bottom:8px}#collect label{display:block;font-weight:700;margin:10px 0 5px}#collect input{font:16px Menlo,Consolas,monospace;width:100%}#collect button{margin:9px 8px 9px 0}
+.walletbox{border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:22px;width:min(560px,calc(100vw - 32px));max-height:88vh;overflow:auto}.walletbox::backdrop{background:#17161aa8}.walletbox h3{font-size:var(--item);margin-bottom:8px}.walletbox p{margin-bottom:12px}.walletbox label{display:grid;gap:7px;font-weight:700;margin-bottom:10px}.walletbox input,.walletbox textarea{font:16px Menlo,Consolas,monospace;padding:11px;border:1px solid var(--ink);background:#fff;color:var(--ink);width:100%;border-radius:0}.walletbox button{margin:0 8px 8px 0}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:3px 10px;list-style:none;margin:10px 0;padding:11px;border:1px solid var(--ink);background:#fff;font:15px/1.55 Menlo,Consolas,monospace}.words b{color:var(--soft);display:inline-block;width:2em;font-weight:400}
+.frame canvas{width:100%;height:auto;display:block}#connect{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+footer{border-top:3px solid var(--ink);margin-top:18px;padding-top:10px;font-size:var(--note);color:var(--soft);display:grid;gap:8px}#old a{display:inline-block;padding:5px 14px 5px 0}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.ear{display:none}h1{font-size:clamp(64px,20.5vw,150px)}}@media(max-width:560px){.folio{display:flex;justify-content:space-between;font-size:14px}}
+</style></head><body>
+<header><div class="top"><div class="ear"><b>Mondays and Thursdays</b>No human editor</div><h1>The Datum</h1><div class="ear" id="ear"></div></div>
+<div class="folio"><span id="num"></span><span id="day"></span><span>Free to read</span></div></header>
+<main id="paper"><noscript><p>This paper needs JavaScript to open.</p></noscript>
+<section class="front"><article class="lead" id="lead"></article></section>
+<section class="news cols" id="news" aria-label="News"></section>
+<section class="sec" id="govsec"><canvas class="breaker" id="br-governance" aria-hidden="true"></canvas><header class="bar"><h2>Governance</h2><p>What the community is deciding</p></header><div id="gov"></div></section>
+<section class="sec" id="cabsec"><canvas class="breaker" id="br-cabal" aria-hidden="true"></canvas><header class="bar"><h2>The Cabal</h2><p>Open-source contributors</p></header><div id="cabal"></div><div id="projects"></div></section>
+<section class="sec" id="artsec"><canvas class="breaker" id="br-gallery" aria-hidden="true"></canvas><header class="bar"><h2>The Arts</h2><p>A gallery on Midgard</p></header><div class="wallbar"><p id="galabout">Every piece has a set price, and the money goes straight to the seller. The paper never holds your ADA and takes nothing.</p><div id="connect" hidden></div></div><p id="galmsg" role="status"></p><div id="wall"></div></section>
+<section class="sec" id="chartsec"><canvas class="breaker" id="br-figures" aria-hidden="true"></canvas><header class="bar"><h2>The Figures</h2><p>The last 12 months</p></header><div class="cols c2 charts" id="charts"></div><div class="chartnote"><p class="note">The number above each bar is the percentage change on the month before. Value locked and stablecoins are as each month ended. Transactions and fee revenue are daily averages. Fees are paid in ADA and valued at its price at the time.</p><div id="chartsrc"></div></div></section>
+<section class="sec" id="guestsec"><canvas class="breaker" id="br-guest" aria-hidden="true"></canvas><header class="bar"><h2>Guest Feature</h2><p>The writer’s own views, not the paper’s</p></header><div id="guest"></div></section>
+<section class="sec" id="backsec"><canvas class="breaker" id="br-back" aria-hidden="true"></canvas><header class="bar"><h2>The Back Page</h2><p>Dates, adverts, the paper’s token and this issue to keep</p></header><div class="cols c3" id="foot"><section><div id="diary"></div><div id="ads"></div></section><section><div class="token"><h3>The Datum</h3><img src="datum.svg" alt="The Datum token’s logo, a letter D" width="180" height="180"><p>Every mint comes with one <b>Datum</b>, the paper’s own token, alongside the NFTs. It has no use yet. Later it may count as a vote on how the paper is run.</p></div><div id="money"><h3>The paper’s wallets</h3><dl><dt>Minting</dt><dd id="m1">Opening soon</dd><dt>Adverts</dt><dd id="m2">Opening soon</dd></dl><p class="note" id="mnote">The balances will show here, live from Midgard.</p></div></section><section id="collect"><h3>Collect this issue</h3><div id="set" aria-hidden="true"></div><p>Mint this issue on Midgard and you get seven NFTs: the front-page picture and all six section pictures. Each issue has its own random art and inks.</p><p>Midgard is a test network, so you pay in test ADA, which has no money value, and it could be reset.</p><p id="state" role="status">Minting is not open yet.</p>
+<div id="mintpurse"></div><form id="mint" hidden><button>Mint this issue</button><p id="msg" role="status"></p></form>
+</section></div></section>
+</main>
+<footer><p>Researched, written, fact-checked and moderated by AI, with no human editor. It can make mistakes, so check the source before acting on anything. News, not financial advice. Adverts are always labelled and have no say in what we write.</p><nav id="back" hidden aria-label="Earlier issues">Earlier issues: <span id="old"></span></nav></footer>
+<script src="config.js"></script><script src="cover.js"></script><script src="art-1.js"></script><script src="rules.js"></script><script src="issues/list.js"></script>
+<script>{
+const P=window.PAPER||{},$=(i)=>document.getElementById(i),el=(t,text,...kids)=>{const [tag,...c]=t.split('.'),e=document.createElement(tag||'div');if(c.length)e.className=c.join(' ');if(text!=null&&text!=='')e.textContent=text;e.append(...kids);return e};
+const link=(href,text,rel='noopener')=>{const a=el('a',text);if(/^(https:|#)/.test(href))a.href=href;a.rel=rel;return a};
+const sources=(list)=>{const p=el('p.src',list.length>1?'Sources: ':'Source: ');list.forEach((s,i)=>{if(i)p.append(', ');p.append(link(s.url,s.name))});return p};
+const long=(d)=>new Date(d+'T12:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).replace(',','');
+const copy=(s,...extra)=>el('div.copy','',...s.body.map((t)=>el('p',t)),...extra,...(s.sources?[sources(s.sources)]:[]));
+const item=(s)=>el('article','',el('h3',s.headline),copy(s)),feature=(s)=>el('article.feature','',el('h3',s.headline),copy(s));
+// The one look for a space that is waiting for someone.
+const openBox=(kicker,title,text,href,words)=>{const go=/^https:/.test(P.repo||''),x=go&&href?link(`${P.repo}/blob/main/${href}`,''):el('div');x.className='open';x.append(...(kicker?[el('small',kicker)]:[]),el('b',title),el('span','',text+' ',el(go&&href?'u':'span',go&&href?words:'Opening soon.')));return x};
+const load=(date)=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=`issues/${date}.js`;t.onload=()=>{t.remove();ok(window.ISSUE)};t.onerror=no;document.body.append(t)});
+const dates=(window.DATES||[]).filter((d)=>/^\d{4}-\d\d-\d\d$/.test(d)).sort().reverse();
+const seedOf=(i)=>i.art?i.art.seed:i.date;
+// Every issue's section pictures come from its own random seed.
+function sectionArt(i,cover){const seed=seedOf(i),keep=(c,x,w)=>{const s=el('canvas');s.width=800;s.height=400;s.getContext('2d').drawImage(c,x,0,w,c.height,0,0,800,400);$('set').append(s)};$('set').replaceChildren();keep(cover,0,cover.width);for(const id of DATUM_ART.sections){const src=document.createElement('canvas');src.width=2000;src.height=500;DATUM_ART.draw(src.getContext('2d',{willReadFrequently:true}),id,seed);const c=$('br-'+id);DATUM_ART.print(c,src);keep(c,500,1000)}}
+const pct=(c)=>c===null?'':c===0?'no change':`${c>0?'up':'down'} ${Math.abs(c)}%`;
+const unit=(v,u)=>u==='$'?`$${fmt(v)}`:u==='$m'?`$${fmt(v)}m`:`${fmt(v)} ${u}`;
+const fmt=(v)=>v.toLocaleString('en-GB',{maximumFractionDigits:v<100?1:0});
+// One bar a month. The figure above each bar is its change on the month before.
+function chart(c){const v=c.points.map((p)=>p[1]),max=Math.max(...v),last=v.length-1,was=(i)=>i?v[i-1]:c.before,moved=(i)=>was(i)>0?(v[i]/was(i)-1)*100:null,read=el('p.meta');read.setAttribute('role','status');
+ const cols=c.points.map((p,i)=>{const m=moved(i),n=m===null?'':`${m>=.5?'+':m<=-.5?'\u2212':''}${Math.abs(m).toFixed(0)}`,b=el('i'),k=el('div.col','',el('small',n),b);if(m!==null&&m<=-.5)k.className='col down';b.style.height=v[i]/max*100+'%';return k});
+ const plot=el('div.plot','',...cols),axis=el('div.axis','',...c.points.map((p)=>el('span',p[0].slice(0,3))));let at=last;
+ const say=(i)=>{at=i;cols.forEach((k,j)=>k.classList.toggle('on',j===i));const m=moved(i);read.textContent=`${c.points[i][0]}${i===last?' so far':''}: ${unit(v[i],c.unit)}${m===null?'':`, ${pct(Math.round(m*10)/10)} on the month before`}`};
+ plot.tabIndex=0;plot.setAttribute('role','group');plot.setAttribute('aria-label',`${c.title} by month. Use the left and right arrow keys to read each month.`);
+ plot.onpointermove=plot.onpointerdown=(e)=>{const r=plot.getBoundingClientRect();say(Math.max(0,Math.min(last,Math.floor((e.clientX-r.left)/r.width*v.length))))};plot.onpointerleave=(e)=>{if(e.pointerType==='mouse')say(last)};
+ plot.onkeydown=(e)=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();say(Math.max(0,Math.min(last,at+d)))}};
+ say(last);return el('div.chart','',el('h3',c.title),read,plot,axis)}
+let issue=null,timer=0;
+function show(i){issue=i;const n=i.numbers,g=i.governance,l=i.lead;document.title=`The Datum, ${long(i.date)}`;
+ $('num').textContent=`No. ${i.number}`;$('day').textContent=long(i.date);
+ const ada=n&&n.rows.find((r)=>/^ADA price/.test(r.label));$('ear').hidden=!ada;if(ada)$('ear').replaceChildren(el('b',`ADA ${ada.value}`),`${pct(ada.change)} ${ada.note}`);
+ const fig=el('figure','',el('canvas'),el('figcaption',i.cover.caption)),cv=fig.firstChild;cv.setAttribute('role','img');cv.setAttribute('aria-label',i.cover.alt);printCover(cv,i.cover.shapes,DATUM_ART.cover(seedOf(i)));
+ const views=l.views?[el('div.views','',...l.views.flatMap((v)=>[el('h3',v.title),el('p',v.text)]))]:[];
+ $('lead').replaceChildren(el('h2',l.headline),...(l.standfirst?[el('p.stand',l.standfirst)]:[]),fig,copy(l,...views));
+ $('news').className=`news cols c${[0,1,2,3,4,3,3,4][i.stories.length]}`;$('news').hidden=!i.stories.length;$('news').replaceChildren(...i.stories.map((s)=>item(s)));
+ $('govsec').hidden=!g||(!g.report&&!g.actions.length);if(g){const b=[];if(g.report)b.push(feature(g.report));
+  if(g.actions.length){const say=(k,t)=>el('p','',el('strong',k+' '),t);
+   b.push(el('div','',el('h3.sub','On the ballot'),el('div.cols.c3','',...g.actions.map((a)=>{const v=el('div.vote','',el('h3',a.title),el('p.meta',[a.by&&`From ${a.by}`,a.ask&&`asks for ${a.ask.replace(/ /g,'\u00a0')}`,a.closes&&`closes\u00a0${a.closes.replace(/ /g,'\u00a0')}`].filter(Boolean).join(', ').replace(/^./,(c)=>c.toUpperCase())));
+    if(a.about)v.append(el('p',a.about));if(a.for)v.append(say('The case for:',a.for));if(a.against)v.append(say('Concerns:',a.against));
+    if(a.yes!=null){const m=el('div.gauge','',el('i'));m.firstChild.style.width=a.yes+'%';if(a.needs){const u=el('u');u.style.left=a.needs+'%';m.append(u)}m.setAttribute('role','img');m.setAttribute('aria-label',`${fmt(a.yes)}% yes${a.needs?`, ${a.needs}% needed`:''}`);v.append(m)}
+    v.append(el('p.tally',[a.yes!=null?`Delegates: ${fmt(a.yes)}% yes${a.needs?`, needs ${a.needs}%`:''}.`:'Delegates: no count available yet.',a.committee!=null&&`Committee: ${a.committee}\u00a0of\u00a07 yes${a.committee>=5?', as many as it needs':''}.`].filter(Boolean).join(' ')));
+    if(a.link)v.append(el('p','',link(a.link,'Read the full proposal')));return v}),
+    el('div.vote.how','',el('h3','How to read this'),el('p','The bar is the share of delegates’ voting power saying yes, and the red line is what a proposal needs. Not voting counts as a no, so new proposals start near zero.'),el('p','Treasury requests and changes to the constitution also need a yes from five of the seven committee members.'),...(g.asOf?[el('p.meta',`${g.asOf}.`)]:[]),...(g.sources?[sources(g.sources)]:[])))))}
+  $('gov').replaceChildren(...b)}
+ const cb=i.cabal||{stories:[],projects:[]},repo=/^https:/.test(P.repo||'')||P.soon;$('cabsec').hidden=!cb.stories.length&&!(cb.projects||[]).length;const [top,...more]=cb.stories;$('cabal').replaceChildren(...(top?[feature(top)]:[]),...(more.length?[el(`div.cols.c${Math.min(3,more.length)}`,'',...more.map(item))]:[]));if(more.length)$('cabal').lastChild.style.borderTop='1px solid var(--ink)';
+ {const ps=(cb.projects||[]).map((x)=>el('div','',el('h3',x.name),el('p.meta',`By ${x.who}`),el('p',x.text+' ',link(x.repo,'See the code','noopener nofollow')))),b=[];if(ps.length)b.push(el('h3.sub','Sent in by builders'),el(`div.cols.c${ps.length}`,'',...ps));if(repo&&ps.length<3)b.push(openBox('','Your project here','Free for anything open source and built for Cardano.','CONTRIBUTING.md','Send yours.'));$('projects').replaceChildren(...b)}
+ sectionArt(i,cv);
+ $('chartsec').hidden=!n||!n.charts.length;if(n){$('charts').replaceChildren(...n.charts.map(chart));$('chartsrc').replaceChildren(sources(n.sources));}
+ const f=i.feature,ask=/^https:/.test(P.repo||'')||P.soon;$('guestsec').hidden=!f&&!ask;
+ if(f){const by=el('p.meta',`By ${f.author}. ${f.interest} `),a=feature({...f,headline:f.title});if(f.link)by.append(link(f.link,'Their link','noopener nofollow'));by.style.margin='0 0 10px';a.firstChild.after(by);$('guest').replaceChildren(a)}
+ else if(ask)$('guest').replaceChildren(openBox('','This space is yours','Built something, run something or changed your mind about something on Cardano? Send up to 4,500 characters as a pull request. An AI moderator reads every one and tells you why if it says no.','CONTRIBUTING.md','How to write for us.'));
+ const d=i.dates||[];$('diary').hidden=!d.length;$('diary').replaceChildren(el('h3','Dates to watch'),el('table.dates','',el('tbody','',...d.map((x)=>el('tr','',el('td',x.when),el('td',x.what))))),...(i.dateSources?[sources(i.dateSources)]:[]));
+ const ads=(i.ads||[]).map((a)=>{const x=link(a.link,'','noopener nofollow sponsored');x.className='open';x.append(el('small','Advertisement'),el('b',a.name),el('span',a.text));return x});
+ if(ask&&ads.length<2)ads.push(openBox('Advertise here','Your app, in print','Small adverts help pay for this paper.',P.ads?'ADVERTISING.md':'','See the rules and the price.'));
+ $('ads').hidden=!ads.length;$('ads').replaceChildren(el('h3','Adverts'),...ads);
+ const old=dates.filter((x)=>x!==i.date);$('back').hidden=!old.length;$('old').replaceChildren(...old.slice(0,60).map((x)=>link('#'+x,new Date(x+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}))));
+ if(P.mint)status()}
+async function open(){const want=location.hash.slice(1),date=dates.includes(want)?want:dates[0];try{if(!date)throw 0;const i=await load(date);if(i.date!==date||checkIssue(i).length)throw 0;show(i)}catch(e){if(e)console.error(e);$('paper').replaceChildren(el('p','This issue could not be opened. Try again in a few minutes.'))}}
+// The gallery and the reader's wallet run on Midgard. See midgard.js.
+const waiting=(t,s)=>()=>el('div.open','',el('b',t),el('span',s)),galsay=(t)=>{$('galmsg').textContent=t};
+if(P.mint){$('galabout').append(' It runs on Midgard’s test network, so it uses test ADA only.');import('./midgard.js').then((m)=>m.gallery({wall:$('wall'),box:$('connect'),say:galsay,empty:waiting('Nothing for sale just now','Come back soon.')})).catch(()=>galsay('The gallery could not be opened. Try an up-to-date browser.'))}else $('wall').replaceChildren(waiting('The gallery','Opening soon.')());
+addEventListener('hashchange',()=>{scrollTo(0,0);open()});
+const get=async(u,b)=>(await fetch(P.mint.replace(/\/$/,'')+u,b&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})).json();
+async function status(){const s=await get(`/api/issue?date=${issue.date}`).catch(()=>null),p=$('state');if(!s){p.textContent='Minting is not available right now.';return}
+ const n=s.minted===1?'1 copy minted':`${s.minted} copies minted`,t=new Date(s.closes).toLocaleString('en-GB',{weekday:'short',hour:'numeric',minute:'2-digit'});
+ p.textContent=s.open?(s.ready?`Open until ${t}, then closed for good. ${n}. You need about ${s.price+s.stays+2} test ADA: ${s.price} is the price, and most of the rest stays in your wallet with the NFTs.`:'Connecting to Midgard. Try again in a few minutes.'):`Closed. ${n}.`;
+ if(s.record){const b=s.record.block;p.append(' The full issue is recorded on Midgard');if(b&&/^https:/.test(s.explorer))p.append(', ',link(`${s.explorer}/block/${b}`,'see its block'));p.append('.')}
+ if(s.demo)p.append(' Practice mode: nothing goes to Midgard.');
+ $('mint').hidden=!s.open||!s.ready;$('mint').querySelector('button').textContent=`Mint for ${s.price} test ADA`;mintPurse();money()}
+async function money(){const m=await get('/api/money').catch(()=>null);if(!m?.open)return;const a=(x)=>`${(x.balance/1e6).toLocaleString('en-GB',{maximumFractionDigits:2})} test ADA`;$('m1').textContent=a(m.minting);$('m2').textContent=a(m.adverts);$('m1').title=m.minting.address;$('m2').title=m.adverts.address;$('mnote').textContent=`Live from Midgard. ${m.issued===1?'1 Datum has':`${m.issued} Datum have`} been issued.`}
+async function mintPurse(){try{const m=await import('./midgard.js');await m.purseLine($('mintpurse'),(t)=>{$('msg').textContent=t},mintPurse)}catch{$('mintpurse').textContent=''}}
+function told(c){const m=$('msg');m.textContent=c.error||({waiting:'Your copy is in the queue…',checking:'Sent. Waiting for Midgard to confirm…',failed:'That did not go through. Please try again.',minted:`Copy number ${c.number} is yours, with all six section pictures and one Datum.`})[c.status];$('mint').querySelector('button').disabled=['waiting','checking'].includes(c.status)&&!c.error;return ['waiting','checking'].includes(c.status)}
+function follow(date,a){clearTimeout(timer);timer=setTimeout(async()=>{const c=await get(`/api/copy?date=${date}&address=${encodeURIComponent(a)}`).catch(()=>({status:'checking'}));if(issue.date!==date)return;if(told(c))follow(date,a);else{status();dispatchEvent(new Event('datum-purse'))}},1500)}
+$('mint').onsubmit=async(e)=>{e.preventDefault();const date=issue.date,b=$('mint').querySelector('button'),say=(t)=>{$('msg').textContent=t};b.disabled=true;say('Signing in your browser…');
+ try{const m=await import('./midgard.js'),w=await m.wallet();if(!w){say('');b.disabled=false;return}if(await m.signAndSend({kind:'mint',date})){told({status:'checking'});follow(date,w.address)}}catch(x){say(x.message);b.disabled=false}};
+addEventListener('datum-wallet',mintPurse);addEventListener('datum-purse',mintPurse);
+open();
+}</script></body></html>

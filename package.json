@@ -1,0 +1,21 @@
+{
+  "name": "the-datum",
+  "version": "0.2.0",
+  "description": "A twice-weekly Cardano newspaper that researches, writes, checks, moderates and publishes itself",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "publish-issue": "node scripts/publish.mjs",
+    "launch": "bash midgard/scripts/launch.sh",
+    "mint:demo": "node midgard/server.mjs --demo",
+    "mint:setup": "bash midgard/scripts/setup.sh",
+    "mint:rehearse": "node midgard/rehearse.mjs",
+    "wallets": "node midgard/wallets.mjs",
+    "mint:address": "node midgard/server.mjs --address",
+    "mint:install": "bash midgard/scripts/install.sh",
+    "mint:uninstall": "bash midgard/scripts/uninstall.sh"
+  }
+}

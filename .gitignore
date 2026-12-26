@@ -1,0 +1,15 @@
+node_modules/
+midgard/vendor/
+midgard/state.json*
+midgard/logs/
+.test-wallet-seed
+.env
+gallery/build/
+gallery/node_modules/
+midgard/starters.json*
+midgard/wallets.json
+midgard/payments.json*
+midgard/.minting-wallet
+midgard/.adverts-wallet
+midgard/.rehearsed
+midgard/.funded

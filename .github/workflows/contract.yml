@@ -1,0 +1,21 @@
+name: Gallery contract
+# Run this after changing the contract.
+on:
+  workflow_dispatch:
+  pull_request: { paths: ["gallery/**"] }
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    defaults: { run: { working-directory: gallery } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aiken-lang/setup-aiken@v1
+        with: { version: v1.1.24 }
+      - run: aiken fmt --check && aiken check
+      - name: The contract in the repository is the one this code builds
+        run: |
+          cp plutus.json /tmp/kept.json && aiken build
+          node -e 'const f=(p)=>JSON.parse(require("fs").readFileSync(p)).validators.map(v=>v.hash).join();if(f("/tmp/kept.json")!==f("plutus.json")){console.error("plutus.json does not match the code");process.exit(1)}'
+          cp /tmp/kept.json plutus.json

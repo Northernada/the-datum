@@ -1,0 +1,41 @@
+name: Publish
+# Mondays follow Intersect's weekend update; Thursdays follow Wednesday's community digest.
+# The second time is a safety net and does nothing if the issue is already out.
+on:
+  schedule:
+    - cron: "23 6 * * 1,4"
+    - cron: "23 9 * * 1,4"
+  workflow_dispatch:
+concurrency: { group: publish }
+permissions: {}
+jobs:
+  issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - run: node scripts/publish.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+      - name: Keep the issue
+        run: |
+          git config user.name "The Datum"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/issues
+          git diff --cached --quiet || { git commit -m "Issue for $(date -u +%F)"; git pull --rebase; git push; }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  pages:
+    needs: issue
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.go.outputs.page_url }}" }
+    steps:
+      - id: go
+        uses: actions/deploy-pages@v4

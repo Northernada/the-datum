@@ -1,0 +1,36 @@
+{
+  "timeZone": "Europe/London",
+  "model": "",
+  "budgets": {
+    "write": 5,
+    "check": 4,
+    "moderate": 1
+  },
+  "reviewsPerDay": 20,
+  "reviewsPerPullRequest": 3,
+  "ads": {
+    "open": false,
+    "priceAda": 20,
+    "perIssue": 2,
+    "daysToPay": 7
+  },
+  "gallery": {
+    "checksPerRun": 10
+  },
+  "x": {
+    "accounts": [
+      "Cardano",
+      "Cardano_CF",
+      "IntersectMBO",
+      "InputOutputHK",
+      "emurgo_io",
+      "IOHK_Charles",
+      "MidnightNtwrk",
+      "blinklabs_io",
+      "txpipe_tools",
+      "aiken_eng",
+      "AnastasiaLabs"
+    ],
+    "postsPerAccount": 10
+  }
+}

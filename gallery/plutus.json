@@ -1,0 +1,233 @@
+{
+  "preamble": {
+    "title": "the-datum/gallery",
+    "version": "1.0.0",
+    "plutusVersion": "v3",
+    "compiler": {
+      "name": "Aiken",
+      "version": "v1.1.24+bacbeb3"
+    },
+    "license": "MIT"
+  },
+  "validators": [
+    {
+      "title": "gallery.gallery.spend",
+      "datum": {
+        "title": "datum",
+        "schema": {
+          "$ref": "#/definitions/gallery~1Listing"
+        }
+      },
+      "redeemer": {
+        "title": "action",
+        "schema": {
+          "$ref": "#/definitions/gallery~1Action"
+        }
+      },
+      "compiledCode": "5902fe01010029800aba2aba1aba0aab9faab9eaab9dab9a488888896600264653001300800198041804800cdc3a400530080024888966002600460106ea800e2653001300d00198069807000cdc3a400091119912cc004c00c00626464b300130150028024590121bad3013001300f37540151598009804000c566002601e6ea802a0051640411640348068566002600260186ea800a26644b30013008300e37540151323322330020020012259800800c528456600266e3cdd7180a800801c528c4cc008008c0580050102026375860266028602860286028602860286028602860206ea8020dd7180098079baa002899912cc004c014c040dd5000c4c8c966002600e60246ea8006264b30013371090001bad30033014375400f15980099baf301730143754002602e60286ea801e2b30013375e600660286ea8004cdd2a40086602c01497ae089919b89337006eb4c010c054dd500418009bab300730153754600e602a6ea8c060c054dd500298009bab30073015375400446466446600400400244b3001001801c4c8c96600266e45221000018acc004cdc7a4410000189bad301a002802a030899802002180f001a030375c6030002603600280c8c8c8cc0040040108966002003003899192cc004cdc8a45000018acc004cdc7a4410000189bab301b002802a032899802002180f801a032375c6032002603800280d052f5bded8c029000452820248a50404914a08090c058c04cdd5000c59011192cc004cdc40022400114c103d87a80008cc0040066eb0c008c04cdd5005c0110012022222598008014530103d87a80008acc004c024006266e9520003301730180024bd70466002007301900299b8048004005003202640584602a602c602c00316403c6eb4c048c03cdd500519198008009bac30133010375401044b30010018a6103d87a80008992cc004cdd7980a98091baa001008899ba548000cc0500052f5c1133003003301600240406028002809100d180818069baa0022301130120018b2016300c37540103009375400716401c300800130033754011149a26cac80081",
+      "hash": "f6006dfa0bc8e4ff5819d0cbb4102d0c5575faa6c27db341b45a7652"
+    },
+    {
+      "title": "gallery.gallery.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "compiledCode": "5902fe01010029800aba2aba1aba0aab9faab9eaab9dab9a488888896600264653001300800198041804800cdc3a400530080024888966002600460106ea800e2653001300d00198069807000cdc3a400091119912cc004c00c00626464b300130150028024590121bad3013001300f37540151598009804000c566002601e6ea802a0051640411640348068566002600260186ea800a26644b30013008300e37540151323322330020020012259800800c528456600266e3cdd7180a800801c528c4cc008008c0580050102026375860266028602860286028602860286028602860206ea8020dd7180098079baa002899912cc004c014c040dd5000c4c8c966002600e60246ea8006264b30013371090001bad30033014375400f15980099baf301730143754002602e60286ea801e2b30013375e600660286ea8004cdd2a40086602c01497ae089919b89337006eb4c010c054dd500418009bab300730153754600e602a6ea8c060c054dd500298009bab30073015375400446466446600400400244b3001001801c4c8c96600266e45221000018acc004cdc7a4410000189bad301a002802a030899802002180f001a030375c6030002603600280c8c8c8cc0040040108966002003003899192cc004cdc8a45000018acc004cdc7a4410000189bab301b002802a032899802002180f801a032375c6032002603800280d052f5bded8c029000452820248a50404914a08090c058c04cdd5000c59011192cc004cdc40022400114c103d87a80008cc0040066eb0c008c04cdd5005c0110012022222598008014530103d87a80008acc004c024006266e9520003301730180024bd70466002007301900299b8048004005003202640584602a602c602c00316403c6eb4c048c03cdd500519198008009bac30133010375401044b30010018a6103d87a80008992cc004cdd7980a98091baa001008899ba548000cc0500052f5c1133003003301600240406028002809100d180818069baa0022301130120018b2016300c37540103009375400716401c300800130033754011149a26cac80081",
+      "hash": "f6006dfa0bc8e4ff5819d0cbb4102d0c5575faa6c27db341b45a7652"
+    }
+  ],
+  "definitions": {
+    "Int": {
+      "dataType": "integer"
+    },
+    "Option<cardano/address/StakeCredential>": {
+      "title": "Option",
+      "anyOf": [
+        {
+          "title": "Some",
+          "description": "An optional value.",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/cardano~1address~1StakeCredential"
+            }
+          ]
+        },
+        {
+          "title": "None",
+          "description": "Nothing.",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "aiken/crypto/ScriptHash": {
+      "title": "ScriptHash",
+      "dataType": "bytes"
+    },
+    "aiken/crypto/VerificationKeyHash": {
+      "title": "VerificationKeyHash",
+      "dataType": "bytes"
+    },
+    "cardano/address/Address": {
+      "title": "Address",
+      "description": "A Cardano `Address` typically holding one or two credential references.\n\n Note that legacy bootstrap addresses (a.k.a. 'Byron addresses') are\n completely excluded from Plutus contexts. Thus, from an on-chain\n perspective only exists addresses of type 00, 01, ..., 07 as detailed\n in [CIP-0019 :: Shelley Addresses](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0019/#shelley-addresses).",
+      "anyOf": [
+        {
+          "title": "Address",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "payment_credential",
+              "$ref": "#/definitions/cardano~1address~1PaymentCredential"
+            },
+            {
+              "title": "stake_credential",
+              "$ref": "#/definitions/Option<cardano~1address~1StakeCredential>"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/address/Credential": {
+      "title": "Credential",
+      "description": "A general structure for representing an on-chain `Credential`.\n\n Credentials are always one of two kinds: a direct public/private key\n pair, or a script (native or Plutus).",
+      "anyOf": [
+        {
+          "title": "VerificationKey",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            }
+          ]
+        },
+        {
+          "title": "Script",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1ScriptHash"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/address/PaymentCredential": {
+      "title": "PaymentCredential",
+      "description": "A general structure for representing an on-chain `Credential`.\n\n Credentials are always one of two kinds: a direct public/private key\n pair, or a script (native or Plutus).",
+      "anyOf": [
+        {
+          "title": "VerificationKey",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            }
+          ]
+        },
+        {
+          "title": "Script",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1ScriptHash"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/address/StakeCredential": {
+      "title": "StakeCredential",
+      "description": "Represent a type of object that can be represented either inline (by hash)\n or via a reference (i.e. a pointer to an on-chain location).\n\n This is mainly use for capturing pointers to a stake credential\n registration certificate in the case of so-called pointer addresses.",
+      "anyOf": [
+        {
+          "title": "Inline",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/cardano~1address~1Credential"
+            }
+          ]
+        },
+        {
+          "title": "Pointer",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "title": "slot_number",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "transaction_index",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "certificate_index",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "gallery/Action": {
+      "title": "Action",
+      "anyOf": [
+        {
+          "title": "Buy",
+          "description": "`payment` is the position of the output that pays the seller.",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "payment",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        },
+        {
+          "title": "Cancel",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "gallery/Listing": {
+      "title": "Listing",
+      "anyOf": [
+        {
+          "title": "Listing",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "seller",
+              "description": "Where the money goes.",
+              "$ref": "#/definitions/cardano~1address~1Address"
+            },
+            {
+              "title": "owner",
+              "description": "Who can cancel.",
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            },
+            {
+              "title": "price",
+              "description": "In lovelace. The seller also gets back the ADA locked with the NFT.",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
