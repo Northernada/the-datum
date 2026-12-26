@@ -50,12 +50,14 @@ validator order(settle: ScriptHash) {
 validator market(book: ScriptHash) {
   mint(seed: OutputReference, policy: PolicyId, tx: Transaction) {
     let name = blake2b_256(builtin.serialise_data(seed))
-    let home =
-      Address { payment_credential: Script(book), stake_credential: None }
+    let home = Address {
+      payment_credential: Script(book),
+      stake_credential: None,
+    }
     expect [first, ..] = tx.outputs
     expect InlineDatum(raw) = first.datum
-    expect Market { base, quote, lot, tick, last_price, batch, not_before, gap } =
-      raw
+    expect Market { base, quote, lot, tick, last_price, batch, not_before, gap }
+      = raw
     and {
       list.any(tx.inputs, fn(i) { i.output_reference == seed }),
       assets.flatten(tx.mint) == [(policy, name, 1)],

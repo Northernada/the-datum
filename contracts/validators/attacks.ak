@@ -5,6 +5,11 @@ use aiken/collection/list
 use aiken/crypto.{blake2b_256}
 use aiken/interval
 use book
+use callover/helpers.{
+  Row, accepts, at, batch_tx, book_address, book_hash, check, dollar,
+  home_address, market_box, market_cell, order_box, order_cell, purse,
+  settle_hash, thief, trader,
+}
 use callover/rules.{
   AssetId, Batch, Buy, Cancel, Cell, Market, Order, Sell, Settle, Share,
 }
@@ -12,11 +17,6 @@ use cardano/address.{Address, Inline, Script, VerificationKey}
 use cardano/assets
 use cardano/transaction.{
   InlineDatum, Input, NoDatum, Output, OutputReference, Transaction, placeholder,
-}
-use callover/helpers.{
-  Row, accepts, at, batch_tx, book_address, book_hash, check, dollar,
-  home_address, market_box, market_cell, order_box, order_cell, purse,
-  settle_hash, thief, trader,
 }
 
 const nobody = Share { traded: 0, asked: 0, spare: 0 }
@@ -226,22 +226,16 @@ test cannot_fill_an_order_that_cannot_pay() fail {
 // The price
 
 test cannot_go_past_a_limit() fail {
-  let high =
-    Batch {
-      ..batch,
-      price: 100_100,
-      buys: nobody,
-    }
+  let high = Batch { ..batch, price: 100_100, buys: nobody }
   accepts(rows, 99_800, high)
 }
 
 test cannot_pick_a_kinder_price() fail {
   // Everyone is filled anywhere from 99,000 to 100,000. Only the last price will do.
-  let pair =
-    [
-      Row { side: Sell, limit: 99_000, lots: 5, filled: 5 },
-      Row { side: Buy, limit: 100_000, lots: 5, filled: 5 },
-    ]
+  let pair = [
+    Row { side: Sell, limit: 99_000, lots: 5, filled: 5 },
+    Row { side: Buy, limit: 100_000, lots: 5, filled: 5 },
+  ]
   accepts(
     pair,
     99_500,
@@ -250,11 +244,10 @@ test cannot_pick_a_kinder_price() fail {
 }
 
 test the_last_price_holds_when_it_can() {
-  let pair =
-    [
-      Row { side: Sell, limit: 99_000, lots: 5, filled: 5 },
-      Row { side: Buy, limit: 100_000, lots: 5, filled: 5 },
-    ]
+  let pair = [
+    Row { side: Sell, limit: 99_000, lots: 5, filled: 5 },
+    Row { side: Buy, limit: 100_000, lots: 5, filled: 5 },
+  ]
   accepts(
     pair,
     99_500,
@@ -263,11 +256,10 @@ test the_last_price_holds_when_it_can() {
 }
 
 test cannot_use_a_price_between_steps() fail {
-  let pair =
-    [
-      Row { side: Sell, limit: 99_000, lots: 5, filled: 5 },
-      Row { side: Buy, limit: 100_000, lots: 5, filled: 5 },
-    ]
+  let pair = [
+    Row { side: Sell, limit: 99_000, lots: 5, filled: 5 },
+    Row { side: Buy, limit: 100_000, lots: 5, filled: 5 },
+  ]
   accepts(
     pair,
     99_550,
@@ -357,7 +349,10 @@ test cannot_go_early() fail {
 }
 
 test cannot_leave_the_start_open() fail {
-  check(batch, Transaction { ..tx(), validity_range: interval.before(9_000_000) })
+  check(
+    batch,
+    Transaction { ..tx(), validity_range: interval.before(9_000_000) },
+  )
 }
 
 test cannot_shorten_the_gap() fail {
@@ -381,17 +376,16 @@ test cannot_drain_the_market_box() fail {
 }
 
 test cannot_swap_the_dollar_for_a_fake() fail {
-  let fake: Cell =
-    Market {
-      base: helpers.ada,
-      quote: AssetId { policy: thief, name: "tUSD" },
-      lot: 1_000_000,
-      tick: 100,
-      last_price: 100_000,
-      batch: 5,
-      not_before: 70_000,
-      gap: 10_000,
-    }
+  let fake: Cell = Market {
+    base: helpers.ada,
+    quote: AssetId { policy: thief, name: "tUSD" },
+    lot: 1_000_000,
+    tick: 100,
+    last_price: 100_000,
+    batch: 5,
+    not_before: 70_000,
+    gap: 10_000,
+  }
   out(0, keep(fake))
 }
 
@@ -411,8 +405,10 @@ test cannot_use_a_fake_market() fail {
 
 /// Orders cannot be slipped past by running the check on a market somewhere else.
 test cannot_settle_from_another_address() fail {
-  let elsewhere =
-    Address { payment_credential: Script(thief), stake_credential: None }
+  let elsewhere = Address {
+    payment_credential: Script(thief),
+    stake_credential: None,
+  }
   let t = tx()
   check(
     batch,
@@ -432,16 +428,18 @@ test cannot_settle_from_another_address() fail {
 
 test cannot_hide_an_extra_order() fail {
   let t = tx()
-  let extra =
-    Input {
-      output_reference: at(400),
-      output: order_box(Row { side: Sell, limit: 99_000, lots: 9, filled: 0 }),
-    }
+  let extra = Input {
+    output_reference: at(400),
+    output: order_box(Row { side: Sell, limit: 99_000, lots: 9, filled: 0 }),
+  }
   check(
     batch,
     Transaction {
       ..t,
-      inputs: list.concat(list.take(t.inputs, 4), [extra, ..list.drop(t.inputs, 4)]),
+      inputs: list.concat(
+        list.take(t.inputs, 4),
+        [extra, ..list.drop(t.inputs, 4)],
+      ),
     },
   )
 }
@@ -449,17 +447,16 @@ test cannot_hide_an_extra_order() fail {
 test cannot_bring_another_contract() fail {
   let t = tx()
   let odd = purse(5_000_000)
-  let extra =
-    Input {
-      output_reference: at(950),
-      output: Output {
-        ..odd,
-        address: Address {
-          payment_credential: Script(thief),
-          stake_credential: None,
-        },
+  let extra = Input {
+    output_reference: at(950),
+    output: Output {
+      ..odd,
+      address: Address {
+        payment_credential: Script(thief),
+        stake_credential: None,
       },
-    }
+    },
+  }
   check(batch, Transaction { ..t, inputs: list.concat(t.inputs, [extra]) })
 }
 
@@ -520,14 +517,13 @@ fn opening(with: fn(Output) -> Output, seeds: List<Int>, count: Int) -> Bool {
   let seed: OutputReference = at(3)
   let name = blake2b_256(builtin.serialise_data(seed))
   let data: Data = market_cell(100_000, 0, 0)
-  let first =
-    Output {
-      address: book_address,
-      value: assets.from_lovelace(3_000_000)
-        |> assets.add(policy, name, 1),
-      datum: InlineDatum(data),
-      reference_script: None,
-    }
+  let first = Output {
+    address: book_address,
+    value: assets.from_lovelace(3_000_000)
+      |> assets.add(policy, name, 1),
+    datum: InlineDatum(data),
+    reference_script: None,
+  }
   book.market.mint(
     book_hash,
     seed,

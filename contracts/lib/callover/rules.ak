@@ -5,7 +5,9 @@ use aiken/crypto.{VerificationKeyHash}
 use aiken/interval.{Finite}
 use cardano/address.{Address, Script, VerificationKey}
 use cardano/assets.{AssetName, PolicyId, Value}
-use cardano/transaction.{InlineDatum, Input, Output, OutputReference, Transaction}
+use cardano/transaction.{
+  InlineDatum, Input, Output, OutputReference, Transaction,
+}
 
 pub type AssetId {
   policy: PolicyId,
@@ -149,17 +151,50 @@ fn walk(
       when input.output.address.payment_credential is {
         // The matcher's own ADA, for the network fee.
         VerificationKey(_) ->
-          walk(rest, outputs, book, market, base, quote, lot, tick, batch, market_ref, t)
+          walk(
+            rest,
+            outputs,
+            book,
+            market,
+            base,
+            quote,
+            lot,
+            tick,
+            batch,
+            market_ref,
+            t,
+          )
         Script(_) -> {
           let Input { output_reference, output: held } = input
           if output_reference == market_ref {
-            walk(rest, outputs, book, market, base, quote, lot, tick, batch, market_ref, t)
+            walk(
+              rest,
+              outputs,
+              book,
+              market,
+              base,
+              quote,
+              lot,
+              tick,
+              batch,
+              market_ref,
+              t,
+            )
           } else {
             // Every other script input has to be an order for this market. Nothing can slip past unchecked.
             expect held.address == book
             expect InlineDatum(raw) = held.datum
-            expect Order { owner, payout, market: wanted, side, limit, lots, fee_left } =
-              raw
+            expect  
+                Order {
+                  owner,
+                  payout,
+                  market: wanted,
+                  side,
+                  limit,
+                  lots,
+                  fee_left,
+                }
+              = raw
             expect [out, ..outputs_left] = outputs
             let price = batch.price
             expect and {
@@ -172,12 +207,11 @@ fn walk(
             when side is {
               Buy -> {
                 expect limit >= price
-                let filled =
-                  if marginal {
-                    at_the_price(batch.buys, lots, t.buy_spare)
-                  } else {
-                    lots
-                  }
+                let filled = if marginal {
+                  at_the_price(batch.buys, lots, t.buy_spare)
+                } else {
+                  lots
+                }
                 expect
                   settled(
                     held,
@@ -194,7 +228,15 @@ fn walk(
                     },
                     lots - filled,
                     fn(lots, fee_left) {
-                      Order { owner, payout, market, side, limit, lots, fee_left }
+                      Order {
+                        owner,
+                        payout,
+                        market,
+                        side,
+                        limit,
+                        lots,
+                        fee_left,
+                      }
                     },
                     payout,
                     fee_left,
@@ -247,12 +289,11 @@ fn walk(
               }
               Sell -> {
                 expect limit <= price
-                let filled =
-                  if marginal {
-                    at_the_price(batch.sells, lots, t.sell_spare)
-                  } else {
-                    lots
-                  }
+                let filled = if marginal {
+                  at_the_price(batch.sells, lots, t.sell_spare)
+                } else {
+                  lots
+                }
                 expect
                   settled(
                     held,
@@ -269,7 +310,15 @@ fn walk(
                     },
                     lots - filled,
                     fn(lots, fee_left) {
-                      Order { owner, payout, market, side, limit, lots, fee_left }
+                      Order {
+                        owner,
+                        payout,
+                        market,
+                        side,
+                        limit,
+                        lots,
+                        fee_left,
+                      }
                     },
                     payout,
                     fee_left,
@@ -367,8 +416,18 @@ pub fn settles(batch: Batch, tx: Transaction) -> Bool {
   let book = home.output.address
   expect Script(_) = book.payment_credential
   expect InlineDatum(raw) = home.output.datum
-  expect Market { base, quote, lot, tick, last_price, batch: count, not_before, gap } =
-    raw
+  expect  
+      Market {
+        base,
+        quote,
+        lot,
+        tick,
+        last_price,
+        batch: count,
+        not_before,
+        gap,
+      }
+    = raw
   expect [kept, ..paid] = outputs
 
   // The market is named by the one token it holds.
@@ -379,17 +438,16 @@ pub fn settles(batch: Batch, tx: Transaction) -> Bool {
   // Batches keep their distance, so nobody can chop one into many.
   expect Finite(start) = validity_range.lower_bound.bound_type
   expect start >= not_before
-  let next: Data =
-    Market {
-      base,
-      quote,
-      lot,
-      tick,
-      last_price: batch.price,
-      batch: count + 1,
-      not_before: start + gap,
-      gap,
-    }
+  let next: Data = Market {
+    base,
+    quote,
+    lot,
+    tick,
+    last_price: batch.price,
+    batch: count + 1,
+    not_before: start + gap,
+    gap,
+  }
   expect and {
       kept.address == book,
       kept.value == home.output.value,
@@ -402,30 +460,29 @@ pub fn settles(batch: Batch, tx: Transaction) -> Bool {
       fair(batch.sells),
     }
 
-  let t =
-    walk(
-      inputs,
-      paid,
-      book,
-      market,
-      base,
-      quote,
-      lot,
-      tick,
-      batch,
-      home.output_reference,
-      Tally {
-        bought: 0,
-        sold: 0,
-        low: 0,
-        high: no_limit,
-        buys: none,
-        sells: none,
-        buy_spare: batch.buys.spare,
-        sell_spare: batch.sells.spare,
-        orders: 0,
-      },
-    )
+  let t = walk(
+    inputs,
+    paid,
+    book,
+    market,
+    base,
+    quote,
+    lot,
+    tick,
+    batch,
+    home.output_reference,
+    Tally {
+      bought: 0,
+      sold: 0,
+      low: 0,
+      high: no_limit,
+      buys: none,
+      sells: none,
+      buy_spare: batch.buys.spare,
+      sell_spare: batch.sells.spare,
+      orders: 0,
+    },
+  )
   and {
     // What is bought is what is sold, and something is.
     t.bought == t.sold,

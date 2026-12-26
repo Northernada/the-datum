@@ -10,10 +10,10 @@ const toLe = (n, len) => { const o = new Uint8Array(len); for (let i = 0; i < le
 const M64 = (1n << 64n) - 1n;
 const IV = [0x6a09e667f3bcc908n, 0xbb67ae8584caa73bn, 0x3c6ef372fe94f82bn, 0xa54ff53a5f1d36f1n, 0x510e527fade682d1n, 0x9b05688c2b3e6c1fn, 0x1f83d9abfb41bd6bn, 0x5be0cd19137e2179n];
 const SIGMA = ["0123456789abcdef", "ea489fd61c02b753", "b8c052fdae367194", "7931dcbe265a40f8", "905724afe1bc683d", "2c6a0b834d75fe19", "c51fed4a0763928b", "db7ec13950f4862a", "6fe9b308c2d714a5", "a2847615fb9e3cd0"];
-/** BLAKE2b with a 28-byte result, for inputs of up to 128 bytes. */
-export const hash28 = (input) => {
+/** BLAKE2b, for inputs of up to 128 bytes. */
+export const blake = (input, size) => {
   const h = IV.slice(), block = new Uint8Array(128);
-  h[0] ^= 0x01010000n ^ 28n;
+  h[0] ^= 0x01010000n ^ BigInt(size);
   block.set(input);
   const m = Array.from({ length: 16 }, (_, i) => le(block.subarray(i * 8, i * 8 + 8)));
   const v = [...h, ...IV];
@@ -31,8 +31,9 @@ export const hash28 = (input) => {
     mix(0, 4, 8, 12, s[0], s[1]); mix(1, 5, 9, 13, s[2], s[3]); mix(2, 6, 10, 14, s[4], s[5]); mix(3, 7, 11, 15, s[6], s[7]);
     mix(0, 5, 10, 15, s[8], s[9]); mix(1, 6, 11, 12, s[10], s[11]); mix(2, 7, 8, 13, s[12], s[13]); mix(3, 4, 9, 14, s[14], s[15]);
   }
-  return cat(...h.map((x, i) => toLe(x ^ v[i] ^ v[i + 8], 8))).slice(0, 28);
+  return cat(...h.map((x, i) => toLe(x ^ v[i] ^ v[i + 8], 8))).slice(0, size);
 };
+export const hash28 = (input) => blake(input, 28);
 
 const hmac = async (key, data) => {
   const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);

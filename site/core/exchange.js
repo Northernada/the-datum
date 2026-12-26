@@ -7,8 +7,8 @@ export const DEPOSIT = 3_000_000, FEE_ALLOWANCE = 500_000, SMALLEST = 5, LARGEST
 const plainly = (m) => Object.assign(new Error(m), { plain: true });
 
 export class Exchange {
-  constructor({ chain, market, names = {}, max = 30, match = true, now = Date.now, log = () => {}, history = [], save = () => {} }) {
-    Object.assign(this, { chain, market, names, max, match, now, log, save }); this.trades = history; this.orders = []; this.home = null; this.pending = new Map(); this.said = new Map(); this.busy = false; this.trouble = null; this.fee = 20_000;
+  constructor({ chain, market, names = {}, max = 30, match = true, perTrader = 20, now = Date.now, log = () => {}, history = [], save = () => {} }) {
+    Object.assign(this, { chain, market, names, max, match, perTrader, now, log, save }); this.trades = history; this.orders = []; this.home = null; this.pending = new Map(); this.said = new Map(); this.busy = false; this.trouble = null;
   }
   /** Reads every box in the book. Anything malformed or underfunded is left out, as the contract would refuse it. */
   async refresh() {
@@ -33,7 +33,7 @@ export class Exchange {
       if (was !== undefined && this.home.batch !== was) this.note(lastBook);
       if (!this.match || this.now() < this.home.notBefore) return null;
       for (let go = 0; go < 3; go++) {
-        const book = this.orders.filter((o) => o.feeLeft >= this.fee), p = plan(book, this.home.last, { max: this.max }); if (!p) return null;
+        const book = this.orders, p = plan(book, this.home.last, { max: this.max }); if (!p) return null;
         const home = this.home;
         try {
           const tx = await this.chain.settle({ home, plan: p, start: Math.max(home.notBefore, this.now() - 1000) });
@@ -77,7 +77,7 @@ export class Exchange {
     }
     if (kind !== "place" || !["buy", "sell"].includes(side)) throw plainly("Choose buy or sell.");
     if (!Number.isSafeInteger(limit) || limit <= 0 || limit % h.tick) throw plainly("That price is between two price steps."); if (!Number.isSafeInteger(lots) || lots < SMALLEST) throw plainly(`The smallest order is ${SMALLEST} ADA.`); if (lots > LARGEST) throw plainly("That order is too big.");
-    if (this.orders.filter((o) => o.owner === keys.pay).length >= 20) throw plainly("You have 20 open orders. Cancel one first.");
+    if (this.orders.filter((o) => o.owner === keys.pay).length >= this.perTrader) throw plainly("You have 20 open orders. Cancel one first.");
     const box = DEPOSIT + FEE_ALLOWANCE, value = side === "buy" ? { [ADA]: box, [h.quote]: limit * lots } : { [ADA]: box + (h.base === ADA ? lots * h.lot : 0), ...(h.base !== ADA && { [h.base]: lots * h.lot }) }, purse = await this.chain.purse(address);
     for (const [u, n] of Object.entries(value)) if ((purse[u] ?? 0) < n + (u === ADA ? 1_000_000 : 0)) throw Object.assign(plainly(u === ADA ? `You need ${((n + 1e6) / 1e6).toLocaleString("en-GB")} ADA, including a 3 ADA deposit you get back.` : `You need $${(n / 1e6).toFixed(2)} in ${this.names[u] ?? "dollars"}.`), { short: true });
     return this.chain.place({ address, value, cell: { kind: "order", owner: keys.pay, payout: { pay: { hash: keys.pay, script: false }, stake: keys.stake ? { hash: keys.stake, script: false } : null }, market: this.market, side, limit, lots, feeLeft: FEE_ALLOWANCE } });

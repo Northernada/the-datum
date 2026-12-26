@@ -1,9 +1,11 @@
 //// Builds whole transactions for the tests.
 
-use aiken/collection/list
 use aiken/builtin
+use aiken/collection/list
 use aiken/interval
-use callover/rules.{AssetId, Batch, Buy, Cell, Market, Order, Sell, Side, settles}
+use callover/rules.{
+  AssetId, Batch, Buy, Cell, Market, Order, Sell, Side, settles,
+}
 use cardano/address.{Address, Script, VerificationKey}
 use cardano/assets
 use cardano/transaction.{
@@ -27,12 +29,14 @@ pub const settle_hash =
 pub const book_hash =
   #"66666666666666666666666666666666666666666666666666666666"
 
-pub const token = AssetId {
+pub const token =
+  AssetId {
     policy: #"22222222222222222222222222222222222222222222222222222222",
     name: "M",
   }
 
-pub const dollar = AssetId {
+pub const dollar =
+  AssetId {
     policy: #"44444444444444444444444444444444444444444444444444444444",
     name: "tUSD",
   }
@@ -109,21 +113,18 @@ pub fn order_box(row: Row) -> Output {
 }
 
 pub fn result(row: Row, index: Int, price: Int, each: Int) -> Output {
-  let fee =
-    if row.filled > 0 {
-      each
-    } else {
-      0
-    }
-  let sign =
-    when row.side is {
-      Buy -> 1
-      Sell -> -1
-    }
-  let value =
-    funds(row)
-      |> assets.add("", "", sign * row.filled * 1_000_000 - fee)
-      |> assets.add(dollar.policy, dollar.name, -sign * row.filled * price)
+  let fee = if row.filled > 0 {
+    each
+  } else {
+    0
+  }
+  let sign = when row.side is {
+    Buy -> 1
+    Sell -> -1
+  }
+  let value = funds(row)
+    |> assets.add("", "", sign * row.filled * 1_000_000 - fee)
+    |> assets.add(dollar.policy, dollar.name, -sign * row.filled * price)
   let left = row.lots - row.filled
   if left == 0 {
     let receipt: Data = at(index)
@@ -152,16 +153,14 @@ pub fn purse(amount: Int) -> Output {
 
 /// A correct batch transaction: the market first, then each order, then the matcher's own ADA.
 pub fn batch_tx(rows: List<Row>, last: Int, batch: Batch) -> Transaction {
-  let inputs =
-    list.indexed_map(
-      rows,
-      fn(i, row) { Input { output_reference: at(i + 1), output: order_box(row) } },
-    )
-  let outputs =
-    list.indexed_map(
-      rows,
-      fn(i, row) { result(row, i + 1, batch.price, batch.fee) },
-    )
+  let inputs = list.indexed_map(
+    rows,
+    fn(i, row) { Input { output_reference: at(i + 1), output: order_box(row) } },
+  )
+  let outputs = list.indexed_map(
+    rows,
+    fn(i, row) { result(row, i + 1, batch.price, batch.fee) },
+  )
   Transaction {
     ..placeholder,
     inputs: [
