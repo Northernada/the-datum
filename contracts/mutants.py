@@ -1,5 +1,5 @@
 # Breaks one rule at a time. Every break has to make a test fail.
-import re, shutil, subprocess, sys
+import os, re, shutil, subprocess
 BREAKS = [
  ("shares can be negative", "share.traded >= 0,", "True,"),
  ("shares can exceed what was asked", "share.traded <= share.asked,", "True,"),
@@ -35,13 +35,15 @@ BREAKS = [
  ("market opens part way", "batch == 0,", "True,"),
  ("market opens off the steps", "last_price % tick == 0,", "True,"),
 ]
-FILES = ["lib/callover/rules.ak", "validators/book.ak"]; missed = 0
-for name, a, b in BREAKS:
-    path = next((f for f in FILES if a in open(f).read()), None)
-    if not path: print(f"NOT FOUND  {name}"); missed += 1; continue
-    shutil.rmtree("/tmp/m", ignore_errors=True); shutil.copytree(".", "/tmp/m")
-    text = open(path).read(); open("/tmp/m/" + path, "w").write(text.replace(a, b, 1))
-    r = subprocess.run(["aiken", "check", "--max-success", "20"], cwd="/tmp/m", capture_output=True, text=True); out = r.stdout + r.stderr
-    compiled = '"summary"' in out or "tests" in out.lower(); caught = r.returncode != 0 and '"failed": 0' not in out
-    print(f"{'caught' if caught and compiled else 'MISSED'}  {name}" + ("" if '"failed"' in out else "  (did not compile)")); missed += not (caught and compiled)
-print(f"{len(BREAKS) - missed} of {len(BREAKS)} caught")
+FILES = ["lib/callover/rules.ak", "validators/book.ak"]
+from concurrent.futures import ThreadPoolExecutor
+def attempt(job):
+    n, (name, a, b) = job; path = next((f for f in FILES if a in open(f).read()), None)
+    if not path: return f"MISSED  {name}  (not found)"
+    d = f"/tmp/m{n}"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(".", d); text = open(path).read(); open(f"{d}/{path}", "w").write(text.replace(a, b, 1))
+    os.remove(f"{d}/validators/generated.ak") if os.path.exists(f"{d}/validators/generated.ak") else None
+    r = subprocess.run(["aiken", "check", "--max-success", "5"], cwd=d, capture_output=True, text=True); out = r.stdout + r.stderr; m = re.search(r'"failed":\s*(\d+)', out)
+    names = re.findall(r'"title":\s*"([^"]+)",\s*"status":\s*"fail"', out); shutil.rmtree(d, ignore_errors=True)
+    return f"caught  {name}: {', '.join(names)}" if m and int(m[1]) else f"MISSED  {name}" + ("" if m else "  (did not compile) " + out[-300:].replace("\n", " "))
+with ThreadPoolExecutor(4) as pool: results = list(pool.map(attempt, enumerate(BREAKS)))
+print("\n".join(results)); print(f"{sum(r.startswith('caught') for r in results)} of {len(BREAKS)} caught")

@@ -19,7 +19,9 @@ jobs:
           h() { node -e 'const v=JSON.parse(require("fs").readFileSync("plutus.json")).validators.find(v=>v.title.startsWith("book."+process.argv[1]+"."));console.log(v.hash)' $1; }
           S=$(h settle); aiken blueprint apply -v order "581c$S" -o plutus.json >> $R/build.txt 2>&1
           O=$(h order); aiken blueprint apply -v market "581c$O" -o plutus.json >> $R/build.txt 2>&1
-          cp plutus.json $R/; [ -f mutants.py ] && NO_COLOR=1 python3 mutants.py > $R/mutants.txt 2>&1
-          cd "$GITHUB_WORKSPACE"; git config user.name "Callover"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          A=$(git commit-tree "$(rm -f /tmp/i; export GIT_INDEX_FILE=/tmp/i; mkdir -p results; cp -r $R/* results/; git add -f results; git write-tree)" -m "Results for $GITHUB_SHA")
-          git push -qf origin "$A:refs/heads/exchange-results"
+          cp plutus.json $R/; cd "$GITHUB_WORKSPACE"; git config user.name "Callover"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          send() { git push -qf origin "$1:refs/heads/$2"; }
+          tree() { rm -rf results; mkdir -p results; cp -r $1/* results/; rm -f /tmp/i; GIT_INDEX_FILE=/tmp/i git add -f results; GIT_INDEX_FILE=/tmp/i git write-tree; }
+          send "$(git commit-tree "$(tree $R)" -m "Results for $GITHUB_SHA")" exchange-results
+          mkdir -p /tmp/q; (cd /tmp/c && NO_COLOR=1 timeout 1200 python3 mutants.py > /tmp/q/mutants.txt 2>&1)
+          send "$(git commit-tree "$(tree /tmp/q)" -m "Results for $GITHUB_SHA")" exchange-mutants
