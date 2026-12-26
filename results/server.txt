@@ -1,0 +1,6 @@
+2026-12-26T17:56 Issue 1 is open for minting
+The Datum's mint (practice, nothing goes to Midgard): http://127.0.0.1:4199
+2026-12-26T17:56 Issue 1 recorded on Midgard: 13494baea4f88750bfaf5358a5fcc1679a5766ec6ad760b4ffdf24e1cc87dc1e
+2026-12-26T17:56 The Datum token is described on Midgard
+2026-12-26T17:56 Cardano's Eras: 5 pieces minted and in the gallery
+2026-12-26T17:56 Cardano's Eras: in a block on Midgard
