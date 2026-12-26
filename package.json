@@ -1,0 +1,10 @@
+{
+  "name": "callover",
+  "version": "0.1.0",
+  "description": "A stablecoin order book on Midgard that settles in batches, at one price for everyone",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test", "practice": "node server.mjs --practice", "launch": "bash scripts/launch.sh" }
+}

@@ -114,6 +114,16 @@ fn add(value: Value, asset: AssetId, quantity: Int) -> Value {
   assets.add(value, asset.policy, asset.name, quantity)
 }
 
+/// A share is never negative and never more than was asked for, so no order can
+/// be traded backwards or beyond its size.
+fn fair(share: Share) -> Bool {
+  and {
+    share.traded >= 0,
+    share.traded <= share.asked,
+    share.spare >= 0,
+  }
+}
+
 /// Lots for an order sitting exactly at the price.
 fn at_the_price(share: Share, lots: Int, spare: Int) -> Int {
   if share.traded == share.asked {
@@ -185,7 +195,11 @@ fn walk(
                     held.value
                       |> add(base, filled * lot)
                       |> add(quote, -(filled * price)),
-                    batch.fee,
+                    if filled > 0 {
+                      batch.fee
+                    } else {
+                      0
+                    },
                     lots - filled,
                     fn(lots, fee_left) {
                       Order { owner, payout, market, side, limit, lots, fee_left }
@@ -231,7 +245,11 @@ fn walk(
                     } else {
                       t.buy_spare
                     },
-                    orders: t.orders + 1,
+                    orders: if filled > 0 {
+                      t.orders + 1
+                    } else {
+                      t.orders
+                    },
                   },
                 )
               }
@@ -252,7 +270,11 @@ fn walk(
                     held.value
                       |> add(base, -(filled * lot))
                       |> add(quote, filled * price),
-                    batch.fee,
+                    if filled > 0 {
+                      batch.fee
+                    } else {
+                      0
+                    },
                     lots - filled,
                     fn(lots, fee_left) {
                       Order { owner, payout, market, side, limit, lots, fee_left }
@@ -298,7 +320,11 @@ fn walk(
                     } else {
                       t.sell_spare
                     },
-                    orders: t.orders + 1,
+                    orders: if filled > 0 {
+                      t.orders + 1
+                    } else {
+                      t.orders
+                    },
                   },
                 )
               }
@@ -380,6 +406,8 @@ validator settle {
         batch.price > 0,
         batch.price % tick == 0,
         batch.fee >= 0,
+        fair(batch.buys),
+        fair(batch.sells),
       }
 
     let t =
