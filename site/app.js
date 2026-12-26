@@ -21,7 +21,9 @@ const tally = () => {
 document.querySelectorAll("[name=side]").forEach((r) => { r.onchange = () => { side = r.value; if (!touched) $("limit").value = ""; follow(); tally(); board(); }; });
 $("lots").oninput = tally; $("limit").oninput = () => { touched = true; tally(); board(); }; $("up").onclick = () => setLimit(limitNow() + s.market.tick); $("down").onclick = () => setLimit(limitNow() - s.market.tick);
 for (const n of [50, 100, 250, 1000]) { const b = el("button", ada(n)); b.type = "button"; b.onclick = () => { $("lots").value = n; tally(); }; $("sizes").append(b); }
-for (const [name, away] of [["Trade now", .004], ["Last price", 0], ["Hold out", -.004]]) { const b = el("button", name); b.type = "button"; b.onclick = () => s?.market && setLimit(s.market.last * (1 + (side === "buy" ? away : -away))); $("prices").append(b); }
+// The price that fills the whole amount from the orders waiting now, with one tenth of a percent to spare.
+const enough = () => { const buying = side === "buy", want = lotsNow(); let n = 0, price = s.market.last; for (const l of buying ? s.sells : s.buys) { if (l.lots === l.mine) continue; price = l.price; n += l.lots - l.mine; if (n >= want) break; } return price * (buying ? 1.001 : .999); };
+for (const [name, price] of [["Trade now", enough], ["Last price", () => s.market.last], ["Hold out", () => s.market.last * (side === "buy" ? .996 : 1.004)]]) { const b = el("button", name); b.type = "button"; b.onclick = () => s?.market && setLimit(price()); $("prices").append(b); }
 const follow = () => { if (!touched && s?.market && document.activeElement !== $("limit")) $("limit").value = (s.market.last / 1e6).toFixed(4); };
 $("ticket").onsubmit = async (e) => {
   e.preventDefault(); if (busy) return; busy = true; tally(); say("Sending your order."); const order = { kind: "place", side, limit: limitNow(), lots: lotsNow() };
