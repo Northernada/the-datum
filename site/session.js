@@ -1,19 +1,21 @@
 // Where the app gets its facts: the exchange's server, or a pretend one running right here in the page.
 import { crowd } from "./core/crowd.js";
+import { candles } from "./core/candles.js";
 import { ADA } from "./core/data.js";
 import { Exchange } from "./core/exchange.js";
 import { DOLLAR, MARKET, PracticeChain } from "./core/practice.js";
 
 export const practice = async () => {
-  const me = "5e".repeat(28), warm = 70, step = 10_000; let clock = Date.now() - warm * step, live = false; const now = () => (live ? Date.now() : clock), chain = new PracticeChain({ now, takes: 0 }), x = new Exchange({ chain, market: MARKET, max: 40, now, names: { [DOLLAR]: "practice dollars", [ADA]: "ADA" } });
+  const me = "5e".repeat(28), warm = 360, step = 10_000; let clock = Date.now() - warm * step, live = false; const now = () => (live ? Date.now() : clock), chain = new PracticeChain({ now, takes: 0 }), x = new Exchange({ chain, market: MARKET, max: 40, now, names: { [DOLLAR]: "practice dollars", [ADA]: "ADA" } });
   await x.refresh(); const people = crowd({ exchange: x, chain, units: { base: ADA, quote: DOLLAR } }); chain.give(me, { [ADA]: 2_000e6, [DOLLAR]: 500e6 });
   for (let i = 0; i < warm; i++) { await people.bot(); for (let j = 0; j < 6; j++) await people.someone(); await x.refresh(); clock += step; await x.tick(); }
   live = true; chain.takes = 350; const hum = () => { if (!document.hidden) void people.someone(); setTimeout(hum, 500 + Math.random() * 1900); }; hum(); setInterval(() => { if (!document.hidden) void people.bot(); }, 3500); setInterval(() => { if (!document.hidden) { void x.tick(); void x.follow(); } }, 500);
-  return { practice: true, me: async () => me, state: async () => ({ ...x.view(me), purse: await chain.purse(me) }), act: async (r) => x.finish(await x.prepare({ ...r, address: me })) };
+  return { practice: true, me: async () => me, state: async () => ({ ...x.view(me), purse: await chain.purse(me) }), candles: async (r) => candles(x.minutes, r, x.now()), act: async (r) => x.finish(await x.prepare({ ...r, address: me })) };
 };
 const call = async (path, body) => { let r; try { r = await fetch(path, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); } catch { throw new Error("The exchange cannot be reached. Trying again."); } const v = await r.json().catch(() => ({ error: "The exchange gave an answer that could not be read." })); if (v.error) throw new Error(v.error); return v; };
 export const live = async (wallet) => ({
   practice: false, me: async () => (await wallet.open())?.address ?? null, state: async () => { const w = await wallet.open(); return call(`api/state${w ? `?address=${w.address}` : ""}`); },
   act: async (r) => { const w = await wallet.need(); if (!w) return null; const { id } = await call("api/prepare", { ...r, address: w.address }); return call("api/finish", { id, ...(await w.sign(id)) }); },
+  candles: (r) => call(`api/candles?range=${r}`),
   gift: async () => { const w = await wallet.need(); return w && call("api/gift", { address: w.address }); }, wallet,
 });

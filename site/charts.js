@@ -1,0 +1,31 @@
+// The two pictures of the market: its price over time, and who is waiting at each price.
+const NS = "http://www.w3.org/2000/svg", BUY = "#62bdf2", SELL = "#ff86a3", CALL = "#ffd447", INK = "#eaf0f5", RULE = "#22313f";
+const draw = (tag, a, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+export const usd = (micro, d = 4) => `$${(micro / 1e6).toFixed(d)}`, ada = (n, d = 0) => n.toLocaleString("en-GB", { maximumFractionDigits: d });
+const RIGHT = 64, size = (svg) => [svg.clientWidth || 700, svg.clientHeight || 400], step = (span, most) => [100, 200, 500, 1000, 2000, 5000, 10_000, 20_000, 50_000].find((n) => span / n <= most) ?? 100_000;
+const tag = (w, y, price) => [draw("rect", { x: w - RIGHT, y: y - 11, width: RIGHT - 4, height: 22, rx: 3, fill: CALL }), draw("text", { class: "tag", x: w - RIGHT / 2 - 2, y: y + 4.5, "text-anchor": "middle" }, usd(price))];
+const rules = (g, w, y, low, high, most, clear) => { const s = step(high - low, most); for (let p = Math.ceil(low / s) * s; p <= high; p += s) { g.push(draw("line", { x1: 0, x2: w - RIGHT, y1: y(p), y2: y(p), stroke: RULE })); if (Math.abs(y(p) - clear) > 20) g.push(draw("text", { x: w - RIGHT + 8, y: y(p) + 4.5 }, usd(p))); } };
+
+/** Draws candles, and returns what is under a point. */
+export const priceChart = (svg, data, last, pick) => {
+  const [w, h] = size(svg), { rows, slots, step: mins, end } = data, first = rows[0]?.[0] ?? end, n = Math.min(slots, Math.max(w < 600 ? 30 : 60, end - first + 1)), left = end - n + 1, each = (w - RIGHT) / n, foot = 24, bars = Math.round(h * .16), floor = h - foot, base = floor - bars - 10, g = []; svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const shown = rows.filter((r) => r[0] >= left), hi = Math.max(last, ...shown.map((r) => r[2])), lo = Math.min(last, ...shown.map((r) => r[3])), pad = Math.max(200, (hi - lo) * .08), high = hi + pad, low = lo - pad, y = (p) => 8 + (high - p) / (high - low) * (base - 8), x = (s) => (s - left + .5) * each, most = Math.max(1, ...shown.map((r) => r[5]));
+  rules(g, w, y, low, high, h > 330 ? 8 : 5, y(last));
+  const date = (s) => new Date(s * mins * 60_000), gap = [5, 10, 15, 30, 60, 120, 240, 480, 1440, 2880].find((m) => (n * mins) / m <= (w - RIGHT) / 78 && m % mins === 0) ?? 2880, zone = date(left).getTimezoneOffset();
+  for (let s = left; s <= end; s++) if ((s * mins - zone) % gap === 0 && x(s) > 22 && x(s) < w - RIGHT - 18) g.push(draw("text", { x: x(s), y: h - 7, "text-anchor": "middle" }, gap >= 1440 ? date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : date(s).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })));
+  const body = Math.max(1.5, Math.min(14, each * .66)); for (const [s, o, t, b, c, v] of shown) { const fill = c >= o ? BUY : SELL, cx = x(s); g.push(draw("rect", { x: cx - body / 2, y: floor - v / most * bars, width: body, height: v / most * bars, fill, opacity: .3 }), draw("line", { x1: cx, x2: cx, y1: y(t), y2: y(b), stroke: fill }), draw("rect", { x: cx - body / 2, y: Math.min(y(o), y(c)), width: body, height: Math.max(1.5, Math.abs(y(o) - y(c))), fill })); }
+  g.push(draw("line", { x1: 0, x2: w - RIGHT, y1: y(last), y2: y(last), stroke: CALL, "stroke-dasharray": "1 5" })); const at = shown.find((r) => r[0] === pick); if (at) g.push(draw("line", { x1: x(pick), x2: x(pick), y1: 0, y2: floor, stroke: INK, opacity: .5 }));
+  g.push(...tag(w, y(last), last)); svg.replaceChildren(...g); svg.setAttribute("aria-label", shown.length ? `Price between ${usd(lo)} and ${usd(hi)}, now ${usd(last)}. Use the left and right arrow keys to read each candle.` : "No trades yet.");
+  return { shown, slotAt: (px) => { const s = Math.round(px / each - .5) + left; return shown.reduce((a, r) => (!a || Math.abs(r[0] - s) < Math.abs(a[0] - s) ? r : a), null)?.[0] ?? null; } };
+};
+
+/** Buyers step down, sellers step up, and the price is called where they meet. Returns the price at a height. */
+export const depthChart = (svg, s, marks) => {
+  const m = s.market, [w, h] = size(svg), foot = 24, call = s.next?.price ?? m.last, far = Math.max(m.last * .009, ...[...s.buys, ...s.sells].map((l) => Math.abs(l.price - m.last)).filter((d) => d < m.last * .016)) * 1.08, low = m.last - far, high = m.last + far, y = (p) => 8 + (high - p) / (high - low) * (h - 8 - foot), g = [];
+  const run = (l) => { let n = 0; return l.filter((x) => x.price >= low && x.price <= high).map((x) => ({ ...x, from: n, to: (n += x.lots) })); }, buys = run(s.buys), sells = run(s.sells), wide = Math.max(100, buys.at(-1)?.to ?? 0, sells.at(-1)?.to ?? 0) * 1.04, x = (n) => n / wide * (w - RIGHT); svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  rules(g, w, y, low, high, h > 330 ? 9 : 6, y(call)); const gap = [50, 100, 250, 500, 1000, 2500, 5000, 10_000, 25_000].find((n) => wide / n < (w > 500 ? 7 : 4)) ?? 50_000; for (let n = gap; x(n) < w - RIGHT - 16; n += gap) g.push(draw("text", { x: x(n), y: h - 7, "text-anchor": "middle" }, `${ada(n)}${n === gap ? " ADA" : ""}`));
+  for (const [list, colour, edge] of [[buys, BUY, h - foot], [sells, SELL, 0]]) { if (!list.length) continue; const line = list.map((l, i) => `${i ? "L" : "M"}${x(l.from)} ${y(l.price)}L${x(l.to)} ${y(l.price)}`).join(""); g.push(draw("path", { d: `M0 ${edge}L${line.slice(1)}L${x(list.at(-1).to)} ${edge}Z`, fill: colour, opacity: .13 }), draw("path", { d: line, fill: "none", stroke: colour, "stroke-width": 2 })); for (const l of list) if (l.mine) g.push(draw("line", { x1: x(l.to - l.mine), x2: x(l.to), y1: y(l.price), y2: y(l.price), stroke: INK, "stroke-width": 5 })); }
+  for (const p of marks) if (p > low && p < high) g.push(draw("line", { x1: 0, x2: w - RIGHT, y1: y(p), y2: y(p), stroke: INK, "stroke-dasharray": "2 6" }));
+  g.push(draw("line", { x1: 0, x2: w - RIGHT, y1: y(call), y2: y(call), stroke: CALL, "stroke-width": 1.5 }), ...tag(w, y(call), call)); svg.replaceChildren(...g);
+  svg.setAttribute("aria-label", `Buyers want ${ada(buys.at(-1)?.to ?? 0)} ADA and sellers offer ${ada(sells.at(-1)?.to ?? 0)} ADA near ${usd(m.last)}.`); return (py) => { const t = (py - 8) / (h - 8 - foot); return t >= 0 && t <= 1 ? high - t * (high - low) : null; };
+};

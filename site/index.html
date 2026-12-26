@@ -9,38 +9,54 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Callover</h1>
-  <p id="kind"></p>
-  <div id="account"></div>
-</header>
-<main>
-  <section id="call" aria-label="The market now">
-    <div class="price"><p id="price">$0.0000</p><p id="pair">for 1 ADA</p></div>
-    <p id="say" role="status">Opening the book.</p>
+<header><h1>Callover</h1><span id="kind"></span><div id="account"></div></header>
+<main data-view="price" data-more="open">
+  <section id="strip" aria-label="The market now">
+    <div class="pair"><b>ADA / USD</b><span id="price">$0.0000</span></div>
+    <dl id="stats"></dl>
+    <div class="call narrow"><span></span><b></b><i></i></div>
   </section>
-  <section id="board" aria-label="Order board"><svg id="chart" role="img"></svg><p class="key"><span class="buy">Buyers</span><span class="sell">Sellers</span><span class="you">Your orders</span><span class="hint">Tap the board to set your price</span></p></section>
+  <section id="plot" aria-label="Charts">
+    <div class="tabs" id="views"><button type="button" data-view="price">Price</button><button type="button" data-view="depth">Depth</button><button type="button" data-view="book" class="narrow">Order book</button><div id="ranges"><button type="button" data-range="hour">1 hour</button><button type="button" data-range="day">1 day</button><button type="button" data-range="week">1 week</button></div></div>
+    <p id="read"></p>
+    <svg id="candles" role="img" tabindex="0"></svg><svg id="depth" role="img"></svg>
+  </section>
+  <section id="book" aria-label="Order book">
+    <div class="tabs wide"><h2>Order book</h2></div>
+    <div class="row heads"><span>Price</span><span>ADA</span><span>Total</span></div>
+    <div id="asks"></div>
+    <div class="call"><span id="say">Opening the book</span><b></b><i></i></div>
+    <div id="bids"></div>
+  </section>
   <form id="ticket" novalidate>
+    <button type="button" id="shut" aria-label="Close">×</button>
     <fieldset class="sides"><legend class="off">Buy or sell</legend><label><input type="radio" name="side" value="buy" checked><span>Buy ADA</span></label><label><input type="radio" name="side" value="sell"><span>Sell ADA</span></label></fieldset>
-    <label for="lots">Amount</label><div class="field"><input id="lots" inputmode="numeric" autocomplete="off" value="100"><span>ADA</span></div>
-    <div class="quick" id="sizes"></div>
-    <label for="limit" id="limitname">Highest price you will pay</label><div class="field"><span>$</span><input id="limit" inputmode="decimal" autocomplete="off"><button type="button" id="down" aria-label="Lower the price by one step">−</button><button type="button" id="up" aria-label="Raise the price by one step">+</button></div>
-    <div class="quick" id="prices"></div>
-    <p id="sum"></p>
-    <button id="place">Place buy order</button>
+    <div class="tabs" id="types"><button type="button" data-type="now">Now</button><button type="button" data-type="limit">Limit</button><button type="button" data-type="scale">Scale</button></div>
+    <p id="about"></p>
+    <div class="field"><label for="lots">Amount</label><input id="lots" inputmode="numeric" autocomplete="off" value="100"><span>ADA</span></div>
+    <div class="quick" id="shares"><button type="button" data-share="25">25%</button><button type="button" data-share="50">50%</button><button type="button" data-share="75">75%</button><button type="button" data-share="100">Max</button></div>
+    <div class="field only-limit"><label for="limit" id="limitname">Highest price</label><input id="limit" inputmode="decimal" autocomplete="off"><button type="button" id="down" aria-label="Lower the price by one step">−</button><button type="button" id="up" aria-label="Raise the price by one step">+</button></div>
+    <div class="field only-scale"><label for="from">From price</label><input id="from" inputmode="decimal" autocomplete="off"><span>USD</span></div>
+    <div class="field only-scale"><label for="to">To price</label><input id="to" inputmode="decimal" autocomplete="off"><span>USD</span></div>
+    <div class="field only-scale"><label for="count">Orders</label><input id="count" inputmode="numeric" autocomplete="off" value="5"><button type="button" id="fewer" aria-label="One order fewer">−</button><button type="button" id="more" aria-label="One order more">+</button></div>
+    <button id="place">Buy ADA</button>
     <p id="note" role="alert"></p>
+    <dl id="sum"></dl>
   </form>
-  <section id="yours"><h2>Your orders</h2><div id="mine"></div><h2 id="dealt">Your trades</h2><div id="fills"></div></section>
-  <section id="past"><h2>Settled batches</h2><svg id="line" role="img"></svg><div id="batches"></div></section>
-  <details id="book"><summary>Every price on the book</summary><div id="levels"></div></details>
-  <details id="how"><summary>How it works</summary>
-    <p>Most exchanges match orders one after another, so the fastest trader wins. Callover collects orders for a few seconds, then settles them together at the one price where the most ADA changes hands.</p>
-    <p>You set a limit and never do worse than it. If the price comes out better, you get the better price. Orders exactly at the price share what is left in proportion to size.</p>
-    <p>Your funds sit in a contract that only opens for you, or for a batch that follows every rule. Whoever runs the matcher cannot take them. They could leave your order out of a batch, so each batch is checked against the whole book and anyone passed over is counted beside it.</p>
-    <p>A trade counts as accepted within a second or two, and is safe once it is in a block. Until then the network could still drop it.</p>
-  </details>
+  <section id="more-panel" aria-label="Orders and history">
+    <div class="tabs" id="mores"><button type="button" data-more="open">Open orders</button><button type="button" data-more="trades">Your trades</button><button type="button" data-more="batches">Batches</button><button type="button" data-more="how">How it works</button></div>
+    <div id="open"></div><div id="trades"></div><div id="batches"></div>
+    <div id="how">
+      <p>Most exchanges match orders one after another, so the fastest trader wins. Callover collects orders for a few seconds, then settles them together at the one price where the most ADA changes hands.</p>
+      <p>You set a limit and never do worse than it. If the price comes out better, you get the better price. Orders exactly at the price share what is left in proportion to size.</p>
+      <p>Your funds sit in a contract that only opens for you, or for a batch that follows every rule. Whoever runs the matcher cannot take them. They could leave your order out of a batch, so each batch is checked against the whole book and anyone passed over is counted beside it.</p>
+      <p>A trade counts as accepted within a second or two, and is safe once it is in a block. Until then the network could still drop it.</p>
+      <p id="foot"></p>
+    </div>
+  </section>
+  <nav id="act" aria-label="Trade"><button type="button" data-side="buy">Buy</button><button type="button" data-side="sell">Sell</button></nav>
 </main>
-<footer><p id="foot"></p></footer>
+<div id="shade"></div><p id="toast" role="status"></p>
 <dialog id="box"></dialog>
 <script>window.CALLOVER={practice:false}</script>
 <script type="module" src="app.js"></script>
