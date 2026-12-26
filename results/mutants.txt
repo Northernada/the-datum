@@ -1,0 +1,6 @@
+no price floor: exit 1 (2 failing lines)
+anyone can be paid: exit 1 (4 failing lines)
+payment need not name the listing: exit 1 (6 failing lines)
+price off by one: exit 1 (1 failing lines)
+anyone can cancel: exit 1 (3 failing lines)
+seller loses the deposit: exit 1 (3 failing lines)

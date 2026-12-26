@@ -1,0 +1,341 @@
+    Compiling the-datum/gallery 1.0.0 (.)
+    Resolving dependencies
+    Resolving the-datum/gallery
+   Downloaded 2 packages in 0.36s from network
+    Compiling aiken-lang/stdlib v3.1.0 (./build/packages/aiken-lang-stdlib)
+    Compiling aiken-lang/fuzz v2.2.0 (./build/packages/aiken-lang-fuzz)
+   Collecting all tests scenarios across all modules
+      Testing ...
+{
+  "seed": 198012809,
+  "summary": {
+    "total": 33,
+    "passed": 33,
+    "failed": 0,
+    "kind": {
+      "unit": 28,
+      "property": 5
+    }
+  },
+  "modules": [
+    {
+      "name": "gallery",
+      "summary": {
+        "total": 33,
+        "passed": 33,
+        "failed": 0,
+        "kind": {
+          "unit": 28,
+          "property": 5
+        }
+      },
+      "tests": [
+        {
+          "title": "the_websites_data_matches",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5034,
+            "cpu": 5774062
+          }
+        },
+        {
+          "title": "buying_at_the_full_price",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 114417,
+            "cpu": 37836797
+          }
+        },
+        {
+          "title": "paying_more_is_allowed",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 114417,
+            "cpu": 37836797
+          }
+        },
+        {
+          "title": "underpaying_fails",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 115118,
+            "cpu": 38024846
+          }
+        },
+        {
+          "title": "keeping_the_sellers_deposit_fails",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 115118,
+            "cpu": 38024846
+          }
+        },
+        {
+          "title": "paying_someone_else_fails",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 79569,
+            "cpu": 25678791
+          }
+        },
+        {
+          "title": "paying_without_naming_the_listing_fails",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 86547,
+            "cpu": 29110779
+          }
+        },
+        {
+          "title": "one_payment_cannot_buy_two",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 182989,
+            "cpu": 63821588
+          }
+        },
+        {
+          "title": "two_payments_buy_two",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 231577,
+            "cpu": 77863973
+          }
+        },
+        {
+          "title": "pointing_at_a_missing_payment_fails",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 64286,
+            "cpu": 20608336
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect Some(paid) = list.at(tx.outputs, payment)"
+          ]
+        },
+        {
+          "title": "the_seller_can_cancel",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 59398,
+            "cpu": 17207774
+          }
+        },
+        {
+          "title": "nobody_else_can_cancel",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 61663,
+            "cpu": 17850480
+          }
+        },
+        {
+          "title": "a_free_listing_cannot_be_taken",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 80927,
+            "cpu": 24599847
+          }
+        },
+        {
+          "title": "a_listing_without_a_datum_is_stuck",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 22350,
+            "cpu": 7965735
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect Some(listing) = datum"
+          ]
+        },
+        {
+          "title": "attack_split_the_payment_in_two",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 220967,
+            "cpu": 74034583
+          }
+        },
+        {
+          "title": "attack_pay_in_worthless_tokens",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 137572,
+            "cpu": 44417576
+          }
+        },
+        {
+          "title": "attack_name_the_same_place_in_another_transaction",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 87011,
+            "cpu": 29733035
+          }
+        },
+        {
+          "title": "attack_name_the_listing_only_by_a_hash",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 86347,
+            "cpu": 29215174
+          }
+        },
+        {
+          "title": "attack_name_the_listing_inside_a_list",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 91363,
+            "cpu": 30915959
+          }
+        },
+        {
+          "title": "attack_change_the_sellers_staking",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 80529,
+            "cpu": 26149547
+          }
+        },
+        {
+          "title": "attack_pay_a_contract_with_the_sellers_number",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 83753,
+            "cpu": 26913301
+          }
+        },
+        {
+          "title": "attack_a_listing_with_a_negative_price",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 78271,
+            "cpu": 23942120
+          }
+        },
+        {
+          "title": "attack_point_before_the_first_payment",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 63994,
+            "cpu": 19592106
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect Some(paid) = list.at(tx.outputs, payment)"
+          ]
+        },
+        {
+          "title": "attack_only_look_at_the_listing",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 43732,
+            "cpu": 14110569
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect Some(input) = find_input(tx.inputs, own)"
+          ]
+        },
+        {
+          "title": "attack_cheap_piece_opens_a_dear_one",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 186441,
+            "cpu": 65065881
+          }
+        },
+        {
+          "title": "attack_the_paid_person_is_not_the_owner",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 125538,
+            "cpu": 36777954
+          }
+        },
+        {
+          "title": "attack_cancel_with_no_signature",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 51357,
+            "cpu": 14468377
+          }
+        },
+        {
+          "title": "known_unwanted_tokens_can_ride_along",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 136971,
+            "cpu": 44245527
+          }
+        },
+        {
+          "title": "random_only_the_full_price_buys",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "iterations": 5000,
+          "counterexample": null
+        },
+        {
+          "title": "random_each_payment_settles_only_its_own_listing",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "iterations": 5000,
+          "counterexample": null
+        },
+        {
+          "title": "random_strangers_cannot_cancel",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "iterations": 5000,
+          "counterexample": null
+        },
+        {
+          "title": "random_strangers_cannot_be_paid",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "iterations": 5000,
+          "counterexample": null
+        },
+        {
+          "title": "random_missing_payments_never_buy",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "iterations": 5000,
+          "counterexample": null
+        }
+      ]
+    }
+  ]
+}
+      Summary 25028 checks, 0 errors, 0 warnings
+exit 0
