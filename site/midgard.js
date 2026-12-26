@@ -81,13 +81,13 @@ export const purseLine = async (box, say, changed) => {
   box.replaceChildren(...out); return p;
 };
 
-export const gallery = async ({ wall, box, say, empty }) => {
+export const gallery = async ({ wall, say, empty }) => {
   const approved = await approvedArt(); let me = null, explorer = "";
   const act = async (b, item) => { b.disabled = true; say("Signing in your browser…"); try { const r = await signAndSend({ kind: "buy", ref: item.ref, price: item.price }); if (!r) { say(""); b.disabled = false; return; } say("Sent to Midgard. Waiting for it to settle…"); for (let i = 0; i < 40; i++) { await wait(1500); const { items } = await call("/api/gallery").catch(() => ({ items: [item] })); if (!items.some((x) => x.ref === item.ref)) { say("It is yours. The seller has been paid."); window.dispatchEvent(new Event("datum-wallet")); return; } } say("Midgard is slow just now. Look again in a few minutes."); } catch (e) { say(e.message); b.disabled = false; } };
   const card = (x) => { const a = approved[x.unit], f = el("div.frame"); if (x.datum) f.append(draw(x.datum)); else { const i = el("img"); i.src = `gallery/${a.image}`; i.alt = a.alt; i.loading = "lazy"; f.append(i); } const own = me && x.seller === me.address, b = button(own ? "Yours" : "Buy", (q) => act(q, x)); b.disabled = Boolean(own);
     return el("article.piece", "", f, el("h3", x.datum ? titleOf(x.datum) : a.name), el("p.meta", x.datum ? x.datum.set ? `${x.datum.when}. One of one, made and sold by The Datum` : `From The Datum, copy ${x.datum.copy}` : a.by ? `Credited to ${a.by}` : `Policy ${x.unit.slice(0, 8)}…${x.unit.slice(48, 56)}`), el("p.price", `${ada(x.price)} test ADA`), ...(x.datum?.set && /^https:/.test(explorer) ? [source(x.datum.tx)] : []), b); };
   const source = (tx) => { const a = el("a", "Drawn from Midgard"); a.href = `${explorer}/transaction/${tx}`; a.target = "_blank"; a.rel = "noopener"; return el("p.meta", "", a); };
-  const show = async () => { me = await open(); await purseLine(box, say, show).catch((e) => say(e.message)); const { items, explorer: at } = await call("/api/gallery"); explorer = at || ""; const seen = items.filter((x) => x.datum || approved[x.unit]).sort((a, b) => (a.datum?.set ? a.datum.n : 99) - (b.datum?.set ? b.datum.n : 99)).slice(0, 60); wall.replaceChildren(seen.length ? el(`div.cols.c4${seen.length === 5 ? ".five" : ""}`, "", ...seen.map(card)) : empty()); };
-  window.addEventListener("datum-wallet", () => show().catch(() => {})); window.addEventListener("datum-purse", () => show().catch(() => {}));
-  box.hidden = false; await show().catch((e) => { say(e.message); wall.replaceChildren(empty()); });
+  const show = async () => { me = await open(); const { items, explorer: at } = await call("/api/gallery"); explorer = at || ""; const seen = items.filter((x) => x.datum || approved[x.unit]).sort((a, b) => (a.datum?.set ? a.datum.n : 99) - (b.datum?.set ? b.datum.n : 99)).slice(0, 60); wall.replaceChildren(seen.length ? el(`div.cols.c4${seen.length === 5 ? ".five" : ""}`, "", ...seen.map(card)) : empty()); };
+  window.addEventListener("datum-wallet", () => show().catch(() => {}));
+  await show().catch((e) => { say(e.message); wall.replaceChildren(empty()); });
 };
