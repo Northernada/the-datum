@@ -1,0 +1,16 @@
+name = "callover/book"
+version = "0.1.0"
+compiler = "v1.1.24"
+plutus = "v3"
+license = "MIT"
+description = "An order book that settles in batches at one price"
+
+[[dependencies]]
+name = "aiken-lang/stdlib"
+version = "v3.1.0"
+source = "github"
+
+[[dependencies]]
+name = "aiken-lang/fuzz"
+version = "v2.2.0"
+source = "github"
