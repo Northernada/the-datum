@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { copyDatum, copyNames, issueDatum, readPaper, TOKEN, TOKEN_RECORD } from "../midgard/lib/datum.mjs";
+import { copyDatum, copyNames, frontOf, issueDatum, readPaper, TOKEN, TOKEN_RECORD } from "../midgard/lib/datum.mjs";
 import { demoChain, demoWallets } from "../midgard/lib/demo-chain.mjs";
 import { makeWallet, signerFrom } from "../site/wallet.js";
 import { Market } from "../midgard/lib/market.mjs";
@@ -27,21 +27,21 @@ const buy = async (mint, w) => { const p = await mint.prepare({ date: issue.date
 test("a copy costs the price, once a wallet, until it closes", async () => {
   const { mint, t } = await setup(); await settle(mint); const w = await reader(mint), poor = await reader(mint, 12n); await assert.rejects(mint.prepare({ date: issue.date, address: poor.address }), /You need about/); assert.equal(mint.state[issue.date].copies.length, 0);
   await buy(mint, w); await mint.sweep(); assert.equal(mint.copyOf(issue.date, w.address).status, "minted"); assert.equal(mint.view(issue.date).minted, 1); assert.equal(mint.view(issue.date).price, 10);
-  const purse = await mint.chain.purse(w.address); assert.equal(purse.lovelace, 50_000_000n - mint.chain.stays(copyDatum(issue, 99999))); assert.equal((await mint.chain.purse(demoWallets.minting)).lovelace, 10_000_000n); assert.equal(new Set(purse.units).size, 8); assert.equal(await mint.chain.held(w.address, mint.chain.policy + TOKEN.toString("hex")), 1n); assert.equal(mint.issued(), 1); assert.equal(await mint.chain.held("", mint.chain.policy + TOKEN_RECORD.toString("hex")), 1n); await assert.rejects(buy(mint, w), /already has/);
+  const purse = await mint.chain.purse(w.address); assert.equal(purse.lovelace, 50_000_000n - mint.chain.stays(copyDatum(issue, 99999))); assert.equal((await mint.chain.purse(demoWallets.minting)).lovelace, 10_000_000n); assert.equal(new Set(purse.units).size, 3); assert.equal(await mint.chain.held(w.address, mint.chain.policy + TOKEN.toString("hex")), 1n); assert.equal(mint.issued(), 1); assert.equal(await mint.chain.held("", mint.chain.policy + TOKEN_RECORD.toString("hex")), 1n); await assert.rejects(buy(mint, w), /already has/);
   t.at += 72 * 3_600_000; await assert.rejects(mint.prepare({ date: issue.date, address: poor.address }), /closed/);
 });
 test("nobody can mint without their own signature, or twice from two tabs", async () => {
   const { mint } = await setup(); await settle(mint); const w = await reader(mint, 120n), x = await reader(mint), one = await mint.prepare({ date: issue.date, address: w.address }), two = await mint.prepare({ date: issue.date, address: w.address });
   const bad = await x.sign(one.id); await assert.rejects(one.finish(bad.key, bad.signature), /signature/); const a = await w.sign(one.id), b = await w.sign(two.id); await one.finish(a.key, a.signature); await assert.rejects(two.finish(b.key, b.signature), /already has/);
-  assert.equal((await mint.chain.purse(w.address)).units.length, 8); assert.equal((await mint.prepare({ date: issue.date, address: x.address })) && mint.state[issue.date].copies.at(-1).n, 2);
+  assert.equal((await mint.chain.purse(w.address)).units.length, 3); assert.equal((await mint.prepare({ date: issue.date, address: x.address })) && mint.state[issue.date].copies.at(-1).n, 2);
 });
 test("an uncertain mint is never offered again until it is settled", async () => {
   const { mint } = await setup(); await settle(mint); const w = await reader(mint); let answer = null; const real = mint.chain;
   mint.chain = { ...real, mintPaid: async (o) => { const p = await real.mintPaid(o); return { ...p, finish: async () => { throw new Error("lost"); } }; }, outcome: async () => answer };
   await assert.rejects(buy(mint, w), /lost/); await assert.rejects(buy(mint, w), /already has/); answer = "failed"; await mint.sweep(); assert.equal(mint.copyOf(issue.date, w.address).status, "failed"); mint.chain = real; await buy(mint, w); assert.equal(mint.state[issue.date].copies.length, 1);
 });
-test("names fit Midgard's limit", () => assert.ok(copyNames("2026-12-26", 99999).every((n) => Buffer.byteLength(n) <= 32)));
-test("records fit in a Midgard output", () => { assert.ok(issueDatum(issue).length / 2 < 15500); assert.ok(copyDatum(issue, 12).length / 2 < 9000); });
+test("names fit Midgard's limit", () => assert.ok(copyNames("2026-12-26", 99999, "cabal").every((n) => Buffer.byteLength(n) <= 32)));
+test("records fit in a Midgard output", () => { assert.ok(issueDatum(issue).length / 2 < 15500); assert.ok(copyDatum(issue, 12).length / 2 < 2600); });
 test("anything Midgard takes and later drops is done again, not counted", async () => {
   const { mint } = await setup(); await settle(mint); const s = mint.state[issue.date], w = await reader(mint, 120n), first = s.record.tx, blockOf = mint.chain.blockOf;
   s.record.block = undefined; mint.chain.blockOf = async () => null; await buy(mint, w); assert.equal(mint.view(issue.date).minted, 1); assert.equal(mint.view(issue.date).record.block, null);
@@ -49,15 +49,19 @@ test("anything Midgard takes and later drops is done again, not counted", async 
   assert.equal(mint.view(issue.date).minted, 0); assert.equal(mint.copyOf(issue.date, w.address).status, "failed"); assert.notEqual(s.record.tx, first); assert.equal(s.record.status, "minted");
   await buy(mint, w); assert.equal(mint.copyOf(issue.date, w.address).number, n); assert.equal(mint.view(issue.date).minted, 1);
 });
-test("every copy holds the whole paper, and it can be read back", async () => {
-  for (const d of [copyDatum(issue, 7), issueDatum(issue)]) assert.deepEqual(readPaper(d).issue, issue); assert.equal(readPaper(copyDatum(issue, 7)).copy, 7);
-  assert.equal(readPaper(copyDatum(issue, 7).replace(Buffer.from(issue.date).toString("hex"), "00")), null); assert.equal(readPaper("d87980"), null);
-  const forged = { ...issue, lead: { ...issue.lead, headline: "Something else" } }, theirs = copyDatum(forged, 7), print = (i) => /5820([0-9a-f]{64})/.exec(copyDatum(i, 7))[1]; assert.equal(readPaper(theirs.replace(print(forged), print(issue))), null);
-  const long = structuredClone(issue); let x = 1; long.stories[0].body = Array.from({ length: 12 }, () => Array.from({ length: 1400 }, () => String.fromCharCode(97 + (x = x * 48271 % 2147483647) % 26)).join("")); assert.ok(issueDatum(long).length / 2 < issueDatum(long).length); assert.match(Buffer.from(issueDatum(long), "hex").toString("latin1"), /issue-v2/);
+test("a copy holds the whole front page, and an issue's record the whole paper", () => {
+  const c = readPaper(copyDatum(issue, 7)); assert.equal(c.copy, 7); assert.deepEqual(c.front.lead, issue.lead); assert.deepEqual(c.front.cover, issue.cover); assert.equal(c.front.stories, undefined);
+  assert.deepEqual(readPaper(issueDatum(issue)).issue, issue); assert.equal(readPaper("d87980"), null); assert.equal(readPaper(issueDatum(issue).replace(/5820[0-9a-f]{64}/, `5820${"00".repeat(32)}`)), null);
 });
-test("a reader's paper comes from their own copy, and from the paper's record once the copy has moved on", async () => {
-  const { mint } = await setup(); await settle(mint); const market = new Market({ mint }), w = await reader(mint); await buy(mint, w);
-  const unit = mint.chain.policy + Buffer.from(copyNames(issue.date, 1)[0]).toString("hex"), own = await market.paper({ unit, address: w.address }); assert.equal(own.copy, 1); assert.deepEqual(own.issue, issue);
-  const record = await market.paper({ unit, address: (await reader(mint)).address }); assert.equal(record.copy, null); assert.deepEqual(record.issue, issue); assert.equal((await market.paper({ date: issue.date })).copy, null);
+test("a front page is read from the reader's copy, or the paper's record if the copy has moved on or been altered", async () => {
+  const { mint } = await setup(); await settle(mint); const market = new Market({ mint }), w = await reader(mint); await buy(mint, w); const front = frontOf(issue);
+  const unit = mint.chain.policy + Buffer.from(copyNames(issue.date, 1, "gov")[0]).toString("hex"), own = await market.paper({ unit, address: w.address }); assert.equal(own.copy, 1); assert.deepEqual(own.front, front); assert.equal(own.issue, undefined);
+  const moved = await market.paper({ unit, address: (await reader(mint)).address }); assert.equal(moved.copy, null); assert.deepEqual(moved.front, front); assert.deepEqual((await market.paper({ date: issue.date })).issue, issue);
+  (await mint.chain.records(w.address))[0].datum = copyDatum({ ...issue, lead: { ...issue.lead, headline: "Something else" } }, 1); const altered = await market.paper({ unit, address: w.address }); assert.equal(altered.copy, null); assert.deepEqual(altered.front, front);
   for (const q of [{}, { date: "2020-01-01" }, { unit: "ff" }, { unit: mint.chain.policy }]) await assert.rejects(market.paper(q), /not on Midgard/);
+});
+test("each copy comes with one section picture, picked at random and never picked again", async () => {
+  const { mint } = await setup(); await settle(mint); const seen = {}; mint.price = 10;
+  for (let i = 0; i < 90; i++) { const w = await reader(mint); await mint.prepare({ date: issue.date, address: w.address }); const c = mint.state[issue.date].copies.at(-1), first = c.pick; await mint.prepare({ date: issue.date, address: w.address }); assert.equal(c.pick, first); await buy(mint, w); const parts = (await mint.chain.purse(w.address)).units.map((u) => new Market({ mint }).piece(u)?.part).filter(Boolean); assert.equal(parts.length, 2); assert.equal(parts[0], "cover"); seen[parts[1]] = (seen[parts[1]] ?? 0) + 1; }
+  assert.equal(Object.keys(seen).length, 6);
 });

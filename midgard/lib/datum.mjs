@@ -1,8 +1,8 @@
 // What goes on Midgard, as canonical Plutus data.
-//   A reader's copy, one record holding the whole paper beside its seven NFTs:
+//   A reader's copy, one record holding the whole front page beside its two NFTs:
 //     Constr 0 [ "the-datum-copy-v3", issue, date, copy, lead headline, SHA-256 of the issue
-//                text, 32, 16 colours, cover picture, art version, art seed, the whole issue
-//                as JSON with its charts (gzipped) ]
+//                text, 32, 16 colours, cover picture, art version, art seed, the front
+//                page as JSON (gzipped): lead story, picture and ADA price ]
 //     Copies made before 27 December 2026 are v2, which stops at the art seed.
 //     The section pictures are drawn from the seed by the art program.
 //   The issue itself:
@@ -44,32 +44,36 @@ export const fingerprint = (issue) => createHash("sha256").update(recordOf(issue
 // The same issue always gives the same bytes, so the keys go in alphabetical order.
 const ordered = (v) => Array.isArray(v) ? v.map(ordered) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, ordered(v[k])])) : v;
 const pressed = (issue) => gzipSync(JSON.stringify(ordered(issue)), { level: 9 });
-/** The paper inside a copy or an issue's record, or null if it holds none or does not match its own fingerprint. */
+/** The front page as a copy keeps it: everything needed to print it, and nothing from the inside pages. */
+export const frontOf = ({ number, date, lead, cover, art, numbers }) => ordered({ number, date, lead, cover, art, ada: numbers?.rows.find((r) => /^ADA price/.test(r.label)) ?? null });
+const openUp = (field) => JSON.parse(gunzipSync(Buffer.from(field.bytes, "hex"), { maxOutputLength: 200_000 }));
+/** What the paper wrote on Midgard: { issue } from an issue's record, { front, copy } from a reader's copy, or null. */
 export const readPaper = (datum) => {
   try {
-    const { constructor, fields: f } = readData(datum), tag = Buffer.from(f[0].bytes, "hex").toString(), at = { "the-datum-copy-v3": [5, 11], "the-datum-issue-v2": [3, 4], "the-datum-issue-v3": [3, 4] }[tag];
-    if (constructor !== 0 || !at) return null;
-    const issue = JSON.parse(gunzipSync(Buffer.from(f[at[1]].bytes, "hex"), { maxOutputLength: 200_000 }));
-    if (issue.numbers) issue.numbers.charts ??= []; // left out of the first records
-    if (checkIssue(issue).length || fingerprint(issue) !== f[at[0]].bytes) return null;
-    return { issue, copy: at[1] === 11 ? Number(f[3].int) : null };
+    const { constructor, fields: f } = readData(datum), tag = Buffer.from(f[0].bytes, "hex").toString(); if (constructor !== 0) return null;
+    if (tag === "the-datum-copy-v3") return { front: openUp(f[11]), copy: Number(f[3].int), print: f[5].bytes };
+    if (!/^the-datum-issue-v[23]$/.test(tag)) return null;
+    const issue = openUp(f[4]); if (issue.numbers) issue.numbers.charts ??= []; // the first records left these out
+    return checkIssue(issue).length || fingerprint(issue) !== f[3].bytes ? null : { issue };
   } catch { return null; }
 };
 
 const ART = gzipSync(readFileSync(new URL("../../site/art-1.js", import.meta.url)), { level: 9 });
-/** The NFTs in one copy: the cover, then a picture for each section. Names fit in 32 bytes. */
-export const copyNames = (date, n) => ["", "-gov", "-cabal", "-art", "-figs", "-guest", "-back"].map((s) => `TheDatum-${date}-${n}${s}`);
+/** The section pictures. Each copy comes with one of them, picked at random. */
+export const PICKS = ["gov", "cabal", "art", "figs", "guest", "back"];
+/** The NFTs in one copy: the front page and its section picture. Names fit in 32 bytes. */
+export const copyNames = (date, n, pick) => ["", `-${pick}`].map((s) => `TheDatum-${date}-${n}${s}`);
 // The cover is printed in the same two inks as the rest of its issue.
 const palette = (issue) => Buffer.from(DATUM_ART.cover(issue.art.seed).map((c) => c.slice(1)).join(""), "hex");
 export const copyDatum = (issue, copy) => constr(
   bytes("the-datum-copy-v3"), head(0, issue.number), bytes(issue.date), head(0, copy), bytes(issue.lead.headline),
   bytes(Buffer.from(fingerprint(issue), "hex")), head(0, 32), bytes(palette(issue)),
   bytes(Buffer.from(coverPixels(issue.cover.shapes).map((p) => p.toString(16)).join(""), "hex")),
-  head(0, issue.art.version), bytes(Buffer.from(issue.art.seed, "hex")), bytes(pressed(issue)));
+  head(0, issue.art.version), bytes(Buffer.from(issue.art.seed, "hex")), bytes(pressed(frontOf(issue))));
 const record = (tag, issue, text) => constr(
   bytes(tag), head(0, issue.number), bytes(issue.date),
   bytes(Buffer.from(fingerprint(issue), "hex")), bytes(text), head(0, issue.art.version), bytes(ART));
-/** Leaves the charts out, as v2 did, only when a very long issue would not fit in one place. Copies always hold everything. */
+/** Leaves the charts out, as v2 did, only when a very long issue would not fit in one place. */
 export const issueDatum = (issue) => { const all = record("the-datum-issue-v3", issue, pressed(issue)); return all.length / 2 < 15_500 ? all : record("the-datum-issue-v2", issue, gzipSync(recordOf(issue), { level: 9 })); };
 
 /** The paper's token, one with every mint. The first four bytes of each name are the CIP-68 labels

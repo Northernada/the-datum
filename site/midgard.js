@@ -1,5 +1,6 @@
 // The reader's Midgard wallet and the gallery. The wallet lives in this browser and
 // never leaves it: the paper only ever sees an address and a finished signature.
+import { drawFront } from "./front.js";
 import { entropyFrom, makeWallet, phraseFrom, signerFrom, toHex } from "./wallet.js";
 
 const KEY = "the-datum-wallet", P = window.PAPER || {};
@@ -48,12 +49,12 @@ const drawSet = (d) => {
   pictures.get(k).then((p) => { if (p) i.src = p; }, () => { programs.delete(d.set); pictures.delete(k); }); return i;
 };
 /** Draws one of the paper's own pieces: from its seed, or by its program. */
-export const draw = (d) => { if (d.set) return drawSet(d); const c = el("canvas"); c.setAttribute("role", "img"); c.setAttribute("aria-label", titleOf(d)); if (d.part === "cover") printCover(c, d.shapes, DATUM_ART.cover(d.seed)); else { const s = el("canvas"); s.width = 2000; s.height = 500; DATUM_ART.draw(s.getContext("2d", { willReadFrequently: true }), d.part, d.seed); const p = el("canvas"); DATUM_ART.print(p, s); c.width = c.height = 500; c.getContext("2d").drawImage(p, 750, 0, 500, 500, 0, 0, 500, 500); } return c; };
+export const draw = (d) => { if (d.set) return drawSet(d); const c = el("canvas"); c.setAttribute("role", "img"); c.setAttribute("aria-label", titleOf(d)); if (d.front) { c.className = "tall"; c.setAttribute("aria-label", `The front page of The Datum, No. ${d.number}: ${d.front.lead.headline}`); void drawFront(c, d.front); } else if (d.part === "cover") printCover(c, d.shapes, DATUM_ART.cover(d.seed)); else { const s = el("canvas"); s.width = 2000; s.height = 500; DATUM_ART.draw(s.getContext("2d", { willReadFrequently: true }), d.part, d.seed); const p = el("canvas"); DATUM_ART.print(p, s); c.width = c.height = 500; c.getContext("2d").drawImage(p, 750, 0, 500, 500, 0, 0, 500, 500); } return c; };
 export const approvedArt = async () => { try { const a = await (await fetch("gallery/approved.json")).json(); return Object.fromEntries(Object.entries(a).filter(([, x]) => /^[0-9a-f]{32}\.(png|jpg|webp|gif)$/.test(x.image))); } catch { return {}; } };
 export const ada = (lovelace) => (lovelace / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 2 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** A whole issue read back from Midgard: from this reader's copy, or the paper's own record. */
+/** The paper read back from Midgard: the front page of this reader's copy, or a whole issue from the paper's own record. */
 export const paperFrom = async (kind, id) => { const w = kind === "mine" ? await open() : null; return call(kind === "mine" ? `/api/paper?unit=${encodeURIComponent(id)}${w ? `&address=${w.address}` : ""}` : `/api/paper?date=${encodeURIComponent(id)}`); };
 /** Everything the wallet holds: its pictures, its Datum and its address. */
 export const showWallet = async () => {
@@ -67,7 +68,7 @@ export const showWallet = async () => {
   const coin = el("img"); coin.src = "datum.svg"; coin.alt = ""; coin.width = coin.height = 44;
   const words = el("div", "", button("Show my 24 words", async () => { const list = await phraseFrom(w.entropy); words.replaceChildren(el("p", "Keep these private. Anyone who has them has your wallet."), el("ol.words", "", ...list.map((x, i) => el("li", "", el("b", String(i + 1)), x)))); }, true));
   body.replaceChildren(el("p", `${ada(p.ada * 1e6)} test ADA to spend`), el("div.coins", "", coin, el("p", p.tokens === 1 ? "1 Datum, the paper’s token" : `${p.tokens} Datum, the paper’s token`)),
-    ...(ours.length ? [el("div.owned", "", ...ours.map((u) => el("figure", "", el("div.frame", "", draw(u.datum)), el("figcaption", labelOf(u.datum)), ...(p.reads && u.datum.part === "cover" ? [button("Read the paper", () => { end(); location.hash = `mine/${u.unit}`; })] : []))))] : [el("p", "No pictures yet. Mint an issue and you get seven.")]),
+    ...(ours.length ? [el("div.owned", "", ...ours.map((u) => el("figure", "", el("div.frame", "", draw(u.datum)), el("figcaption", labelOf(u.datum)), ...(p.reads && u.datum.part === "cover" ? [button("Open", () => { end(); location.hash = `mine/${u.unit}`; })] : []))))] : [el("p", "No pictures yet. Mint an issue and you get two.")]),
     ...(others ? [el("p.meta", `And ${others} from elsewhere on Midgard.`)] : []), el("p", "Your address, which is safe to share:"), address, copy, words);
   const { explorer } = await call("/api/gallery").catch(() => ({}));
   if (/^https:/.test(explorer || "")) { const a = el("a", "See it on Midgard's explorer"); a.href = `${explorer}/address/${w.address}`; a.target = "_blank"; a.rel = "noopener"; copy.after(el("p", "", a)); }

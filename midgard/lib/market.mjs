@@ -1,7 +1,8 @@
 // The gallery's desk. It reads the wall from Midgard and prepares transactions.
 // Only the reader's own signature, made in their browser, can complete one.
 import { readFile, rename, writeFile } from "node:fs/promises";
-import { readPaper, TOKEN } from "./datum.mjs";
+import { isDeepStrictEqual } from "node:util";
+import { frontOf, readPaper, TOKEN } from "./datum.mjs";
 import { keysOf, readData, readListing, sellerAddress } from "../../lib/gallery.mjs";
 
 const PARTS = { "": "cover", "-gov": "governance", "-cabal": "cabal", "-art": "gallery", "-figs": "figures", "-guest": "guest", "-back": "back" };
@@ -18,14 +19,19 @@ export class Market {
   piece(unit) {
     const made = this.sets?.piece(unit); if (made) return made;
     const m = unit.startsWith(this.chain.policy) && /^TheDatum-(\d{4}-\d\d-\d\d)-(\d{1,9})(-[a-z]+)?$/.exec(Buffer.from(unit.slice(56), "hex").toString()), part = m && PARTS[m[3] ?? ""], issue = m && this.mint.issues.get(m[1]);
-    return part && issue ? { date: m[1], number: issue.number, copy: Number(m[2]), part, seed: issue.art.seed, ...(part === "cover" && { shapes: issue.cover.shapes }) } : null;
+    return part && issue ? { date: m[1], number: issue.number, copy: Number(m[2]), part, seed: issue.art.seed, ...(part === "cover" && { shapes: issue.cover.shapes, front: frontOf(issue) }) } : null;
   }
-  /** A whole issue as Midgard holds it: from a reader's own copy, or else from the paper's record of that issue. */
+  /** The paper as Midgard holds it: a whole issue by date, or the front page an NFT stands for. */
   async paper({ date, unit, address }) {
-    const name = unit && unit.startsWith(this.chain.policy) ? Buffer.from(unit.slice(56), "hex").toString() : "", day = unit ? /^TheDatum-(\d{4}-\d\d-\d\d)-\d/.exec(name)?.[1] : date;
-    const look = async (u, a) => { for (const r of await this.chain.records(a)) if (r.units.includes(u)) { const p = readPaper(r.datum); if (p?.issue.date === day) return { ...p, tx: r.tx, explorer: this.chain.explorer }; } return null; };
-    const found = /^\d{4}-\d\d-\d\d$/.test(day ?? "") && ((unit && keysOf(address ?? "") && await look(unit, address)) || await look(this.chain.policy + Buffer.from(`TheDatum-${day}`).toString("hex")));
-    if (!found) throw plainly("That paper is not on Midgard yet."); return found;
+    const name = unit && unit.startsWith(this.chain.policy) ? Buffer.from(unit.slice(56), "hex").toString() : "", day = unit ? /^TheDatum-(\d{4}-\d\d-\d\d)-\d/.exec(name)?.[1] : date, explorer = this.chain.explorer;
+    const look = async (u, a) => { for (const r of await this.chain.records(a)) if (r.units.includes(u)) { const p = readPaper(r.datum); if (p) return { ...p, tx: r.tx, explorer }; } return null; };
+    const record = /^\d{4}-\d\d-\d\d$/.test(day ?? "") ? await look(this.chain.policy + Buffer.from(`TheDatum-${day}`).toString("hex")) : null;
+    if (record?.issue?.date !== day || !record) throw plainly("That paper is not on Midgard yet.");
+    if (!unit) return record;
+    // The holder can rewrite what sits beside their NFT, so a copy only counts if it matches the paper's own record.
+    const front = frontOf(record.issue), own = keysOf(address ?? "") && await look(unit, address);
+    if (own?.front && isDeepStrictEqual(own.front, front)) return { front, copy: own.copy, tx: own.tx, explorer };
+    return { front, copy: null, tx: record.tx, explorer };
   }
   /** Starter ADA a wallet can still ask for. Wallets that had less than today's amount can have the difference. */
   owed(address) { const g = this.given[address]; return this.starter ? Math.max(0, this.starter - (g ? g.amount ?? 30 : 0)) : 0; }
