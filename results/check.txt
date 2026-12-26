@@ -1,0 +1,2204 @@
+    Compiling callover/book 0.1.0 (.)
+    Resolving dependencies
+    Resolving callover/book
+   Downloaded 2 packages in 0.36s from network
+    Compiling aiken-lang/stdlib v3.1.0 (./build/packages/aiken-lang-stdlib)
+    Compiling aiken-lang/fuzz v2.2.0 (./build/packages/aiken-lang-fuzz)
+   Collecting all tests scenarios across all modules
+      Testing ...
+{
+  "seed": 3556280320,
+  "summary": {
+    "total": 194,
+    "passed": 194,
+    "failed": 0,
+    "kind": {
+      "unit": 194,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "attacks",
+      "summary": {
+        "total": 62,
+        "passed": 62,
+        "failed": 0,
+        "kind": {
+          "unit": 62,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "an_honest_batch_settles",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1359080,
+            "cpu": 477268048
+          }
+        },
+        {
+          "title": "cannot_short_a_payout",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 870416,
+            "cpu": 287794349
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "cannot_short_dollars",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1315257,
+            "cpu": 455445721
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "cannot_pay_someone_else",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 849541,
+            "cpu": 283820985
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n                  settled(\n                    held,\n                    out,\n                    output_reference,\n                    book,\n                    held.value\n                      |> add(base, -(filled * lot))\n                      |> add(quote, filled * price),\n                    if filled > 0 {\n                      batch.fee\n                    } else {\n                      0\n                    },\n                    lots - filled,\n                    fn(lots, fee_left) {\n                      Order {\n                        owner,\n                        payout,\n                        market,\n                        side,\n                        limit,\n                        lots,\n                        fee_left,\n                      }\n                    },\n                    payout,\n                    fee_left,\n                  )"
+          ]
+        },
+        {
+          "title": "cannot_take_the_staking",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 849541,
+            "cpu": 283820985
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n                  settled(\n                    held,\n                    out,\n                    output_reference,\n                    book,\n                    held.value\n                      |> add(base, -(filled * lot))\n                      |> add(quote, filled * price),\n                    if filled > 0 {\n                      batch.fee\n                    } else {\n                      0\n                    },\n                    lots - filled,\n                    fn(lots, fee_left) {\n                      Order {\n                        owner,\n                        payout,\n                        market,\n                        side,\n                        limit,\n                        lots,\n                        fee_left,\n                      }\n                    },\n                    payout,\n                    fee_left,\n                  )"
+          ]
+        },
+        {
+          "title": "cannot_drop_the_receipt",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 849958,
+            "cpu": 285810168
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n                  settled(\n                    held,\n                    out,\n                    output_reference,\n                    book,\n                    held.value\n                      |> add(base, -(filled * lot))\n                      |> add(quote, filled * price),\n                    if filled > 0 {\n                      batch.fee\n                    } else {\n                      0\n                    },\n                    lots - filled,\n                    fn(lots, fee_left) {\n                      Order {\n                        owner,\n                        payout,\n                        market,\n                        side,\n                        limit,\n                        lots,\n                        fee_left,\n                      }\n                    },\n                    payout,\n                    fee_left,\n                  )"
+          ]
+        },
+        {
+          "title": "cannot_use_one_payment_twice",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1273233,
+            "cpu": 441384186
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "cannot_swap_two_payouts",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 828906,
+            "cpu": 275075146
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "cannot_skim_the_fee",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1364028,
+            "cpu": 479042329
+          }
+        },
+        {
+          "title": "can_share_the_exact_fee",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1364028,
+            "cpu": 479042329
+          }
+        },
+        {
+          "title": "cannot_charge_past_the_allowance",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 745134,
+            "cpu": 246936150
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n                wanted == market,\n                lots > 0,\n                limit % tick == 0,\n                batch.fee <= fee_left,\n              }"
+          ]
+        },
+        {
+          "title": "cannot_pay_a_trader_to_trade",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 596830,
+            "cpu": 195135978
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_change_what_is_left",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1103547,
+            "cpu": 379007374
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n                  settled(\n                    held,\n                    out,\n                    output_reference,\n                    book,\n                    held.value\n                      |> add(base, filled * lot)\n                      |> add(quote, -(filled * price)),\n                    if filled > 0 {\n                      batch.fee\n                    } else {\n                      0\n                    },\n                    lots - filled,\n                    fn(lots, fee_left) {\n                      Order {\n                        owner,\n                        payout,\n                        market,\n                        side,\n                        limit,\n                        lots,\n                        fee_left,\n                      }\n                    },\n                    payout,\n                    fee_left,\n                  )"
+          ]
+        },
+        {
+          "title": "cannot_change_the_owner",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1104189,
+            "cpu": 380656756
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n                  settled(\n                    held,\n                    out,\n                    output_reference,\n                    book,\n                    held.value\n                      |> add(base, filled * lot)\n                      |> add(quote, -(filled * price)),\n                    if filled > 0 {\n                      batch.fee\n                    } else {\n                      0\n                    },\n                    lots - filled,\n                    fn(lots, fee_left) {\n                      Order {\n                        owner,\n                        payout,\n                        market,\n                        side,\n                        limit,\n                        lots,\n                        fee_left,\n                      }\n                    },\n                    payout,\n                    fee_left,\n                  )"
+          ]
+        },
+        {
+          "title": "cannot_keep_the_fee_allowance_quiet",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1103547,
+            "cpu": 379007374
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n                  settled(\n                    held,\n                    out,\n                    output_reference,\n                    book,\n                    held.value\n                      |> add(base, filled * lot)\n                      |> add(quote, -(filled * price)),\n                    if filled > 0 {\n                      batch.fee\n                    } else {\n                      0\n                    },\n                    lots - filled,\n                    fn(lots, fee_left) {\n                      Order {\n                        owner,\n                        payout,\n                        market,\n                        side,\n                        limit,\n                        lots,\n                        fee_left,\n                      }\n                    },\n                    payout,\n                    fee_left,\n                  )"
+          ]
+        },
+        {
+          "title": "cannot_move_an_open_order",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1061773,
+            "cpu": 365216058
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n                  settled(\n                    held,\n                    out,\n                    output_reference,\n                    book,\n                    held.value\n                      |> add(base, filled * lot)\n                      |> add(quote, -(filled * price)),\n                    if filled > 0 {\n                      batch.fee\n                    } else {\n                      0\n                    },\n                    lots - filled,\n                    fn(lots, fee_left) {\n                      Order {\n                        owner,\n                        payout,\n                        market,\n                        side,\n                        limit,\n                        lots,\n                        fee_left,\n                      }\n                    },\n                    payout,\n                    fee_left,\n                  )"
+          ]
+        },
+        {
+          "title": "cannot_weigh_down_an_open_order",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1082802,
+            "cpu": 374599067
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n                  settled(\n                    held,\n                    out,\n                    output_reference,\n                    book,\n                    held.value\n                      |> add(base, filled * lot)\n                      |> add(quote, -(filled * price)),\n                    if filled > 0 {\n                      batch.fee\n                    } else {\n                      0\n                    },\n                    lots - filled,\n                    fn(lots, fee_left) {\n                      Order {\n                        owner,\n                        payout,\n                        market,\n                        side,\n                        limit,\n                        lots,\n                        fee_left,\n                      }\n                    },\n                    payout,\n                    fee_left,\n                  )"
+          ]
+        },
+        {
+          "title": "cannot_fill_an_order_that_cannot_pay",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1082344,
+            "cpu": 367054750
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "cannot_go_past_a_limit",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 935460,
+            "cpu": 318832577
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit >= price"
+          ]
+        },
+        {
+          "title": "cannot_pick_a_kinder_price",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 970673,
+            "cpu": 338249863
+          }
+        },
+        {
+          "title": "the_last_price_holds_when_it_can",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 976020,
+            "cpu": 340428568
+          }
+        },
+        {
+          "title": "cannot_use_a_price_between_steps",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 489498,
+            "cpu": 159025425
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_trade_nothing",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 303045,
+            "cpu": 101403265
+          }
+        },
+        {
+          "title": "equals_share_equally",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1463161,
+            "cpu": 514449914
+          }
+        },
+        {
+          "title": "cannot_favour_one_of_two_equals",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1040578,
+            "cpu": 352936637
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "cannot_lie_about_how_much_was_asked",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1019690,
+            "cpu": 355815908
+          }
+        },
+        {
+          "title": "cannot_trade_an_order_backwards",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 659637,
+            "cpu": 213038094
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_fill_beyond_the_size",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 511137,
+            "cpu": 166413586
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_go_early",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 596076,
+            "cpu": 184953716
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect start >= not_before"
+          ]
+        },
+        {
+          "title": "cannot_leave_the_start_open",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 595657,
+            "cpu": 184164723
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect Finite(start) = validity_range.lower_bound.bound_type"
+          ]
+        },
+        {
+          "title": "cannot_shorten_the_gap",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 638863,
+            "cpu": 205710784
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_misreport_the_price",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 638863,
+            "cpu": 205710784
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_skip_a_batch_number",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 638863,
+            "cpu": 205710784
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_walk_off_with_the_market",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 616225,
+            "cpu": 191857838
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_drain_the_market_box",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 637781,
+            "cpu": 202579103
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_swap_the_dollar_for_a_fake",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 617641,
+            "cpu": 200116337
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_use_a_fake_market",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 637513,
+            "cpu": 200232869
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n      kept.address == book,\n      kept.value == home.output.value,\n      kept.datum == InlineDatum(next),\n      kept.reference_script == None,\n      batch.price > 0,\n      batch.price % tick == 0,\n      batch.fee >= 0,\n      fair(batch.buys),\n      fair(batch.sells),\n    }"
+          ]
+        },
+        {
+          "title": "cannot_settle_from_another_address",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 723675,
+            "cpu": 238730624
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect held.address == book"
+          ]
+        },
+        {
+          "title": "cannot_hide_an_extra_order",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1526352,
+            "cpu": 530838270
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "cannot_bring_another_contract",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1338161,
+            "cpu": 470524793
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect held.address == book"
+          ]
+        },
+        {
+          "title": "the_owner_can_cancel",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 90914,
+            "cpu": 28132876
+          }
+        },
+        {
+          "title": "nobody_else_can_cancel",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 92478,
+            "cpu": 28587533
+          }
+        },
+        {
+          "title": "cannot_cancel_unsigned",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 89348,
+            "cpu": 27684480
+          }
+        },
+        {
+          "title": "cannot_settle_without_the_check",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 29818,
+            "cpu": 9247005
+          }
+        },
+        {
+          "title": "cannot_settle_with_another_check",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 32948,
+            "cpu": 11468252
+          }
+        },
+        {
+          "title": "settles_with_the_check",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 31384,
+            "cpu": 11013595
+          }
+        },
+        {
+          "title": "the_market_cannot_be_cancelled",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 21834,
+            "cpu": 7590889
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect Order { owner, .. } = raw"
+          ]
+        },
+        {
+          "title": "a_market_can_open",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 196223,
+            "cpu": 71348368
+          }
+        },
+        {
+          "title": "cannot_open_the_same_market_again",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 125044,
+            "cpu": 44441686
+          }
+        },
+        {
+          "title": "cannot_make_two_market_tokens",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 141334,
+            "cpu": 51236133
+          }
+        },
+        {
+          "title": "cannot_open_away_from_the_book",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 144492,
+            "cpu": 53812396
+          }
+        },
+        {
+          "title": "cannot_open_part_way_through",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 206516,
+            "cpu": 74293105
+          }
+        },
+        {
+          "title": "cannot_open_off_the_price_steps",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 205614,
+            "cpu": 74020723
+          }
+        },
+        {
+          "title": "cannot_settle_an_order_kept_elsewhere",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 682439,
+            "cpu": 227992038
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect held.address == book"
+          ]
+        },
+        {
+          "title": "cannot_settle_an_order_for_another_market",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 767326,
+            "cpu": 256286993
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect and {\n                wanted == market,\n                lots > 0,\n                limit % tick == 0,\n                batch.fee <= fee_left,\n              }"
+          ]
+        },
+        {
+          "title": "cannot_charge_a_buyer_more_than_its_limit",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 807250,
+            "cpu": 276067332
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit >= price"
+          ]
+        },
+        {
+          "title": "cannot_pay_a_seller_less_than_its_limit",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 617585,
+            "cpu": 207510423
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit <= price"
+          ]
+        },
+        {
+          "title": "cannot_use_a_market_with_two_tokens",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 700342,
+            "cpu": 217245537
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect token.3rd == 1"
+          ]
+        },
+        {
+          "title": "cannot_go_early_and_say_so",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 638598,
+            "cpu": 198181262
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect start >= not_before"
+          ]
+        },
+        {
+          "title": "cannot_buy_more_than_is_sold",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 925723,
+            "cpu": 321039076
+          }
+        },
+        {
+          "title": "cannot_slip_in_a_spare_lot",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1019892,
+            "cpu": 355949116
+          }
+        },
+        {
+          "title": "cannot_inflate_what_was_asked",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1310996,
+            "cpu": 463589685
+          }
+        }
+      ]
+    },
+    {
+      "name": "bytes",
+      "summary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "kind": {
+          "unit": 1,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "the_app_writes_the_same_bytes",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 13977,
+            "cpu": 58981455
+          }
+        }
+      ]
+    },
+    {
+      "name": "generated",
+      "summary": {
+        "total": 131,
+        "passed": 131,
+        "failed": 0,
+        "kind": {
+          "unit": 131,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "agrees_1",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1788712,
+            "cpu": 631304084
+          }
+        },
+        {
+          "title": "refuses_1",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 893863,
+            "cpu": 294318014
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit >= price"
+          ]
+        },
+        {
+          "title": "agrees_2",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1663153,
+            "cpu": 585019873
+          }
+        },
+        {
+          "title": "refuses_2",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1168736,
+            "cpu": 398824484
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_3",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1056135,
+            "cpu": 370002875
+          }
+        },
+        {
+          "title": "refuses_3",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 912457,
+            "cpu": 313425821
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_4",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1420086,
+            "cpu": 496915008
+          }
+        },
+        {
+          "title": "refuses_4",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1061343,
+            "cpu": 360981637
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_5",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1419158,
+            "cpu": 496460356
+          }
+        },
+        {
+          "title": "refuses_5",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1315571,
+            "cpu": 456111253
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_6",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2968339,
+            "cpu": 1044171887
+          }
+        },
+        {
+          "title": "refuses_6",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 2186063,
+            "cpu": 749953771
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit <= price"
+          ]
+        },
+        {
+          "title": "agrees_7",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1273180,
+            "cpu": 450237098
+          }
+        },
+        {
+          "title": "refuses_7",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 957720,
+            "cpu": 331501656
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_8",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1333573,
+            "cpu": 466341154
+          }
+        },
+        {
+          "title": "refuses_8",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1230046,
+            "cpu": 423978085
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_9",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1419158,
+            "cpu": 496460356
+          }
+        },
+        {
+          "title": "refuses_9",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 870860,
+            "cpu": 288924157
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_10",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1070011,
+            "cpu": 375649910
+          }
+        },
+        {
+          "title": "refuses_10",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 956284,
+            "cpu": 331654841
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_11",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1636203,
+            "cpu": 576694579
+          }
+        },
+        {
+          "title": "refuses_11",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1146319,
+            "cpu": 386350165
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_12",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1999641,
+            "cpu": 700079808
+          }
+        },
+        {
+          "title": "refuses_12",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1190602,
+            "cpu": 401560256
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit >= price"
+          ]
+        },
+        {
+          "title": "agrees_13",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1420086,
+            "cpu": 496915008
+          }
+        },
+        {
+          "title": "refuses_13",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1293575,
+            "cpu": 445576710
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_14",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1353565,
+            "cpu": 474234197
+          }
+        },
+        {
+          "title": "refuses_14",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1252778,
+            "cpu": 434333094
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_15",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2281978,
+            "cpu": 807980062
+          }
+        },
+        {
+          "title": "agrees_16",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1301046,
+            "cpu": 458500410
+          }
+        },
+        {
+          "title": "refuses_15",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1148409,
+            "cpu": 402733691
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_17",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1056135,
+            "cpu": 370002875
+          }
+        },
+        {
+          "title": "refuses_16",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 723005,
+            "cpu": 244178423
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_18",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1057063,
+            "cpu": 370457527
+          }
+        },
+        {
+          "title": "refuses_17",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 849074,
+            "cpu": 289926994
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit <= price"
+          ]
+        },
+        {
+          "title": "agrees_19",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1056135,
+            "cpu": 370002875
+          }
+        },
+        {
+          "title": "refuses_18",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 723005,
+            "cpu": 244178423
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_20",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1722203,
+            "cpu": 603741529
+          }
+        },
+        {
+          "title": "refuses_19",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1612616,
+            "cpu": 562432426
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_21",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2448249,
+            "cpu": 856656491
+          }
+        },
+        {
+          "title": "refuses_20",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1676704,
+            "cpu": 566899326
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_22",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2705693,
+            "cpu": 949604548
+          }
+        },
+        {
+          "title": "refuses_21",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1234977,
+            "cpu": 405121426
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit >= price"
+          ]
+        },
+        {
+          "title": "agrees_23",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1056135,
+            "cpu": 370002875
+          }
+        },
+        {
+          "title": "refuses_22",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 955548,
+            "cpu": 330133772
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_24",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1056135,
+            "cpu": 370002875
+          }
+        },
+        {
+          "title": "refuses_23",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 955548,
+            "cpu": 330133772
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_25",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1056135,
+            "cpu": 370002875
+          }
+        },
+        {
+          "title": "refuses_24",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 723005,
+            "cpu": 244178423
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_26",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1057063,
+            "cpu": 370457527
+          }
+        },
+        {
+          "title": "refuses_25",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 912393,
+            "cpu": 313262495
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_27",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1742195,
+            "cpu": 611634572
+          }
+        },
+        {
+          "title": "refuses_26",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 978050,
+            "cpu": 323151387
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_28",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1359180,
+            "cpu": 477284048
+          }
+        },
+        {
+          "title": "refuses_27",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 808234,
+            "cpu": 270062755
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_29",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2042791,
+            "cpu": 717971537
+          }
+        },
+        {
+          "title": "refuses_28",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1486205,
+            "cpu": 507824278
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_30",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1360108,
+            "cpu": 477738700
+          }
+        },
+        {
+          "title": "refuses_29",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 998528,
+            "cpu": 341767757
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_31",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2026176,
+            "cpu": 711477354
+          }
+        },
+        {
+          "title": "refuses_30",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1886506,
+            "cpu": 655082322
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_32",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1723131,
+            "cpu": 604196181
+          }
+        },
+        {
+          "title": "refuses_31",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1190598,
+            "cpu": 406242400
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_33",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1056135,
+            "cpu": 370002875
+          }
+        },
+        {
+          "title": "refuses_32",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 828546,
+            "cpu": 283761079
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit >= price"
+          ]
+        },
+        {
+          "title": "agrees_34",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2605316,
+            "cpu": 917714406
+          }
+        },
+        {
+          "title": "refuses_33",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1826566,
+            "cpu": 626813823
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit <= price"
+          ]
+        },
+        {
+          "title": "agrees_35",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1756574,
+            "cpu": 611974943
+          }
+        },
+        {
+          "title": "refuses_34",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1210035,
+            "cpu": 408325844
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_36",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1722203,
+            "cpu": 603741529
+          }
+        },
+        {
+          "title": "refuses_35",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1379547,
+            "cpu": 473639544
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_37",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1030528,
+            "cpu": 359059981
+          }
+        },
+        {
+          "title": "refuses_36",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 828130,
+            "cpu": 282802847
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit >= price"
+          ]
+        },
+        {
+          "title": "agrees_38",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1057063,
+            "cpu": 370457527
+          }
+        },
+        {
+          "title": "refuses_37",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 680212,
+            "cpu": 227702305
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_39",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1057063,
+            "cpu": 370457527
+          }
+        },
+        {
+          "title": "refuses_38",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 680212,
+            "cpu": 227702305
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_40",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2086154,
+            "cpu": 730653662
+          }
+        },
+        {
+          "title": "refuses_39",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1950643,
+            "cpu": 677875364
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_41",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1736079,
+            "cpu": 609388564
+          }
+        },
+        {
+          "title": "refuses_40",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1168063,
+            "cpu": 395828627
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_42",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1057063,
+            "cpu": 370457527
+          }
+        },
+        {
+          "title": "refuses_41",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 722326,
+            "cpu": 242163247
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_43",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2086154,
+            "cpu": 730653662
+          }
+        },
+        {
+          "title": "refuses_42",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1295683,
+            "cpu": 435499295
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_44",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1360108,
+            "cpu": 477738700
+          }
+        },
+        {
+          "title": "refuses_43",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 787455,
+            "cpu": 263509418
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_45",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2025248,
+            "cpu": 711022702
+          }
+        },
+        {
+          "title": "refuses_44",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1929661,
+            "cpu": 671953599
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_46",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1340617,
+            "cpu": 469041814
+          }
+        },
+        {
+          "title": "refuses_45",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 935156,
+            "cpu": 319869129
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit <= price"
+          ]
+        },
+        {
+          "title": "agrees_47",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1030528,
+            "cpu": 359059981
+          }
+        },
+        {
+          "title": "refuses_46",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 617583,
+            "cpu": 207382041
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit >= price"
+          ]
+        },
+        {
+          "title": "agrees_48",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2045240,
+            "cpu": 718915745
+          }
+        },
+        {
+          "title": "refuses_47",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1951653,
+            "cpu": 680166642
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_49",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1030528,
+            "cpu": 359059981
+          }
+        },
+        {
+          "title": "refuses_48",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 701062,
+            "cpu": 234629221
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_50",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1057063,
+            "cpu": 370457527
+          }
+        },
+        {
+          "title": "refuses_49",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 933741,
+            "cpu": 319798878
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_51",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1273180,
+            "cpu": 450237098
+          }
+        },
+        {
+          "title": "refuses_50",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1104597,
+            "cpu": 384916466
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit <= price"
+          ]
+        },
+        {
+          "title": "agrees_52",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2182530,
+            "cpu": 770495815
+          }
+        },
+        {
+          "title": "refuses_51",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1380780,
+            "cpu": 464890095
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_53",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2624506,
+            "cpu": 931851164
+          }
+        },
+        {
+          "title": "refuses_52",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1382800,
+            "cpu": 461794834
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit <= price"
+          ]
+        },
+        {
+          "title": "agrees_54",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1967114,
+            "cpu": 692239064
+          }
+        },
+        {
+          "title": "refuses_53",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1275157,
+            "cpu": 429461762
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_55",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1360108,
+            "cpu": 477738700
+          }
+        },
+        {
+          "title": "refuses_54",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1062238,
+            "cpu": 364724117
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_56",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1030528,
+            "cpu": 359059981
+          }
+        },
+        {
+          "title": "refuses_55",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 617583,
+            "cpu": 207382041
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect limit >= price"
+          ]
+        },
+        {
+          "title": "agrees_57",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1359180,
+            "cpu": 477284048
+          }
+        },
+        {
+          "title": "refuses_56",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1062046,
+            "cpu": 364234139
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_58",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1360108,
+            "cpu": 477738700
+          }
+        },
+        {
+          "title": "refuses_57",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1252721,
+            "cpu": 436781597
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_59",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2125839,
+            "cpu": 747376799
+          }
+        },
+        {
+          "title": "refuses_58",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1127295,
+            "cpu": 371938981
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "agrees_60",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1384695,
+            "cpu": 487388195
+          }
+        },
+        {
+          "title": "refuses_59",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 998365,
+            "cpu": 341325329
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect out.value == due"
+          ]
+        },
+        {
+          "title": "size_10_setup",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1402048,
+            "cpu": 442955750
+          }
+        },
+        {
+          "title": "size_10_checked",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 3720407,
+            "cpu": 1304957491
+          }
+        },
+        {
+          "title": "size_20_setup",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2689288,
+            "cpu": 853653295
+          }
+        },
+        {
+          "title": "size_20_checked",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 7050747,
+            "cpu": 2473650761
+          }
+        },
+        {
+          "title": "size_30_setup",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 3982144,
+            "cpu": 1266141072
+          }
+        },
+        {
+          "title": "size_30_checked",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 10419642,
+            "cpu": 3658479308
+          }
+        },
+        {
+          "title": "size_40_setup",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5275000,
+            "cpu": 1678628849
+          }
+        },
+        {
+          "title": "size_40_checked",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 13788739,
+            "cpu": 4843441063
+          }
+        },
+        {
+          "title": "size_50_setup",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6567856,
+            "cpu": 2091116626
+          }
+        },
+        {
+          "title": "size_50_checked",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 17157836,
+            "cpu": 6028402818
+          }
+        },
+        {
+          "title": "size_60_setup",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 7855096,
+            "cpu": 2501814171
+          }
+        },
+        {
+          "title": "size_60_checked",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 20488176,
+            "cpu": 7197096088
+          }
+        }
+      ]
+    }
+  ]
+}
+      Summary 194 checks, 0 errors, 0 warnings
+exit 0

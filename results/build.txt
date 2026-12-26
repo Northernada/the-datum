@@ -1,0 +1,15 @@
+    Compiling callover/book 0.1.0 (.)
+    Compiling aiken-lang/stdlib v3.1.0 (./build/packages/aiken-lang-stdlib)
+    Compiling aiken-lang/fuzz v2.2.0 (./build/packages/aiken-lang-fuzz)
+   Generating project's blueprint (./plutus.json)
+      Summary 0 errors, 0 warnings
+    Analyzing blueprint
+      Parsing inputs
+     Applying 581cbb62ae532f5908049b580835b8042aa32063396dc0d4
+              2235b13a4100
+         Done
+    Analyzing blueprint
+      Parsing inputs
+     Applying 581c00b542a22d1f8b96b5e2700cc40ab7b7bdd0c692feab
+              bcca3b077080
+         Done
