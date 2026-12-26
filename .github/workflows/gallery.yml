@@ -36,7 +36,7 @@ jobs:
           git commit -m "Update the gallery"; git pull --rebase; git push
           echo "changed=yes" >> "$GITHUB_OUTPUT"
       - if: steps.keep.outputs.changed == 'yes'
-        run: node scripts/stamp.mjs
+        run: node scripts/share.mjs && node scripts/stamp.mjs
       - if: steps.keep.outputs.changed == 'yes'
         uses: actions/upload-pages-artifact@v3
         with: { path: site }

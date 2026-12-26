@@ -104,3 +104,8 @@ Midgard Preprod can be reset. The issues in `site/issues` are the lasting copy. 
 Code: MIT. Words: Creative Commons Attribution 4.0. Typefaces: SIL Open Font Licence, in `site/fonts/LICENCES.txt`. Independent, and not affiliated with Midgard, Anastasia Labs, Intersect, the Cardano Foundation or Input Output.
 
 Never change `site/art-1.js` once an issue has been minted, because it is what redraws the pictures. Make `art-2.js` instead.
+
+## Following and watching
+
+- **Feed and share card.** `scripts/share.mjs` runs each time the site goes online. It writes `feed.xml` and draws the picture shown when someone shares the address.
+- **Alerts.** `Watch` checks the site and the mint once an hour from GitHub. If an issue is late or the mint stops answering, it opens a GitHub issue that names the owner, and closes it once things work again.

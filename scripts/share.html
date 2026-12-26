@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><style>
+@font-face{font-family:Masthead;src:url(fonts/masthead.woff)}@font-face{font-family:Headline;src:url(fonts/headline.woff);font-weight:400 700}@font-face{font-family:Text;src:url(fonts/text.woff);font-weight:400 700}
+*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;background:#efeee9;color:#17161a;font:24px/1.3 Text,serif;padding:22px 48px 0}
+h1{font:400 122px/1 Masthead,serif;text-align:center}.day{border-block:4px solid;border-bottom-width:1px;display:flex;justify-content:space-between;padding:6px 0;margin-top:14px}
+main{display:grid;grid-template-columns:1fr 560px;gap:36px;margin-top:26px}h2{font:700 86px/1 Headline,serif}canvas{width:560px;height:374px;object-fit:cover}
+.plain h1{font-size:200px;margin-top:130px}.plain p{text-align:center;font-size:34px;border-top:4px solid;margin-top:34px;padding-top:24px}
+</style><body><script src="cover.js"></script><script src="art-1.js"></script><script>
+const i=ISSUE_HERE,e=(t,x)=>{const n=document.createElement(t);n.textContent=x;return n};document.body.append(e("h1","The Datum"));
+if(i){const d=e("div","");d.className="day";d.append(e("span",`No. ${i.number}`),e("span",i.day),e("span","Free to read"));const m=e("main",""),h=e("h2",i.headline),c=e("canvas","");m.append(h,c);document.body.append(d,m);printCover(c,i.shapes,DATUM_ART.cover(i.seed));let s=86;while((h.scrollHeight>374||h.scrollWidth>h.clientWidth)&&s>30)h.style.fontSize=--s+"px"}
+else{document.body.className="plain";document.body.append(e("p","A Cardano newspaper, out on Mondays and Thursdays"))}
+</script></body>

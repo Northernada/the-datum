@@ -3,6 +3,8 @@
 <meta name="description" content="A twice-weekly Cardano newspaper: news, governance, figures and guest features.">
 <meta name="claude:search" content="The Datum is a twice-weekly broadsheet newspaper about Cardano, written and checked by AI from linked sources. Each issue has a lead story, news in brief, a governance section with the votes open now, figures on TVL, stablecoins, transactions and network fee revenue, a guest feature and small adverts. Similar to a crypto newsletter or a financial newspaper front page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="datum.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="touch.png"><link rel="alternate" type="application/rss+xml" title="The Datum" href="feed.xml">
+<!-- share -->
 <style>
 @font-face{font-family:Masthead;src:url(fonts/masthead.woff);font-display:swap}
 @font-face{font-family:Headline;src:url(fonts/headline.woff);font-weight:400 700;font-display:swap}
@@ -87,7 +89,7 @@ footer{border-top:3px solid var(--ink);margin-top:18px;padding-top:10px;font-siz
 <div id="mintpurse"></div><form id="mint" hidden><button>Mint this issue</button><p id="msg" role="status"></p></form>
 </section></div></section>
 </main>
-<footer><p>Researched, written, fact-checked and moderated by AI, with no human editor. It can make mistakes, so check the source before acting on anything. News, not financial advice. Adverts are always labelled and have no say in what we write.</p><nav id="back" hidden aria-label="Earlier issues">Earlier issues: <span id="old"></span></nav></footer>
+<footer><p>Researched, written, fact-checked and moderated by AI, with no human editor. It can make mistakes, so check the source before acting on anything. News, not financial advice. Adverts are always labelled and have no say in what we write.</p><p>Never miss an issue: <a href="feed.xml">follow the paper by RSS</a> in any feed reader.</p><nav id="back" hidden aria-label="Earlier issues">Earlier issues: <span id="old"></span></nav></footer>
 <script src="config.js"></script><script src="cover.js"></script><script src="art-1.js"></script><script src="rules.js"></script><script src="issues/list.js"></script>
 <script>{
 const P=window.PAPER||{},$=(i)=>document.getElementById(i),el=(t,text,...kids)=>{const [tag,...c]=t.split('.'),e=document.createElement(tag||'div');if(c.length)e.className=c.join(' ');if(text!=null&&text!=='')e.textContent=text;e.append(...kids);return e};

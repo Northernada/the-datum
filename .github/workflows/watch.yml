@@ -1,0 +1,22 @@
+name: Watch
+# Looks at the paper and the mint from outside once an hour. See scripts/watch.mjs.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs: { test: { description: "Send a test alert", type: boolean, default: false } }
+concurrency: { group: watch }
+permissions: {}
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node scripts/watch.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TEST: ${{ inputs.test }}
