@@ -22,7 +22,7 @@ if (practice) {
   const start = async () => {
     try {
       const { connect, secret: kept } = await import("./lib/connect.mjs"), secret = offline ? (_, make) => make() : kept; chain = offline ? (await (await import("./lib/offline.mjs")).offline()).chain : await connect(); let m = offline ? null : await load("market.json", null);
-      if (!m) { m = { ...(await chain.open({ quote: chain.dollar, lot: 1_000_000, tick: 100, price: Math.round((await fair() ?? 263_000) / 100) * 100, gap: Number(env.GAP ?? 10) * 1000 })), quote: chain.dollar }; await keep("market.json", m); log(`Market opened: ${m.unit}`); }
+      if (!m) { m = { ...(await chain.open({ quote: chain.dollar, lot: 1_000_000, tick: 100, price: Math.round((await fair() ?? 127_000) / 100) * 100, gap: Number(env.GAP ?? 10) * 1000 })), quote: chain.dollar }; await keep("market.json", m); log(`Market opened: ${m.unit}`); }
       const made = new Exchange({ chain, market: m.unit, max: Number(env.MAX_ORDERS ?? 50), log, history: offline ? [] : await load("history.json", []), save: (v) => keep("history.json", v), names: { [chain.dollar]: "test dollars" } });
       for (let i = 0; ; i++) { try { await made.refresh(); break; } catch (e) { if (i > 30) throw e; await new Promise((r) => setTimeout(r, 1000)); } }
       x = made; gifts = offline ? {} : await load("gifts.json", {}); down = null; log(`Connected to Midgard. Wallet: ${chain.address}`);

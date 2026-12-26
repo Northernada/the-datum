@@ -6,7 +6,7 @@ const add = (v, u, n) => { const t = (v[u] ?? 0) + n; if (t < 0) throw new Error
 export const MARKET = "ca110e".padEnd(56, "0") + "4d", DOLLAR = "d0".repeat(28) + "74555344";
 
 export class PracticeChain {
-  constructor({ price = 263_000, gap = 10_000, now = Date.now, takes = 350 } = {}) {
+  constructor({ price = 127_000, gap = 10_000, now = Date.now, takes = 350 } = {}) {
     Object.assign(this, { practice: true, explorer: "", now, takes }); this.book = new Map(); this.purses = new Map(); this.waiting = new Map(); this.sent = new Map();
     this.put({ kind: "market", base: ADA, quote: DOLLAR, lot: 1_000_000, tick: 100, last: price, batch: 0, notBefore: now(), gap }, { [ADA]: 3_000_000, [MARKET]: 1 });
   }

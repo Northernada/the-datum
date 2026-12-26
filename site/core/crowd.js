@@ -17,7 +17,7 @@ export class House {
 }
 /** Pretend traders for practice: people with opinions, arriving one at a time. */
 export const crowd = ({ exchange, chain, units, people = 14 }) => {
-  const names = Array.from({ length: people }, (_, i) => (i + 1).toString(16).padStart(2, "0").repeat(28)), house = "ee".repeat(28); let drift = exchange.home?.last ?? 263_000;
+  const names = Array.from({ length: people }, (_, i) => (i + 1).toString(16).padStart(2, "0").repeat(28)), house = "ee".repeat(28); let drift = exchange.home?.last ?? 127_000;
   for (const n of names) chain.give(n, { [units.base]: 9e12, [units.quote]: 9e12 }); chain.give(house, { [units.base]: 9e13, [units.quote]: 9e13 });
   const send = async (r) => { const { id } = await exchange.prepare(r); await chain.finish({ id }); };
   const bot = new House({ exchange, address: house, send, fair: async () => { drift *= 1 + (Math.random() - .5) * .0016; return drift; }, options: { lots: 400 } });
