@@ -73,7 +73,7 @@ Everything on-chain runs on Midgard's Preprod test network, with test ADA:
 - **The Datum token.** One comes with every mint.
 - **The Wire.** Short updates between issues: new votes, results, releases, epochs and gallery sales. Every sentence is a fixed one with facts filled in, so no AI writes them. One token, `TheDatum-Wire`, carries the latest twelve; the format is at the top of `midgard/lib/wire.mjs`. Set `WIRE=off` to stop it.
 - **The wallet.** The page makes a Midgard wallet in the reader's browser. Its key stays there. The mint prepares each transaction and the browser signs it, so readers trust the mint to prepare what the page says. That is fine for test ADA and not for real money.
-- **Starter ADA.** A new wallet can claim 30 test ADA once, up to 40 wallets a day. Change this with `STARTER_ADA` and `STARTERS_PER_DAY`.
+- **Starter ADA.** A new wallet can claim 60 test ADA once, up to 25 wallets a day. That covers one mint: 10 for the paper, and about 30 that stays with the copy because the whole issue is stored inside it. Change this with `STARTER_ADA` and `STARTERS_PER_DAY`.
 
 The paper's own pieces show in the gallery at once. Any other NFT waits until an AI curator has looked at it, which happens once a day. Moving pictures are not shown.
 
