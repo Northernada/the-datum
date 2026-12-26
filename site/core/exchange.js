@@ -38,20 +38,20 @@ export class Exchange {
       if (!this.match || this.now() < this.home.notBefore) return null;
       for (let go = 0; go < 3; go++) {
         const book = this.orders, p = plan(book, this.home.last, { max: this.max }); if (!p) return null;
-        const home = this.home;
+        const home = this.home, from = this.now();
         try {
           const tx = await this.chain.settle({ home, plan: p, start: Math.max(home.notBefore, this.now() - 1000) });
-          this.record({ home, plan: p, tx, book: this.orders }); await this.refresh().catch(() => {}); return p;
+          this.record({ home, plan: p, tx, book: this.orders, took: this.now() - from }); await this.refresh().catch(() => {}); return p;
         } catch (e) { this.log(`Batch ${home.batch + 1}, try ${go + 1}: ${e.message}`); this.trouble = e.message; await this.refresh(); if (this.home.batch !== home.batch) { this.note(book); return null; } }
       }
       return null;
     } finally { this.busy = false; }
   }
-  record({ home, plan: p, tx, book }) {
+  record({ home, plan: p, tx, book, took }) {
     const c = check(book, p, home.last);
-    this.trades.push({ batch: home.batch + 1, price: p.price, lots: p.volume, orders: p.orders.filter((o) => p.fills.get(keyOf(o.ref)) > 0).length, tx, at: this.now(), state: "accepted", ok: c.ok, passed: c.passed.length, fair: c.fair,
+    this.trades.push({ batch: home.batch + 1, price: p.price, lots: p.volume, orders: p.orders.filter((o) => p.fills.get(keyOf(o.ref)) > 0).length, tx, at: this.now(), took, state: "accepted", ok: c.ok, passed: c.passed.length, fair: c.fair,
       fills: p.orders.map((o) => ({ owner: o.owner, side: o.side, lots: p.fills.get(keyOf(o.ref)) ?? 0, limit: o.limit })).filter((f) => f.lots > 0) });
-    this.price(p.price, p.volume); this.trades = this.trades.slice(-500); this.save(this.trades); this.log(`Batch ${home.batch + 1}: ${p.volume} lots at ${p.price}`);
+    this.price(p.price, p.volume); this.trades = this.trades.slice(-2000); this.save(this.trades); this.log(`Batch ${home.batch + 1}: ${p.volume} lots at ${p.price}`);
   }
   price(p, lots) { if (addTrade(this.minutes, this.now(), p, lots)) this.keep(this.minutes); }
   /** Someone else settled a batch. Hold it up against the book as it stood. */

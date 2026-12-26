@@ -14,7 +14,7 @@
   <section id="strip" aria-label="The market now">
     <div class="pair"><b>ADA / USD</b><span id="price">$0.0000</span></div>
     <dl id="stats"></dl>
-    <div class="call narrow"><span></span><b></b><i></i></div>
+    <div class="call narrow"><span></span><b></b></div>
   </section>
   <section id="plot" aria-label="Charts">
     <div class="tabs" id="views"><button type="button" data-view="price">Price</button><button type="button" data-view="depth">Depth</button><button type="button" data-view="book" class="narrow">Order book</button><div id="ranges"><button type="button" data-range="hour">1 hour</button><button type="button" data-range="day">1 day</button><button type="button" data-range="week">1 week</button></div></div>
@@ -25,7 +25,7 @@
     <div class="tabs wide"><h2>Order book</h2></div>
     <div class="row heads"><span>Price</span><span>ADA</span><span>Total</span></div>
     <div id="asks"></div>
-    <div class="call"><span id="say">Opening the book</span><b></b><i></i></div>
+    <div class="call"><span id="say">Opening the book</span><b></b></div>
     <div id="bids"></div>
   </section>
   <form id="ticket" novalidate>
@@ -47,10 +47,10 @@
     <div class="tabs" id="mores"><button type="button" data-more="open">Open orders</button><button type="button" data-more="trades">Your trades</button><button type="button" data-more="batches">Batches</button><button type="button" data-more="how">How it works</button></div>
     <div id="open"></div><div id="trades"></div><div id="batches"></div>
     <div id="how">
-      <p>Most exchanges match orders one after another, so the fastest trader wins. Callover collects orders for a few seconds, then settles them together at the one price where the most ADA changes hands.</p>
+      <p>Most exchanges match orders one after another, so the fastest trader wins. Callover gathers orders for two seconds, then settles them together at the one price where the most ADA changes hands.</p>
       <p>You set a limit and never do worse than it. If the price comes out better, you get the better price. Orders exactly at the price share what is left in proportion to size.</p>
       <p>Your funds sit in a contract that only opens for you, or for a batch that follows every rule. Whoever runs the matcher cannot take them. They could leave your order out of a batch, so each batch is checked against the whole book and anyone passed over is counted beside it.</p>
-      <p>A trade counts as accepted within a second or two, and is safe once it is in a block. Until then the network could still drop it.</p>
+      <p>Midgard accepts a trade in about a second, and the times shown here are measured, not promised. Accepted is not final: a trade goes into a block about 15 minutes later, and until then the network could still drop it. Moving money back to Cardano takes days.</p>
       <p id="foot"></p>
     </div>
   </section>

@@ -7,7 +7,7 @@ import { Exchange, spread } from "../site/core/exchange.js";
 import { DOLLAR, MARKET, PracticeChain } from "../site/core/practice.js";
 
 const A = "a1".repeat(28), B = "b2".repeat(28), C = "c3".repeat(28);
-const setup = async (o = {}) => { let clock = 1e12; const now = () => clock, chain = new PracticeChain({ now, takes: 0, price: 100_000 }), x = new Exchange({ chain, market: MARKET, now, names: { [DOLLAR]: "tUSD" }, ...o }); for (const w of [A, B, C]) chain.give(w, { [ADA]: 1e10, [DOLLAR]: 1e10 }); await x.refresh(); return { chain, x, go: (ms = 11_000) => { clock += ms; }, send: async (r) => x.finish(await x.prepare(r)) }; };
+const setup = async (o = {}) => { let clock = 1e12; const now = () => clock, chain = new PracticeChain({ now, takes: 0, price: 100_000, gap: 10_000 }), x = new Exchange({ chain, market: MARKET, now, names: { [DOLLAR]: "tUSD" }, ...o }); for (const w of [A, B, C]) chain.give(w, { [ADA]: 1e10, [DOLLAR]: 1e10 }); await x.refresh(); return { chain, x, go: (ms = 11_000) => { clock += ms; }, send: async (r) => x.finish(await x.prepare(r)) }; };
 
 test("an order rests, part fills, finishes, and pays out to the last unit", async () => {
   const { chain, x, go, send } = await setup(), start = chain.total();

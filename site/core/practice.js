@@ -6,10 +6,12 @@ const add = (v, u, n) => { const t = (v[u] ?? 0) + n; if (t < 0) throw new Error
 export const MARKET = "ca110e".padEnd(56, "0") + "4d", DOLLAR = "d0".repeat(28) + "74555344";
 
 export class PracticeChain {
-  constructor({ price = 127_000, gap = 10_000, now = Date.now, takes = 350 } = {}) {
+  constructor({ price = 127_000, gap = 2_000, now = Date.now, takes = 900 } = {}) {
     Object.assign(this, { practice: true, explorer: "", now, takes }); this.book = new Map(); this.purses = new Map(); this.waiting = new Map(); this.sent = new Map();
     this.put({ kind: "market", base: ADA, quote: DOLLAR, lot: 1_000_000, tick: 100, last: price, batch: 0, notBefore: now(), gap }, { [ADA]: 3_000_000, [MARKET]: 1 });
   }
+  /** Midgard usually accepts in about a second. This waits as long, so practice feels like the real thing. */
+  pause() { return this.takes ? new Promise((r) => setTimeout(r, this.takes * (.8 + Math.random() * .4))) : null; }
   put(cell, value, tx = hex(32), index = 0) { const ref = { tx, index }; this.book.set(keyOf(ref), { ref, value, datum: cellData(cell) }); return ref; }
   keysOf(a) { return /^[0-9a-f]{56}$/.test(a ?? "") ? { pay: a, stake: null } : null; }
   give(a, assets) { const p = this.purses.get(a) ?? {}; for (const [u, n] of Object.entries(assets)) add(p, u, n); this.purses.set(a, p); }
@@ -18,9 +20,10 @@ export class PracticeChain {
   async stateOf(tx) { const at = this.sent.get(tx); return at === undefined ? "lost" : this.now() - at > 25_000 ? "block" : "accepted"; }
   async place({ address, boxes }) { const id = hex(32); this.waiting.set(id, () => { const p = { ...(this.purses.get(address) ?? {}) }; for (const b of boxes) for (const [u, n] of Object.entries(b.value)) add(p, u, -n); this.purses.set(address, p); boxes.forEach((b, i) => this.put(b.cell, { ...b.value }, id, i)); }); return { id }; }
   async cancel({ address, orders }) { const id = hex(32); this.waiting.set(id, () => { const l = orders.map((o) => this.book.get(keyOf(o.ref))); if (l.some((b) => !b || readCell(b.datum).owner !== address)) throw Object.assign(new Error("That order has just been filled."), { plain: true }); for (const b of l) { this.book.delete(keyOf(b.ref)); this.give(address, b.value); } }); return { id }; }
-  async finish({ id }) { const go = this.waiting.get(id); if (!go) throw Object.assign(new Error("That took too long. Try again."), { plain: true }); this.waiting.delete(id); if (this.takes) await new Promise((r) => setTimeout(r, this.takes)); go(); this.sent.set(id, this.now()); return { tx: id }; }
+  async finish({ id }) { const go = this.waiting.get(id); if (!go) throw Object.assign(new Error("That took too long. Try again."), { plain: true }); this.waiting.delete(id); await this.pause(); go(); this.sent.set(id, this.now()); return { tx: id }; }
   /** Moves the money exactly as a batch would, after the contract's own test. */
   async settle({ home, plan, start }) {
+    await this.pause();
     const live = this.book.get(keyOf(home.ref)); if (!live) throw new Error("another batch got there first"); const m = readCell(live.datum); if (start < m.notBefore) throw new Error("too early");
     const orders = plan.orders.map((o) => { const b = this.book.get(keyOf(o.ref)); if (!b) throw new Error("an order has gone"); return { ...b, ...readCell(b.datum) }; }).sort(byRef), fee = 8_000, fills = verify({ price: plan.price, fee, buys: plan.shares.buy, sells: plan.shares.sell }, orders, m), tx = hex(32), out = [];
     orders.forEach((o, i) => { const f = fills.get(keyOf(o.ref)), s = o.side === "buy" ? 1 : -1, paid = f > 0 ? fee : 0, v = { ...o.value }; add(v, ADA, -paid); add(v, m.base, s * f * m.lot); add(v, m.quote, -s * f * plan.price); out.push([o, f, v, i + 1, paid]); });

@@ -1,6 +1,6 @@
 # Callover
 
-A stablecoin order book on Midgard's Preprod test network. Orders collect for ten seconds, then settle together at the one price where the most ADA changes hands. Test money only.
+A stablecoin order book on Midgard's Preprod test network. Orders collect for two seconds, then settle together at the one price where the most ADA changes hands. Test money only.
 
     npm run practice    # pretend traders, nothing to set up: http://127.0.0.1:4190
     npm test            # the matching rules

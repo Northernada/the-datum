@@ -11,6 +11,9 @@ import { DOLLAR, MARKET, PracticeChain } from "./site/core/practice.js";
 
 const env = process.env, here = (p) => fileURLToPath(new URL(p, import.meta.url)), practice = process.argv.includes("--practice"), offline = process.argv.includes("--offline"), port = Number(env.PORT ?? 4190), log = (m) => console.log(`${new Date().toISOString().slice(0, 19)} ${m}`);
 const load = async (f, other) => JSON.parse(await readFile(here(f), "utf8").catch(() => JSON.stringify(other))), writing = new Map(), keep = (f, v) => { const text = JSON.stringify(v), next = offline ? null : (writing.get(f) ?? Promise.resolve()).then(async () => { await writeFile(`${here(f)}.new`, text); await rename(`${here(f)}.new`, here(f)); }).catch((e) => log(`Could not save ${f}: ${e.message}`)); writing.set(f, next); return next; };
+// Batches come every couple of seconds, so history is written at most twice a minute, and once more on the way out.
+const late = new Map(), soon = (f, v) => { if (!late.has(f)) setTimeout(() => { const now = late.get(f); late.delete(f); void keep(f, now); }, 30_000).unref(); late.set(f, v); };
+for (const s of ["SIGTERM", "SIGINT"]) process.on(s, async () => { await Promise.all([...late].map(([f, v]) => keep(f, v))); process.exit(0); });
 let x = null, chain = null, gifts = null, down = "The exchange is starting.";
 const GIFT = { ada: Number(env.GIFT_ADA ?? 60) * 1e6, dollars: 100e6 }, PER_DAY = Number(env.GIFTS_PER_DAY ?? 20);
 
@@ -18,16 +21,16 @@ if (process.argv.includes("--address")) {
   try { const { connect } = await import("./lib/connect.mjs"), c = await connect(); console.log(`The exchange's wallet on Midgard:\n  ${c.address}\nBalance: ${Math.floor(await c.balance() / 1e6)} test ADA`); process.exit(0); } catch (e) { console.log(`Midgard could not be used: ${e.message}`); process.exit(1); }
 }
 if (practice) {
-  chain = new PracticeChain(); x = new Exchange({ chain, market: MARKET, max: 40, log, names: { [DOLLAR]: "practice dollars" } }); await x.refresh(); const c = crowd({ exchange: x, chain, units: { base: ADA, quote: DOLLAR } }); setInterval(c.bot, 3500); setInterval(c.someone, 1100); setInterval(() => x.tick().catch((e) => log(e.message)), 500);
+  chain = new PracticeChain(); x = new Exchange({ chain, market: MARKET, max: 40, log, names: { [DOLLAR]: "practice dollars" } }); await x.refresh(); const c = crowd({ exchange: x, chain, units: { base: ADA, quote: DOLLAR } }); setInterval(c.bot, 3500); setInterval(c.someone, 1100); setInterval(() => x.tick().catch((e) => log(e.message)), 250);
 } else {
   const start = async () => {
     try {
       const { connect, secret: kept } = await import("./lib/connect.mjs"), secret = offline ? (_, make) => make() : kept; chain = offline ? (await (await import("./lib/offline.mjs")).offline()).chain : await connect(); let m = offline ? null : await load("market.json", null);
-      if (!m) { m = { ...(await chain.open({ quote: chain.dollar, lot: 1_000_000, tick: 100, price: Math.round((await fair() ?? 127_000) / 100) * 100, gap: Number(env.GAP ?? 10) * 1000 })), quote: chain.dollar }; await keep("market.json", m); log(`Market opened: ${m.unit}`); }
-      const made = new Exchange({ chain, market: m.unit, max: Number(env.MAX_ORDERS ?? 50), log, history: offline ? [] : await load("history.json", []), save: (v) => keep("history.json", v), minutes: offline ? [] : await load("minutes.json", []), keep: (v) => keep("minutes.json", v), names: { [chain.dollar]: "test dollars" } });
+      if (!m) { m = { ...(await chain.open({ quote: chain.dollar, lot: 1_000_000, tick: 100, price: Math.round((await fair() ?? 127_000) / 100) * 100, gap: Number(env.GAP ?? 2) * 1000 })), quote: chain.dollar }; await keep("market.json", m); log(`Market opened: ${m.unit}`); }
+      const made = new Exchange({ chain, market: m.unit, max: Number(env.MAX_ORDERS ?? 50), log, history: offline ? [] : await load("history.json", []), save: (v) => soon("history.json", v), minutes: offline ? [] : await load("minutes.json", []), keep: (v) => keep("minutes.json", v), names: { [chain.dollar]: "test dollars" } });
       for (let i = 0; ; i++) { try { await made.refresh(); break; } catch (e) { if (i > 30) throw e; await new Promise((r) => setTimeout(r, 1000)); } }
       x = made; gifts = offline ? {} : await load("gifts.json", {}); down = null; log(`Connected to Midgard. Wallet: ${chain.address}`);
-      const beat = async () => { await x.tick().catch((e) => { x.trouble = e.message; log(e.message); }); setTimeout(beat, 1000); }; void beat(); setInterval(() => x.follow().catch(() => {}), 20_000);
+      const beat = async () => { await x.tick().catch((e) => { x.trouble = e.message; log(e.message); }); setTimeout(beat, 400); }; void beat(); setInterval(() => x.follow().catch(() => {}), 20_000);
       if (env.HOUSE !== "off") await house(secret);
     } catch (e) { down = "The exchange cannot reach Midgard. It tries again every minute."; log(`Not connected: ${e.code === "ERR_MODULE_NOT_FOUND" ? "Midgard's kit was not found. Set MIDGARD_SDK to its folder." : e.message}`); setTimeout(start, 60_000); }
   };
