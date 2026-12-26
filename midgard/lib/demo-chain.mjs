@@ -23,6 +23,7 @@ export const demoChain = () => {
     demo: true, explorer: "", policy, address: "",
     validAddress: (a) => /^addr_test1[02-9ac-hj-np-z]{40,120}$/.test(a),
     records: async () => records,
+    keep: async ({ name, datum }) => { const began = performance.now(), tx = randomBytes(32).toString("hex"), unit = policy + Buffer.from(name).toString("hex"); await new Promise((r) => setTimeout(r, 40)); const old = records.findIndex((r) => r.units.includes(unit)); if (old >= 0) records.splice(old, 1); records.push({ tx, units: [unit], datum }); sent.set(tx, createHash("sha256").update(tx).digest("hex").slice(0, 56)); return { tx, ms: Math.round(performance.now() - began) }; },
     send: async ({ to, names, datum, listings = [] }, beforeSend) => {
       const tx = randomBytes(32).toString("hex");
       await beforeSend(tx, "0");

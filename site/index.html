@@ -32,6 +32,12 @@ h1{font:clamp(64px,13.2vw,158px)/.95 Masthead,"Times New Roman",serif;text-align
 .cols h3{font-size:var(--item);margin-bottom:7px}.c4{--n:4}.c2{--n:2}.c1{--n:1}
 .src,.meta,.note,figcaption{font-size:var(--note);font-style:italic;color:var(--soft);line-height:1.35}.src{margin-top:9px;text-indent:0!important;hyphens:manual}
 @media(max-width:1000px){.c4{--n:2}.c3{--n:2}}@media(max-width:640px){.cols{--n:1}.breaker{aspect-ratio:5/2}.sec{margin-top:30px}}
+/* The Wire */
+#wire{border-bottom:3px solid var(--ink);display:grid;grid-template-columns:178px minmax(0,1fr);gap:0 var(--gap);padding:12px 0 13px}#wire h2{font-size:var(--sub)}#wire .note{margin-top:5px}#wire ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px var(--gap);overflow:clip}
+#wire li{position:relative;display:flex;flex-direction:column;line-height:1.32}#wire li::before{content:"";position:absolute;inset:0 auto 0 calc(var(--gap)/-2);border-left:1px solid var(--rule)}#wire .when{font-size:var(--note);color:var(--soft);margin-bottom:3px}#wire .when b{color:var(--ink);font-variant-numeric:tabular-nums}#wire .state{font-size:var(--note);font-style:italic;color:var(--red);margin-top:auto;padding-top:5px}#wire .state.done{color:var(--soft)}
+#wire li.new{animation:arrive 1.6s ease-out}@keyframes arrive{0%{background:var(--ink);color:var(--paper);box-shadow:0 0 0 8px var(--ink)}35%{background:var(--ink);color:var(--paper);box-shadow:0 0 0 8px var(--ink)}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+#wire button{font:var(--note)/1.2 Text,serif;min-height:0;padding:7px 0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:2px;margin-top:4px;text-align:left}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:900px){#wire{grid-template-columns:minmax(0,1fr);gap:10px}#wire header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}#wire .note{margin:0;flex:1 1 14em}}@media(max-width:640px){#wire ol{grid-template-columns:minmax(0,1fr);gap:0}#wire li{padding:9px 0;border-top:1px solid var(--rule)}#wire li::before{display:none}#wire button{padding:9px 0}}
 /* Front page */
 .front{padding-top:16px}.lead h2{font-size:clamp(44px,6.5vw,82px);line-height:1;letter-spacing:-.012em}.stand{font-size:22px;line-height:1.28;margin:10px 0 15px}
 .lead .copy>p:first-of-type::first-letter{font:700 64px/.78 Headline,serif;float:left;padding:6px 7px 0 0}
@@ -66,6 +72,7 @@ footer{border-top:3px solid var(--ink);margin-top:18px;padding-top:10px;font-siz
 </style></head><body>
 <header><div class="top"><div class="ear"><b>Mondays and Thursdays</b>No human editor</div><h1>The Datum</h1><div class="ear" id="ear"></div></div>
 <div class="folio"><span id="num"></span><span id="day"></span><span>Free to read</span></div></header>
+<section id="wire" aria-label="The Wire" hidden><header><h2>The Wire</h2><p class="note">Updates between issues, each recorded on Midgard</p><button type="button" aria-expanded="false" hidden>Show earlier updates</button></header><ol></ol><p class="sr" role="status"></p></section>
 <main id="paper"><noscript><p>This paper needs JavaScript to open.</p></noscript>
 <section class="front"><article class="lead" id="lead"></article></section>
 <section class="news cols" id="news" aria-label="News"></section>
@@ -138,6 +145,7 @@ function show(i){issue=i;const n=i.numbers,g=i.governance,l=i.lead;document.titl
  if(P.mint)status()}
 async function open(){const want=location.hash.slice(1),date=dates.includes(want)?want:dates[0];try{if(!date)throw 0;const i=await load(date);if(i.date!==date||checkIssue(i).length)throw 0;show(i)}catch(e){if(e)console.error(e);$('paper').replaceChildren(el('p','This issue could not be opened. Try again in a few minutes.'))}}
 // The gallery and the reader's wallet run on Midgard. See midgard.js.
+if(P.wire)import('./wire.js').catch(()=>{});
 const waiting=(t,s)=>()=>el('div.open','',el('b',t),el('span',s)),galsay=(t)=>{$('galmsg').textContent=t};
 if(P.mint){$('galabout').append(' It runs on Midgard’s test network, so it uses test ADA only.');import('./midgard.js').then((m)=>m.gallery({wall:$('wall'),say:galsay,empty:waiting('Nothing for sale just now','Come back soon.')})).catch(()=>galsay('The gallery could not be opened. Try an up-to-date browser.'))}else $('wall').replaceChildren(waiting('The gallery','Opening soon.')());
 addEventListener('hashchange',()=>{scrollTo(0,0);open()});

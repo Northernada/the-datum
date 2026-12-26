@@ -7,6 +7,7 @@ import { Market } from "./lib/market.mjs";
 import { Mint } from "./lib/mint.mjs";
 import { loadSet, Sets } from "./lib/sets.mjs";
 import { Till } from "./lib/till.mjs";
+import { Wire } from "./lib/wire.mjs";
 import { readWallets } from "./lib/wallets.mjs";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -31,7 +32,10 @@ const till = new Till({ mint, wallets, stateFile: demo ? null : here("./payments
 await till.load();
 const sets = new Sets({ mint, sets: [await loadSet("eras")], seller: wallets.minting, price: Number(env.SET_PRICE ?? 100), stateFile: demo ? null : here("./sets.json"), log: mint.log });
 await sets.load();
-const market = new Market({ mint, till, sets, stateFile: demo ? null : here("./starters.json"), starter: Number(env.STARTER_ADA ?? 30), perDay: Number(env.STARTERS_PER_DAY ?? 40) });
+const wire = new Wire({ mint, stateFile: demo ? null : here("./wire.json"), log: mint.log, ...(demo && { sources: [] }) });
+await wire.load();
+const sold = ({ datum, price, tx }) => { if (datum?.set) wire.add({ key: `sold-${tx}`, kind: "arts", text: `${datum.title}, a print from The Arts, has found a new home for ${(price / 1e6).toLocaleString("en-GB")} test ADA.` }); };
+const market = new Market({ mint, till, sets, onSale: sold, stateFile: demo ? null : here("./starters.json"), starter: Number(env.STARTER_ADA ?? 30), perDay: Number(env.STARTERS_PER_DAY ?? 40) });
 await market.load();
 const follow = () => mint.follow().catch((e) => mint.log(`Could not read the paper: ${e.message}`));
 await follow();
@@ -46,6 +50,7 @@ if (!demo) {
 setInterval(() => till.sweep().catch((e) => mint.log(`Adverts: ${e.message}`)), demo ? 1000 : 30_000);
 setInterval(() => mint.sweep().catch((e) => mint.log(e.message)), demo ? 1000 : 30_000);
 
+if (demo || env.WIRE === "on") setInterval(() => wire.sweep().catch((e) => mint.log(`The Wire: ${e.message}`)), demo ? 1000 : 10_000);
 setInterval(() => sets.sweep().catch((e) => mint.log(`Sets: ${e.message}`)), demo ? 1000 : 30_000);
 
 const TYPES = { svg: "image/svg+xml", css: "text/css", html: "text/html", js: "text/javascript", json: "application/json", woff: "font/woff" };
@@ -67,6 +72,7 @@ const server = createServer(async (req, res) => {
     if (path === "/api/issue" && mint.issues.has(q.get("date"))) return json(200, mint.view(q.get("date")));
     if (path === "/api/copy") return json(200, mint.copyOf(q.get("date"), q.get("address")));
     if (path === "/api/gallery") return json(200, { items: await market.wall(), explorer: mint.chain?.explorer ?? "" });
+    if (path === "/api/wire") return json(200, await wire.view());
     if (path === "/api/art") { await sets.read(); const program = sets.program(q.get("set")); return program ? json(200, { program }) : json(404, { error: "That set is not on Midgard." }); }
     if (path === "/api/money") return json(200, await till.view());
     if (path === "/api/purse") return json(200, await market.purse(q.get("address")));
@@ -79,7 +85,7 @@ const server = createServer(async (req, res) => {
       return json(200, await desk(await body(req), ip));
     }
     if (demo && req.method === "GET") { // practice mode shows the paper too
-      if (path === "/config.js") return reply(200, "text/javascript", 'window.PAPER={mint:"/",repo:""};');
+      if (path === "/config.js") return reply(200, "text/javascript", 'window.PAPER={mint:"/",repo:"",wire:true};');
       const f = path === "/" ? "index.html" : path.slice(1);
       if (/^(issues\/|fonts\/|gallery\/)?[A-Za-z0-9.-]+$/.test(f) && !f.includes("..")) { const v = await readFile(here(`../site/${f}`)).catch(() => null); if (v) return reply(200, `${TYPES[f.split(".").at(-1)] ?? "text/plain"}; charset=utf-8`, v); }
     }

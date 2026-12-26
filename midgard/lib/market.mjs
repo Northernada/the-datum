@@ -6,8 +6,8 @@ import { keysOf, readData, readListing, sellerAddress } from "../../lib/gallery.
 
 const PARTS = { "": "cover", "-gov": "governance", "-cabal": "cabal", "-art": "gallery", "-figs": "figures", "-guest": "guest", "-back": "back" };
 export class Market {
-  constructor({ mint, till = null, sets = null, stateFile = null, starter = 25, perDay = 40, now = Date.now, log = console.log }) {
-    Object.assign(this, { mint, till, sets, stateFile, starter, perDay, now, log }); this.ready = new Map(); this.given = {}; this.cache = null;
+  constructor({ mint, till = null, sets = null, onSale = () => {}, stateFile = null, starter = 25, perDay = 40, now = Date.now, log = console.log }) {
+    Object.assign(this, { mint, till, sets, onSale, stateFile, starter, perDay, now, log }); this.ready = new Map(); this.given = {}; this.cache = null;
   }
   async load() { if (this.stateFile) this.given = await readFile(this.stateFile, "utf8").then(JSON.parse, (e) => { if (e.code === "ENOENT") return {}; throw e; }); }
   async save() { if (this.stateFile) { await writeFile(`${this.stateFile}.tmp`, JSON.stringify(this.given), { mode: 0o600 }); await rename(`${this.stateFile}.tmp`, this.stateFile); } }
@@ -65,7 +65,7 @@ export class Market {
       this.cache = null; const item = (await this.wall()).find((i) => i.ref === ref);
       if (!item || (kind === "buy" && item.price !== price)) throw plainly("This piece has just been sold, withdrawn or changed.");
       if (kind === "cancel" && item.owner !== keys.pay) throw plainly("Only the seller can take this piece back.");
-      built = await this.chain[kind]({ address, keys, item });
+      built = await this.chain[kind]({ address, keys, item }); if (kind === "buy") built.sold = item;
     } else if (kind === "pay" && this.till) {
       if (!Number.isSafeInteger(request.amount) || request.amount < 2e6 || request.amount > 1e12) throw plainly("Pay at least 2 test ADA.");
       built = await this.chain.payTo({ address, to: this.till.wallets.adverts, amount: BigInt(request.amount) });
@@ -76,7 +76,7 @@ export class Market {
   async finish({ id, key, signature }) {
     const p = this.ready.get(id); if (!p || this.now() - p.at > 5 * 60_000) throw plainly("That took too long. Please try again.");
     if (!/^[0-9a-f]{64}$/.test(key ?? "") || !/^[0-9a-f]{128}$/.test(signature ?? "")) throw plainly("That signature is not right.");
-    this.ready.delete(id); await p.finish(key, signature); this.cache = null; return { tx: id };
+    this.ready.delete(id); await p.finish(key, signature); this.cache = null; if (p.sold) this.onSale({ ...p.sold, tx: id }); return { tx: id };
   }
 }
 const plainly = (m) => Object.assign(new Error(m), { plain: true });

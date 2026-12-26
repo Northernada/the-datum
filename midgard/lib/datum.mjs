@@ -32,6 +32,7 @@ export const bytes = (v) => {
   return Buffer.concat([...parts, Buffer.from([0xff])]);
 };
 export const listOf = (...items) => Buffer.concat([Buffer.from([0x9f]), ...items, Buffer.from([0xff])]);
+export const whole = (n) => head(0, n);
 export const constr = (...fields) => Buffer.concat([Buffer.from([0xd8, 0x79, 0x9f]), ...fields, Buffer.from([0xff])]).toString("hex");
 
 export const fingerprint = (issue) => createHash("sha256").update(recordOf(issue)).digest("hex");

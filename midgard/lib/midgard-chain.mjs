@@ -146,6 +146,16 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
     },
     /** Tokens the paper keeps with a record beside them. */
     records: async () => (await midgard.utxosAt(address)).filter((u) => u.output.datum && tokens(u).length).map((u) => ({ tx: u.txHash, units: tokens(u).map(([k]) => k), datum: datumHex(u.output.datum) })),
+    /** Rewrites the record kept beside one of the paper's own tokens, making the token the first time. Says how long Midgard took to accept it. */
+    keep: async ({ name, datum }) => {
+      const id = Buffer.from(name).toString("hex"), unit = policy + id, old = (await midgard.utxosAt(address)).find((u) => u.output.assets[unit] === 1n), lovelace = holding(datum), purse = await coins();
+      if (total(purse) + (old?.output.assets.lovelace ?? 0n) < lovelace + KEEP_LOVELACE) throw Object.assign(new Error("The paper's wallet needs more test ADA."), { broke: true });
+      const expires = (await midgard.currentSlot()) + VALID_FOR_SLOTS, start = midgard.newTx(), from = old ? start.collectFrom([old]) : start.attach.NativeScript(policyScript).mintAssets(policy, { [id]: 1n });
+      const signed = await (await from.pay.ToAddress(address, { lovelace, [unit]: 1n }, { datum }).validTo(expires).complete({ presetWalletInputs: purse })).sign.withWallet().complete(), tx = signed.txIdHex, began = performance.now();
+      await signed.submit(); sent.push(tx);
+      for (let i = 0; i < 120; i++) { const r = await outcome({ tx, expires, address }); if (r === "minted") return { tx, ms: Math.round(performance.now() - began) }; if (r === "failed") break; await sleep(i < 40 ? 100 : 1000); }
+      throw new Error("Sent, but not in the ledger yet.");
+    },
     /** Mints the NFTs in `names` together, with `datum`, to `to` (or to the paper itself). Any in `listings` are minted straight into the gallery. */
     send: async ({ to = address, names, datum, listings = [] }, beforeSend) => {
       const lovelace = holding(datum), code = (n) => Buffer.from(n).toString("hex");
