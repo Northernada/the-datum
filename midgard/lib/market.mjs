@@ -1,7 +1,7 @@
 // The gallery's desk. It reads the wall from Midgard and prepares transactions.
 // Only the reader's own signature, made in their browser, can complete one.
 import { readFile, rename, writeFile } from "node:fs/promises";
-import { TOKEN } from "./datum.mjs";
+import { readPaper, TOKEN } from "./datum.mjs";
 import { keysOf, readData, readListing, sellerAddress } from "../../lib/gallery.mjs";
 
 const PARTS = { "": "cover", "-gov": "governance", "-cabal": "cabal", "-art": "gallery", "-figs": "figures", "-guest": "guest", "-back": "back" };
@@ -20,6 +20,15 @@ export class Market {
     const m = unit.startsWith(this.chain.policy) && /^TheDatum-(\d{4}-\d\d-\d\d)-(\d{1,9})(-[a-z]+)?$/.exec(Buffer.from(unit.slice(56), "hex").toString()), part = m && PARTS[m[3] ?? ""], issue = m && this.mint.issues.get(m[1]);
     return part && issue ? { date: m[1], number: issue.number, copy: Number(m[2]), part, seed: issue.art.seed, ...(part === "cover" && { shapes: issue.cover.shapes }) } : null;
   }
+  /** A whole issue as Midgard holds it: from a reader's own copy, or else from the paper's record of that issue. */
+  async paper({ date, unit, address }) {
+    const name = unit && unit.startsWith(this.chain.policy) ? Buffer.from(unit.slice(56), "hex").toString() : "", day = unit ? /^TheDatum-(\d{4}-\d\d-\d\d)-\d/.exec(name)?.[1] : date;
+    const look = async (u, a) => { for (const r of await this.chain.records(a)) if (r.units.includes(u)) { const p = readPaper(r.datum); if (p?.issue.date === day) return { ...p, tx: r.tx, explorer: this.chain.explorer }; } return null; };
+    const found = /^\d{4}-\d\d-\d\d$/.test(day ?? "") && ((unit && keysOf(address ?? "") && await look(unit, address)) || await look(this.chain.policy + Buffer.from(`TheDatum-${day}`).toString("hex")));
+    if (!found) throw plainly("That paper is not on Midgard yet."); return found;
+  }
+  /** Starter ADA a wallet can still ask for. Wallets that had less than today's amount can have the difference. */
+  owed(address) { const g = this.given[address]; return this.starter ? Math.max(0, this.starter - (g ? g.amount ?? 30 : 0)) : 0; }
   async wall() {
     if (this.cache && this.now() - this.cache.at < 4000) return this.cache.items;
     const items = []; await this.sets?.read();
@@ -40,17 +49,17 @@ export class Market {
       if (block) { g.block = block; await this.save(); }
       else if (g.tx ? await this.chain.refused(g).catch(() => false) : !lovelace && !units.length) { delete this.given[address]; await this.save(); }
     }
-    return { ada: Number(lovelace) / 1e6, starter: this.starter && !this.given[address] ? this.starter : 0, tokens: Number(await this.chain.held(address, this.token)), units: units.filter((u) => u !== this.token).slice(0, 300).map((unit) => ({ unit, datum: this.piece(unit) })) };
+    return { ada: Number(lovelace) / 1e6, starter: this.owed(address), reads: true, tokens: Number(await this.chain.held(address, this.token)), units: units.filter((u) => u !== this.token).slice(0, 300).map((unit) => ({ unit, datum: this.piece(unit) })) };
   }
   /** Test ADA to begin with: once a wallet, with a daily limit for each visitor and for everyone. */
   async start(address, visitor) {
     if (!keysOf(address)) throw plainly("That is not a Midgard test address.");
-    if (!this.starter || this.given[address]) throw plainly("This wallet has already had its starter ADA.");
+    const amount = this.owed(address), had = this.given[address]; if (!amount || (had && !had.block)) throw plainly("This wallet has already had its starter ADA.");
     const day = new Date(this.now()).toISOString().slice(0, 10), today = Object.values(this.given).filter((g) => g.day === day);
     if (today.length >= this.perDay || today.filter((g) => g.visitor === visitor).length >= 2) throw plainly("Today's starter ADA has all gone. Try again tomorrow.");
-    this.given[address] = { day, visitor }; await this.save();
-    try { const { tx, expires } = await this.mint.queue(() => this.chain.fund(address, BigInt(this.starter) * 1_000_000n)); Object.assign(this.given[address], { tx, expires }); await this.save(); return { tx }; }
-    catch (e) { if (!e.maySettle) { delete this.given[address]; await this.save(); } throw e.broke ? plainly("The paper has run out of test ADA to give away. Try again later.") : e; }
+    this.given[address] = { day, visitor, amount: this.starter }; await this.save();
+    try { const { tx, expires } = await this.mint.queue(() => this.chain.fund(address, BigInt(amount) * 1_000_000n)); Object.assign(this.given[address], { tx, expires }); await this.save(); return { tx }; }
+    catch (e) { if (!e.maySettle) { if (had) this.given[address] = had; else delete this.given[address]; await this.save(); } throw e.broke ? plainly("The paper has run out of test ADA to give away. Try again later.") : e; }
   }
   async prepare(request) {
     const { kind, address, unit, ref, price } = request;

@@ -72,3 +72,7 @@ test("a flood of junk listings cannot push out the paper's own pieces", async ()
   const { chain, market } = shop(), ann = await person(), k = keysOf(ann.address), real = await chain.listings(), own = chain.policy + Buffer.from("TheDatum-2026-12-26-1").toString("hex"), at = (i, unit) => ({ ref: `${i}#0`, assets: { lovelace: 3_000_000n, [unit]: 1n }, datum: listingData(k, 5_000_000) });
   chain.listings = async () => [...real, at("own", own), ...Array.from({ length: 5000 }, (_, i) => at(i, P + i.toString(16).padStart(8, "0")))]; const wall = await market.wall(); assert.equal(wall.length, 501); assert.equal(wall[0].datum.part, "cover");
 });
+test("a wallet that had the old starter ADA can have the difference, once", async () => {
+  const { chain, market } = shop({ starter: 60 }), w = await person(); market.given[w.address] = { day: "2026-12-26", visitor: "a", block: "b" };
+  assert.equal((await market.purse(w.address)).starter, 30); await market.start(w.address, "a"); assert.equal((await chain.purse(w.address)).lovelace, 30_000_000n); await assert.rejects(market.start(w.address, "b"), /already/); assert.equal((await market.purse(w.address)).starter, 0);
+});

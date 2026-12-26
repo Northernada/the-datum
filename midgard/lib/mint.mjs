@@ -36,7 +36,7 @@ export class Mint {
   open(date) { const s = this.state[date]; return Boolean(s?.opened && !s.pulled && this.now() < s.opened + this.hours * HOUR); }
   view(date) {
     const s = this.state[date], done = s?.copies?.filter((c) => c.status === "minted").length ?? 0;
-    return { ready: Boolean(this.chain), open: this.open(date), price: this.price, stays: this.chain && this.issues.has(date) ? Math.ceil(Number(this.chain.stays(copyDatum(this.issues.get(date), 99999))) / 1e6) : null, closes: s?.opened ? s.opened + this.hours * HOUR : null, minted: done,
+    return { ready: Boolean(this.chain), whole: true, open: this.open(date), price: this.price, stays: this.chain && this.issues.has(date) ? Math.ceil(Number(this.chain.stays(copyDatum(this.issues.get(date), 99999))) / 1e6) : null, closes: s?.opened ? s.opened + this.hours * HOUR : null, minted: done,
       record: s?.record?.status === "minted" ? { tx: s.record.tx, block: s.record.block ?? null } : null, explorer: this.chain?.explorer ?? "", demo: Boolean(this.chain?.demo) };
   }
   copyOf(date, address) {

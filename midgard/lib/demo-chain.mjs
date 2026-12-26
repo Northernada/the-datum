@@ -22,7 +22,7 @@ export const demoChain = () => {
   return {
     demo: true, explorer: "", policy, address: "",
     validAddress: (a) => /^addr_test1[02-9ac-hj-np-z]{40,120}$/.test(a),
-    records: async () => records,
+    records: async (a) => a ? at(a).records ?? [] : records,
     keep: async ({ name, datum }) => { const began = performance.now(), tx = randomBytes(32).toString("hex"), unit = policy + Buffer.from(name).toString("hex"); await new Promise((r) => setTimeout(r, 40)); const old = records.findIndex((r) => r.units.includes(unit)); if (old >= 0) records.splice(old, 1); records.push({ tx, units: [unit], datum }); sent.set(tx, createHash("sha256").update(tx).digest("hex").slice(0, 56)); return { tx, ms: Math.round(performance.now() - began) }; },
     send: async ({ to, names, datum, listings = [] }, beforeSend) => {
       const tx = randomBytes(32).toString("hex");
@@ -37,8 +37,8 @@ export const demoChain = () => {
     outcome: async ({ tx }) => (sent.has(tx) ? "minted" : "failed"), refused: async ({ tx }) => dropped.has(tx), drop: (tx) => { sent.delete(tx); dropped.add(tx); },
     blockOf: async (tx) => sent.get(tx) ?? null,
     listings: async () => [...wall.values()], purse: async (a) => at(a),
-    stays: () => 7_000_000n,
-    mintPaid: async ({ address, to, price, make }) => { let names; const s = signed(address, price + 9_000_000n, () => { at(address).lovelace -= price + 7_000_000n; at(to).lovelace += price; at(address).units.push(...names.map((n) => policy + Buffer.from(n).toString("hex"))); }); names = make().names; return s; },
+    stays: (datum) => BigInt(160 + datum.length / 2) * 4310n + 1_000_000n,
+    mintPaid: async ({ address, to, price, size, make }) => { let names, datum; const held = BigInt(160 + size.length / 2) * 4310n + 1_000_000n, s = signed(address, price + held + 2_000_000n, (id) => { at(address).lovelace -= price + held; (at(address).records ??= []).push({ tx: id, units: names.map((n) => policy + Buffer.from(n).toString("hex")), datum }); at(to).lovelace += price; at(address).units.push(...names.map((n) => policy + Buffer.from(n).toString("hex"))); }); ({ names, datum } = make()); return s; },
     held: async (a, unit) => BigInt(at(a).units.filter((u) => u === unit).length),
     payTo: async ({ address, to, amount }) => signed(address, amount + 2_000_000n, (id) => { at(address).lovelace -= amount; at(to).lovelace += amount; coins.push({ ref: `${id}#0`, lovelace: amount, to }); }),
     coinsAt: async (a) => coins.filter((c) => c.to === a),

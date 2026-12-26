@@ -34,10 +34,11 @@ export const titleOf = (d) => d.set ? d.title : `${NAMES[d.part]}, No. ${d.numbe
 export const labelOf = (d) => d.set ? `${d.title}, ${d.when}` : `${titleOf(d)}, copy ${d.copy}`;
 // A set's pictures are drawn by the program kept beside them on Midgard. It runs in a sealed frame:
 // no network, and no way to reach this page or the reader's wallet. Only a finished picture comes out.
+// Phones allow little memory for drawing, so each canvas is emptied as soon as its picture is done.
 const programs = new Map(), pictures = new Map(), asked = new Map(); let sealed, asks = 0;
 const studio = () => sealed ??= new Promise((ready) => {
   const f = el("iframe"); f.setAttribute("sandbox", "allow-scripts"); f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.style.cssText = "position:fixed;width:1px;height:1px;left:0;bottom:0;border:0;opacity:0;pointer-events:none";
-  f.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'"><script>onmessage=(e)=>{const {id,program,n}=e.data;try{(0,eval)(program);const c=document.createElement("canvas"),s=document.createElement("canvas");DRAW(c,n);s.width=800;s.height=Math.round(800*c.height/c.width);const x=s.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,s.width,s.height);parent.postMessage({id,picture:s.toDataURL("image/jpeg",.92)},"*")}catch(x){parent.postMessage({id},"*")}}<\/script>`;
+  f.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'"><script>onmessage=(e)=>{const {id,program,n}=e.data;const used=[],make=document.createElement.bind(document);document.createElement=(t)=>{const e=make(t);if(t==="canvas")used.push(e);return e};try{(0,eval)(program);const c=document.createElement("canvas"),s=document.createElement("canvas");DRAW(c,n);s.width=800;s.height=Math.round(800*c.height/c.width);const x=s.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,s.width,s.height);parent.postMessage({id,picture:s.toDataURL("image/jpeg",.92)},"*")}catch(x){parent.postMessage({id},"*")}for(const u of used)u.width=u.height=0;document.createElement=make}<\/script>`;
   addEventListener("message", (e) => { if (e.source !== f.contentWindow) return; const p = String(e.data?.picture ?? ""), done = asked.get(e.data?.id); asked.delete(e.data?.id); done?.(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p) ? p : null); });
   f.onload = () => ready(f.contentWindow); document.body.append(f);
 });
@@ -48,11 +49,13 @@ const drawSet = (d) => {
   pictures.get(k).then((p) => { if (p) i.src = p; }, () => { programs.delete(d.set); pictures.delete(k); }); return i;
 };
 /** Draws one of the paper's own pieces: from its seed, or by its program. */
-export const draw = (d) => { if (d.set) return drawSet(d); const c = el("canvas"); c.setAttribute("role", "img"); c.setAttribute("aria-label", titleOf(d)); if (d.part === "cover") printCover(c, d.shapes, DATUM_ART.cover(d.seed)); else { const s = el("canvas"); s.width = 2000; s.height = 500; DATUM_ART.draw(s.getContext("2d", { willReadFrequently: true }), d.part, d.seed); const p = el("canvas"); DATUM_ART.print(p, s); c.width = c.height = 500; c.getContext("2d").drawImage(p, 750, 0, 500, 500, 0, 0, 500, 500); } return c; };
+export const draw = (d) => { if (d.set) return drawSet(d); const c = el("canvas"); c.setAttribute("role", "img"); c.setAttribute("aria-label", titleOf(d)); if (d.part === "cover") printCover(c, d.shapes, DATUM_ART.cover(d.seed)); else { const s = el("canvas"); s.width = 2000; s.height = 500; DATUM_ART.draw(s.getContext("2d", { willReadFrequently: true }), d.part, d.seed); const p = el("canvas"); DATUM_ART.print(p, s); c.width = c.height = 500; c.getContext("2d").drawImage(p, 750, 0, 500, 500, 0, 0, 500, 500); s.width = s.height = p.width = p.height = 0; } return c; };
 export const approvedArt = async () => { try { const a = await (await fetch("gallery/approved.json")).json(); return Object.fromEntries(Object.entries(a).filter(([, x]) => /^[0-9a-f]{32}\.(png|jpg|webp|gif)$/.test(x.image))); } catch { return {}; } };
 export const ada = (lovelace) => (lovelace / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 2 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** A whole issue read back from Midgard: from this reader's copy, or the paper's own record. */
+export const paperFrom = async (kind, id) => { const w = kind === "mine" ? await open() : null; return call(kind === "mine" ? `/api/paper?unit=${encodeURIComponent(id)}${w ? `&address=${w.address}` : ""}` : `/api/paper?date=${encodeURIComponent(id)}`); };
 /** Everything the wallet holds: its pictures, its Datum and its address. */
 export const showWallet = async () => {
   const w = await open(); if (!w) return;
@@ -65,7 +68,7 @@ export const showWallet = async () => {
   const coin = el("img"); coin.src = "datum.svg"; coin.alt = ""; coin.width = coin.height = 44;
   const words = el("div", "", button("Show my 24 words", async () => { const list = await phraseFrom(w.entropy); words.replaceChildren(el("p", "Keep these private. Anyone who has them has your wallet."), el("ol.words", "", ...list.map((x, i) => el("li", "", el("b", String(i + 1)), x)))); }, true));
   body.replaceChildren(el("p", `${ada(p.ada * 1e6)} test ADA to spend`), el("div.coins", "", coin, el("p", p.tokens === 1 ? "1 Datum, the paper’s token" : `${p.tokens} Datum, the paper’s token`)),
-    ...(ours.length ? [el("div.owned", "", ...ours.map((u) => el("figure", "", el("div.frame", "", draw(u.datum)), el("figcaption", labelOf(u.datum)))))] : [el("p", "No pictures yet. Mint an issue and you get seven.")]),
+    ...(ours.length ? [el("div.owned", "", ...ours.map((u) => el("figure", "", el("div.frame", "", draw(u.datum)), el("figcaption", labelOf(u.datum)), ...(p.reads && u.datum.part === "cover" ? [button("Read the paper", () => { end(); location.hash = `mine/${u.unit}`; })] : []))))] : [el("p", "No pictures yet. Mint an issue and you get seven.")]),
     ...(others ? [el("p.meta", `And ${others} from elsewhere on Midgard.`)] : []), el("p", "Your address, which is safe to share:"), address, copy, words);
   const { explorer } = await call("/api/gallery").catch(() => ({}));
   if (/^https:/.test(explorer || "")) { const a = el("a", "See it on Midgard's explorer"); a.href = `${explorer}/address/${w.address}`; a.target = "_blank"; a.rel = "noopener"; copy.after(el("p", "", a)); }
