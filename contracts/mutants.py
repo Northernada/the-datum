@@ -6,8 +6,8 @@ BREAKS = [
  ("other scripts' boxes allowed", "expect held.address == book\n", ""),
  ("any market will do", "wanted == market,", "True,"),
  ("fee allowance ignored", "batch.fee <= fee_left,", "True,"),
- ("buy limit ignored", "expect limit >= price\n", ""),
- ("sell limit ignored", "expect limit <= price\n", ""),
+ ("buy limit ignored, with the price rule gone too", [("expect limit >= price\n", ""), ("batch.price == min(max(last_price, t.low), t.high),", "True,")], None),
+ ("sell limit ignored, with the price rule gone too", [("expect limit <= price\n", ""), ("batch.price == min(max(last_price, t.low), t.high),", "True,")], None),
  ("value not checked", "expect out.value == due", "expect due == due"),
  ("payout goes anywhere", "out.address == payout,", "True,"),
  ("receipt not needed", "out.datum == InlineDatum(receipt),", "receipt == receipt,"),
@@ -38,9 +38,11 @@ BREAKS = [
 FILES = ["lib/callover/rules.ak", "validators/book.ak"]
 from concurrent.futures import ThreadPoolExecutor
 def attempt(job):
-    n, (name, a, b) = job; path = next((f for f in FILES if a in open(f).read()), None)
+    n, (name, a, b) = job; swaps = a if b is None else [(a, b)]; a = swaps[0][0]; path = next((f for f in FILES if a in open(f).read()), None)
     if not path: return f"MISSED  {name}  (not found)"
-    d = f"/tmp/m{n}"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(".", d); text = open(path).read(); open(f"{d}/{path}", "w").write(text.replace(a, b, 1))
+    d = f"/tmp/m{n}"; shutil.rmtree(d, ignore_errors=True); shutil.copytree(".", d); text = open(path).read()
+    for x, y in swaps: assert x in text, name; text = text.replace(x, y, 1)
+    open(f"{d}/{path}", "w").write(text)
     os.remove(f"{d}/validators/generated.ak") if os.path.exists(f"{d}/validators/generated.ak") else None
     r = subprocess.run(["aiken", "check", "--max-success", "5"], cwd=d, capture_output=True, text=True); out = r.stdout + r.stderr; m = re.search(r'"failed":\s*(\d+)', out)
     names = re.findall(r'"title":\s*"([^"]+)",\s*"status":\s*"fail"', out); shutil.rmtree(d, ignore_errors=True)

@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+.exchange-wallet
+.house-wallet
+history.json
+market.json
+gifts.json
+logs/
+.rehearsed
+results/

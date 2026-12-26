@@ -8,7 +8,7 @@ use book
 use callover/helpers.{
   Row, accepts, at, batch_tx, book_address, book_hash, check, dollar,
   home_address, market_box, market_cell, order_box, order_cell, purse,
-  settle_hash, thief, trader,
+  settle_hash, thief, token, trader,
 }
 use callover/rules.{
   AssetId, Batch, Buy, Cancel, Cell, Market, Order, Sell, Settle, Share,
@@ -562,4 +562,128 @@ test cannot_open_part_way_through() fail {
 
 test cannot_open_off_the_price_steps() fail {
   opening(keep(market_cell(100_050, 0, 0)), [3], 1)
+}
+
+// Each of these breaks exactly one rule, with everything else made to look right
+
+test cannot_settle_an_order_kept_elsewhere() fail {
+  into(
+    1,
+    fn(o) {
+      Output {
+        ..o,
+        address: Address {
+          payment_credential: Script(thief),
+          stake_credential: None,
+        },
+      }
+    },
+  )
+}
+
+test cannot_settle_an_order_for_another_market() fail {
+  expect Order { owner, payout, side, limit, lots, fee_left, .. } =
+    order_cell(Row { side: Sell, limit: 99_000, lots: 10, filled: 10 }, 10, 100_000)
+  into(
+    1,
+    keep(
+      Order {
+        owner,
+        payout,
+        market: AssetId { policy: thief, name: "M" },
+        side,
+        limit,
+        lots,
+        fee_left,
+      },
+    ),
+  )
+}
+
+test cannot_charge_a_buyer_more_than_its_limit() fail {
+  accepts(
+    [
+      Row { side: Sell, limit: 99_000, lots: 5, filled: 5 },
+      Row { side: Buy, limit: 99_900, lots: 5, filled: 5 },
+    ],
+    100_000,
+    Batch { price: 100_000, fee: 0, market: 0, buys: nobody, sells: nobody },
+  )
+}
+
+test cannot_pay_a_seller_less_than_its_limit() fail {
+  accepts(
+    [
+      Row { side: Sell, limit: 100_100, lots: 5, filled: 5 },
+      Row { side: Buy, limit: 101_000, lots: 5, filled: 5 },
+    ],
+    100_000,
+    Batch { price: 100_000, fee: 0, market: 0, buys: nobody, sells: nobody },
+  )
+}
+
+test cannot_use_a_market_with_two_tokens() fail {
+  let t = tx()
+  let more =
+    fn(o: Output) {
+      Output { ..o, value: assets.add(o.value, token.policy, token.name, 1) }
+    }
+  check(
+    batch,
+    Transaction {
+      ..t,
+      inputs: swap(
+        t.inputs,
+        0,
+        fn(i) { Input { ..i, output: more(i.output) } },
+      ),
+      outputs: swap(t.outputs, 0, more),
+    },
+  )
+}
+
+test cannot_go_early_and_say_so() fail {
+  let t = tx()
+  check(
+    batch,
+    Transaction {
+      ..t,
+      validity_range: interval.between(49_999, 9_000_000),
+      outputs: swap(t.outputs, 0, fn(_o) { market_box(100_000, 5, 59_999) }),
+    },
+  )
+}
+
+test cannot_buy_more_than_is_sold() fail {
+  accepts(
+    [
+      Row { side: Sell, limit: 99_000, lots: 5, filled: 5 },
+      Row { side: Buy, limit: 101_000, lots: 9, filled: 9 },
+    ],
+    100_000,
+    Batch { price: 100_000, fee: 0, market: 0, buys: nobody, sells: nobody },
+  )
+}
+
+test cannot_slip_in_a_spare_lot() fail {
+  accepts(
+    [
+      Row { side: Sell, limit: 99_000, lots: 6, filled: 6 },
+      Row { side: Buy, limit: 100_000, lots: 10, filled: 6 },
+    ],
+    100_000,
+    Batch { ..batch, buys: Share { traded: 5, asked: 10, spare: 1 } },
+  )
+}
+
+test cannot_inflate_what_was_asked() fail {
+  accepts(
+    [
+      Row { side: Sell, limit: 99_000, lots: 1, filled: 1 },
+      Row { side: Buy, limit: 100_000, lots: 3, filled: 1 },
+      Row { side: Buy, limit: 100_000, lots: 3, filled: 0 },
+    ],
+    100_000,
+    Batch { ..batch, buys: Share { traded: 1, asked: 100, spare: 1 } },
+  )
 }
