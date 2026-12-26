@@ -19,7 +19,7 @@ No person approves an issue or a submission. That is the design, and it has a co
 ## Start your paper
 
 1. Make this a **public** GitHub repository.
-2. **Settings → Secrets and variables → Actions:** add `ANTHROPIC_API_KEY`, from the Claude Console. Set a monthly spending limit there too.
+2. **Settings → Secrets and variables → Actions:** add `ANTHROPIC_API_KEY`, from the Claude Console. Set a monthly spending limit there too. It is optional: without it, a scheduled Claude task can write the issues and read submissions once a day on an ordinary Claude plan. See `lib/desk.mjs`.
 3. **Settings → Pages:** choose *GitHub Actions* as the source.
 4. **Settings → Actions → General:** allow *Read and write permissions* for workflows.
 5. In `site/config.js`, set `repo` to your repository's address, so the page invites submissions.
@@ -74,7 +74,7 @@ Everything on-chain runs on Midgard's Preprod test network, with test ADA:
 - **The wallet.** The page makes a Midgard wallet in the reader's browser. Its key stays there. The mint prepares each transaction and the browser signs it, so readers trust the mint to prepare what the page says. That is fine for test ADA and not for real money.
 - **Starter ADA.** A new wallet can claim 30 test ADA once, up to 40 wallets a day. Change this with `STARTER_ADA` and `STARTERS_PER_DAY`.
 
-The paper's own pieces show in the gallery at once. Any other NFT waits until an AI curator has looked at it, which happens every half hour.
+The paper's own pieces show in the gallery at once. Any other NFT waits until an AI curator has looked at it, which happens once a day. Moving pictures are not shown.
 
 It needs a computer that stays on, Node 24 and git. One command does it all in order, waits for the test ADA, and carries on from where it stopped if you run it again:
 

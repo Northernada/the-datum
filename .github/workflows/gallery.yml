@@ -2,6 +2,7 @@ name: Gallery
 on:
   schedule:
     - cron: "4,34 * * * *"
+  push: { branches: [main], paths: [desk/verdicts.json] }
   workflow_dispatch:
 concurrency: { group: publish }
 permissions: {}
@@ -11,11 +12,13 @@ jobs:
     timeout-minutes: 45
     permissions: { contents: write }
     outputs: { changed: "${{ steps.keep.outputs.changed }}" }
+    env: { HAS_KEY: "${{ secrets.ANTHROPIC_API_KEY != '' }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - if: env.HAS_KEY == 'true'
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
       - run: node scripts/gallery.mjs
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -23,6 +26,11 @@ jobs:
         run: |
           git config user.name "The Datum"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Pictures waiting to be looked at go in an unlisted corner of the repository, and leave it once they have been.
+          if [ -f waiting/list.json ]; then
+            GIT_INDEX_FILE="$RUNNER_TEMP/index" git add -f waiting
+            git push -qf origin "$(git commit-tree "$(GIT_INDEX_FILE="$RUNNER_TEMP/index" git write-tree)" -m Waiting):refs/waiting/gallery"
+          elif git ls-remote --exit-code origin refs/waiting/gallery >/dev/null; then git push -q origin :refs/waiting/gallery; fi
           git add site/gallery gallery/checked.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Update the gallery"; git pull --rebase; git push

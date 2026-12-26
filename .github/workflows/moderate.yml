@@ -5,6 +5,7 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
   schedule:
     - cron: "11,41 * * * *"
+  push: { branches: [main], paths: [desk/verdicts.json] }
   workflow_dispatch:
 concurrency: { group: moderate }
 permissions: {}
@@ -13,12 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     permissions: { contents: write, pull-requests: write, issues: write }
+    env: { HAS_KEY: "${{ secrets.ANTHROPIC_API_KEY != '' }}" }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event.repository.default_branch }}", persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - if: env.HAS_KEY == 'true'
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
       - run: node scripts/moderate.mjs
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

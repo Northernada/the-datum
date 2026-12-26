@@ -16,7 +16,7 @@ Your second paragraph.
 
 `link` is optional. Leave a blank line between paragraphs. Use plain text: no headings, images, HTML or links in the body. 2 to 14 paragraphs, up to 4,500 characters in all, and no paragraph over 900.
 
-An AI moderator reads it, usually within the hour. It will accept it, ask for a change or turn it down, and say why. Accepted features run one an issue, in the order they arrived, under your name.
+An AI moderator reads it, usually within a day. It will accept it, ask for a change or turn it down, and say why. Accepted features run one an issue, in the order they arrived, under your name.
 
 # Put your project in The Cabal
 
