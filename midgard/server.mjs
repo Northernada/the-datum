@@ -34,7 +34,7 @@ const sets = new Sets({ mint, sets: [await loadSet("eras")], seller: wallets.min
 await sets.load();
 const wire = new Wire({ mint, stateFile: demo ? null : here("./wire.json"), log: mint.log, ...(demo && { sources: [] }) });
 await wire.load();
-const sold = ({ datum, price, tx }) => { if (datum?.set) wire.add({ key: `sold-${tx}`, kind: "arts", text: `${datum.title}, a print from The Arts, has found a new home for ${(price / 1e6).toLocaleString("en-GB")} test ADA.` }); };
+const sold = ({ datum, price, tx }) => { if (datum?.set) wire.sale({ tx, key: `sold-${datum.set}-${datum.n}-${new Date().toISOString().slice(0, 10)}`, kind: "arts", text: `${datum.title}, a print from The Arts, has found a new home for ${(price / 1e6).toLocaleString("en-GB")} test ADA.` }); };
 const market = new Market({ mint, till, sets, onSale: sold, stateFile: demo ? null : here("./starters.json"), starter: Number(env.STARTER_ADA ?? 30), perDay: Number(env.STARTERS_PER_DAY ?? 40) });
 await market.load();
 const follow = () => mint.follow().catch((e) => mint.log(`Could not read the paper: ${e.message}`));

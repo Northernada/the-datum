@@ -22,3 +22,8 @@ test("releases are read politely, and test versions are ignored", async () => {
   const tags = new Map(); let asked = 0; const call = async (u, o) => { asked++; if (o.headers["if-none-match"]) return { ok: false, status: 304 }; return { ok: true, headers: new Map([["etag", '"x"']]), json: async () => ({ tag_name: u.includes("aiken") ? "v1.1.24" : u.includes("node") ? "11.0.1-rc2" : "latest<b>" }) }; };
   const a = await softwareNews({ call, tags }), b = await softwareNews({ call, tags }); assert.deepEqual(a.map((x) => x.text), ["A new version of Aiken, a language for smart contracts, is out: 1.1.24."]); assert.deepEqual(a, b); assert.equal(asked, 16);
 });
+test("a sale is news only once it is in a block, and once a day for each piece", async () => {
+  const { chain, wire, go } = world([]), block = chain.blockOf; await go(); chain.blockOf = async () => null; wire.sale({ tx: "a", ...item("sold-Eras-1-day", "Sold.") }); assert.equal((await go()).length, 1);
+  chain.blockOf = block; await chain.keep({ name: "x", datum: "d87980" }); chain.blockOf = async () => "b"; wire.sale({ tx: "b", ...item("sold-Eras-1-day", "Sold again.") }); assert.deepEqual((await go()).slice(0, 2), ["Sold.", "The Wire is open. Short updates will appear here between issues."]);
+  chain.blockOf = async () => null; chain.refused = async () => true; wire.sale({ tx: "c", ...item("sold-Eras-2-day", "Never happened.") }); await go(); assert.equal((await go()).length, 2); assert.equal(wire.state.sales.length, 0);
+});

@@ -5,11 +5,12 @@
 use aiken/builtin
 use aiken/collection/list
 use aiken/crypto.{VerificationKeyHash}
+use aiken/fuzz
 use cardano/address.{Address, from_verification_key}
 use cardano/assets.{from_asset, from_lovelace, lovelace_of, merge}
 use cardano/transaction.{
-  InlineDatum, Input, NoDatum, Output, OutputReference, Transaction, find_input,
-  placeholder,
+  DatumHash, InlineDatum, Input, NoDatum, Output, OutputReference, Transaction,
+  find_input, placeholder,
 }
 
 pub type Listing {
@@ -218,4 +219,176 @@ test a_free_listing_cannot_be_taken() {
 
 test a_listing_without_a_datum_is_stuck() fail {
   gallery.spend(None, Cancel, reference(0), sale([listed(0)], []))
+}
+
+// Attacks. Each one is something a thief might try.
+
+const full = 51_500_000
+
+fn buys(outputs: List<Output>) -> Bool {
+  spend(Buy(0), 0, sale([listed(0)], outputs))
+}
+
+test attack_split_the_payment_in_two() {
+  let half = payment(seller_key, 25_750_000, 0)
+  !buys([half, half]) && !spend(Buy(1), 0, sale([listed(0)], [half, half]))
+}
+
+test attack_pay_in_worthless_tokens() {
+  let junk = from_asset(
+    #"55555555555555555555555555555555555555555555555555555555",
+    "ADA",
+    full,
+  )
+  let paid = payment(seller_key, 1_500_000, 0)
+  !buys([Output { ..paid, value: merge(paid.value, junk) }])
+}
+
+test attack_name_the_same_place_in_another_transaction() {
+  let other: Data = OutputReference {
+    transaction_id: #"bb00000000000000000000000000000000000000000000000000000000000000",
+    output_index: 0,
+  }
+  !buys([Output { ..payment(seller_key, full, 0), datum: InlineDatum(other) }])
+}
+
+test attack_name_the_listing_only_by_a_hash() {
+  !buys([Output { ..payment(seller_key, full, 0), datum: DatumHash(#"00") }])
+}
+
+test attack_name_the_listing_inside_a_list() {
+  let wrapped: Data = [reference(0), reference(1)]
+  !buys(
+    [Output { ..payment(seller_key, full, 0), datum: InlineDatum(wrapped) }],
+  )
+}
+
+/// The seller's own key with the thief's staking part: the thief would get the rewards.
+test attack_change_the_sellers_staking() {
+  let mixed = Address {
+    payment_credential: address.VerificationKey(seller_key),
+    stake_credential: Some(address.Inline(address.VerificationKey(buyer_key))),
+  }
+  !buys([Output { ..payment(seller_key, full, 0), address: mixed }])
+}
+
+test attack_pay_a_contract_with_the_sellers_number() {
+  let same = address.from_script(seller_key)
+  !buys([Output { ..payment(seller_key, full, 0), address: same }])
+}
+
+test attack_a_listing_with_a_negative_price() {
+  !gallery.spend(
+    Some(Listing { ..listing, price: -50_000_000 }),
+    Buy(0),
+    reference(0),
+    sale([listed(0)], [payment(seller_key, 0, 0)]),
+  )
+}
+
+test attack_point_before_the_first_payment() fail {
+  spend(Buy(-1), 0, sale([listed(0)], [payment(seller_key, full, 0)]))
+}
+
+test attack_only_look_at_the_listing() fail {
+  spend(
+    Buy(0),
+    0,
+    Transaction {
+      ..placeholder,
+      reference_inputs: [listed(0)],
+      outputs: [payment(seller_key, full, 0)],
+    },
+  )
+}
+
+/// Buying one cheap piece must not open a dear one beside it.
+test attack_cheap_piece_opens_a_dear_one() {
+  let dear = Listing { ..listing, price: 900_000_000 }
+  let tx = sale([listed(0), listed(1)], [payment(seller_key, full, 0)])
+  spend(Buy(0), 0, tx) && !gallery.spend(Some(dear), Buy(0), reference(1), tx)
+}
+
+/// A listing may name one person to be paid and another who can cancel.
+test attack_the_paid_person_is_not_the_owner() {
+  let other = Listing { ..listing, owner: buyer_key }
+  let signed_by = fn(who) {
+    gallery.spend(
+      Some(other),
+      Cancel,
+      reference(0),
+      Transaction {
+        ..placeholder,
+        inputs: [listed(0)],
+        extra_signatories: [who],
+      },
+    )
+  }
+  signed_by(buyer_key) && !signed_by(seller_key)
+}
+
+test attack_cancel_with_no_signature() {
+  !spend(Cancel, 0, sale([listed(0)], []))
+}
+
+/// Known and harmless to the money: a buyer can add unwanted tokens to the payment.
+test known_unwanted_tokens_can_ride_along() {
+  let paid = payment(seller_key, full, 0)
+  let junk = from_asset(
+    #"55555555555555555555555555555555555555555555555555555555",
+    "Junk",
+    1,
+  )
+  buys([Output { ..paid, value: merge(paid.value, junk) }])
+}
+
+// Random cases
+
+test random_only_the_full_price_buys(
+  sample via fuzz.tuple(
+    fuzz.int_between(1, 1_000_000_000_000),
+    fuzz.int_between(-1_500_000, 1_500_000),
+  ),
+) {
+  let (price, over) = sample
+  gallery.spend(
+    Some(Listing { ..listing, price }),
+    Buy(0),
+    reference(0),
+    sale([listed(0)], [payment(seller_key, price + 1_500_000 + over, 0)]),
+  ) == ( over >= 0 )
+}
+
+test random_each_payment_settles_only_its_own_listing(
+  count via fuzz.int_between(2, 12),
+) {
+  let all = list.range(0, count - 1)
+  let tx = sale(
+    list.map(all, listed),
+    list.map(all, fn(i) { payment(seller_key, full, i) }),
+  )
+  list.all(
+    all,
+    fn(i) { list.all(all, fn(j) { spend(Buy(j), i, tx) == ( i == j ) }) },
+  )
+}
+
+test random_strangers_cannot_cancel(who via fuzz.bytearray_fixed(28)) {
+  !spend(
+    Cancel,
+    0,
+    Transaction {
+      ..placeholder,
+      inputs: [listed(0)],
+      extra_signatories: [who, buyer_key],
+    },
+  )
+}
+
+test random_strangers_cannot_be_paid(who via fuzz.bytearray_fixed(28)) {
+  !buys([payment(who, full, 0)])
+}
+
+test random_missing_payments_never_buy(at via fuzz.int_between(1, 100_000)) fail {
+  spend(Buy(at), 0, sale([listed(0)], [payment(seller_key, full, 0)]))
 }

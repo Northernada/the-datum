@@ -65,6 +65,14 @@ export class Wire {
     if (today >= this.perDay) { this.log(`The Wire has had ${this.perDay} updates today, so this one was left out: ${words}`); return false; }
     this.state.items.unshift({ n: (this.state.items[0]?.n ?? 0) + 1, at: Math.floor(this.now() / 1000), kind, text: words, link }); this.state.items.length = Math.min(this.state.items.length, 60); return true;
   }
+  /** A sale is only news once it is in a block, because Midgard can still drop it before then. The key allows
+   *  one update a day for each piece, so nobody can fill the feed by selling a piece to themselves. */
+  sale(news) { (this.state.sales ??= []).push(news); this.state.sales = this.state.sales.slice(-50); }
+  async settle() {
+    const chain = this.mint.chain, left = [];
+    for (const s of this.state.sales ?? []) { if (await chain.blockOf(s.tx).catch(() => null)) this.add(s); else if (!await chain.refused({ tx: s.tx }).catch(() => false)) left.push(s); }
+    this.state.sales = left;
+  }
   /** Reads the feed back from Midgard. */
   async read(fresh = false) {
     const chain = this.mint.chain; if (!chain || (!fresh && this.now() - this.at < 1500)) return this.shown;
@@ -75,6 +83,7 @@ export class Wire {
     return { items: items.map((i) => { const m = mine.get(i.n), same = m?.text === i.text; return { ...i, tx: same ? m.tx ?? null : null, ms: same ? m.ms ?? null : null, block: same ? m.block ?? null : null }; }), explorer: this.mint.chain?.explorer ?? "" };
   }
   async gather() {
+    await this.settle();
     for (const [i, s] of this.sources.entries()) {
       if (this.now() < s.next) continue; s.next = this.now() + s.every;
       const news = await s.read().catch((e) => { this.log(`The Wire could not read a source: ${e.message}`); return null; }); if (!news) continue;

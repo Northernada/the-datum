@@ -27,7 +27,9 @@ export class Market {
       const l = readListing(plain(readData(u.datum))), [unit, ...more] = Object.keys(u.assets).filter((k) => k !== "lovelace");
       if (l && unit && !more.length && u.assets[unit] === 1n) items.push({ ref: u.ref, unit, price: l.price, seller: sellerAddress(l, "preprod"), owner: l.owner, datum: this.piece(unit) });
     }
-    this.cache = { at: this.now(), items }; return items;
+    // Junk is cheap to list, so only so much of it is passed on. The paper's own pieces always are.
+    const shown = [...items.filter((i) => i.datum), ...items.filter((i) => !i.datum).slice(-500)];
+    this.cache = { at: this.now(), items: shown }; return shown;
   }
   async purse(address) {
     if (!keysOf(address)) throw plainly("That is not a Midgard test address.");
