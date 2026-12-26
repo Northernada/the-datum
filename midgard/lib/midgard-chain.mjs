@@ -47,7 +47,7 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
   midgard.selectWallet.fromSeed(await readOrCreateSeed(seedFile, lucid));
   const address = await midgard.wallet().address();
   // Only this app's key can mint under this policy.
-  const policyScript = `8200581c${await midgard.wallet().keyHash()}`;
+  const paperKey = await midgard.wallet().keyHash(), policyScript = `8200581c${paperKey}`;
   const policy = lucid.CML.NativeScript.from_cbor_hex(policyScript).hash().to_hex();
 
   const coins = async () => (await midgard.utxosAt(address)).filter((u) =>
@@ -64,7 +64,12 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
     if (have < needs) throw short(`You need about ${Number(needs) / 1e6} test ADA for this and have ${Number(have) / 1e6}.`);
     desk.selectWallet.fromAddress(address);
     const expires = (await midgard.currentSlot()) + VALID_FOR_SLOTS, built = await make(desk.newTx()).validTo(expires).complete({ presetWalletInputs: purse, changeAddress: address });
-    return { id: built.txIdHex, expires: expires.toString(), finish: async (key, signature) => { const theirs = built.sign.withWitness(`825820${key}5840${signature}`), signed = await (cosign ? theirs.withWallet(midgard.wallet()) : theirs).complete(); await signed.submit(); } };
+    return { id: built.txIdHex, expires: expires.toString(), finish: async (key, signature) => {
+      // Everyone signs on their own; the kit then joins the signatures.
+      const parts = [await built.sign.withWitness(`825820${key}5840${signature}`).partial()];
+      if (cosign) parts.push(await built.sign.withWallet(midgard.wallet()).partial());
+      await built.assemble(parts).submit();
+    } };
   };
   const listed = async (ref) => { const u = (await midgard.utxosAt(MARKET)).find((x) => refOf(x) === ref); if (!u) throw short("This piece has just been sold or withdrawn."); return u; };
 
@@ -105,7 +110,8 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
     /** The reader pays the paper and gets the NFTs in one transaction. Both must sign it. */
     mintPaid: async ({ address: a, to, price, size, make }) => forReader(a, price + holding(size) + KEEP_LOVELACE, (tx) => {
       const { names, datum } = make(), minted = Object.fromEntries(names.map((n) => [Buffer.from(n).toString("hex"), 1n]));
-      return tx.attach.NativeScript(policyScript).mintAssets(policy, minted)
+      // The paper pays for nothing here, so the kit has to be told it signs too.
+      return tx.attach.NativeScript(policyScript).mintAssets(policy, minted).addSigner(paperKey)
         .pay.ToAddress(to, { lovelace: price })
         .pay.ToAddress(a, { lovelace: holding(datum), ...Object.fromEntries(Object.keys(minted).map((n) => [policy + n, 1n])) }, { datum });
     }, { cosign: true }),
