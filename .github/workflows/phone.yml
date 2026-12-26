@@ -1,0 +1,19 @@
+name: Phone check
+on: { push: { branches: [phone], paths: ["phone.mjs", ".github/workflows/phone.yml"] } }
+permissions: {}
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - shell: bash --noprofile --norc {0}
+        run: |
+          mkdir -p results /tmp/pw; (cd /tmp/pw && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps webkit >/tmp/i.txt 2>&1)
+          PORT=4199 node midgard/server.mjs --demo > results/server.txt 2>&1 &
+          sleep 6; node phone.mjs > results/run.txt 2>&1; kill %1
+          git config user.name "The Datum"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results; git commit -qm "Results"; git push -q
