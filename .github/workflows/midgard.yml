@@ -1,6 +1,6 @@
 name: Midgard
 # Runs the whole exchange through Midgard's own validation, offline.
-on: { push: { branches: [exchange], paths: ["lib/**", "scripts/rehearse.mjs", "site/core/**", "site/wallet.js", "site/noble-ed25519.js", "contracts/plutus.json", ".github/workflows/midgard.yml"] } }
+on: { push: { branches: [exchange], paths: ["lib/**", "scripts/rehearse.mjs", "site/**", "server.mjs", "scripts/walk.mjs", "scripts/check.mjs", "contracts/plutus.json", ".github/workflows/midgard.yml"] } }
 concurrency: { group: midgard, cancel-in-progress: true }
 permissions: {}
 jobs:
@@ -22,7 +22,10 @@ jobs:
             git fetch -q --depth 1 origin f2021c4da10a3a446e623141eb8856b93aa3662e; git checkout -q --detach FETCH_HEAD
             (pnpm --dir demo install --frozen-lockfile; node demo/scripts/deployment-profiles.mjs generate preprod-public; node scripts/contrib.mjs build --package @al-ft/lucid-midgard) > /tmp/r/kit.txt 2>&1
           fi
-          cd "$GITHUB_WORKSPACE"; node --test > /tmp/r/tests.txt 2>&1; timeout 900 node scripts/rehearse.mjs --offline > /tmp/r/rehearsal.txt 2>&1; echo "exit $?" >> /tmp/r/rehearsal.txt; tail -c 3000 /tmp/r/kit.txt > /tmp/r/kit-end.txt 2>/dev/null; rm -f /tmp/r/kit.txt
+          cd "$GITHUB_WORKSPACE"; node --test > /tmp/r/tests.txt 2>&1; timeout 900 node scripts/rehearse.mjs --offline > /tmp/r/rehearsal.txt 2>&1; echo "exit $?" >> /tmp/r/rehearsal.txt
+          mkdir -p /tmp/pw; (cd /tmp/pw; npm init -y; npm install playwright-core@1.49.1) >/dev/null 2>&1
+          PORT=4391 timeout 300 node server.mjs --offline > /tmp/r/server.txt 2>&1 &
+          SHOTS=/tmp/r timeout 240 node scripts/walk.mjs http://127.0.0.1:4391/ /tmp/pw > /tmp/r/walk.txt 2>&1; echo "exit $?" >> /tmp/r/walk.txt; tail -c 3000 /tmp/r/kit.txt > /tmp/r/kit-end.txt 2>/dev/null; rm -f /tmp/r/kit.txt
           git config user.name "Callover"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf results; mkdir results; cp /tmp/r/* results/; GIT_INDEX_FILE=/tmp/i git add -f results; T=$(GIT_INDEX_FILE=/tmp/i git write-tree)
           git push -qf origin "$(git commit-tree $T -m "Results for $GITHUB_SHA"):refs/heads/exchange-midgard"

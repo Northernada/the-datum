@@ -19,8 +19,8 @@ try {
   await step("Settling a batch", async () => { const p = await x.tick(); must(p, x.trouble ?? "nothing settled"); must(p.price === 263_000 && p.volume === 8, "wrong price or size"); return `8 ADA at $0.2630, checked: ${x.trades.at(-1).ok}`; });
   await step("Checking who got what", async () => { must(x.view(chain.keysOf(ann.address).pay).mine[0].lots === 12, "Ann's order should have 12 left"); const back = await has(bob, dollar) - before; must(back === 8 * 2_000, `Bob should get back the $0.016 he did not need, got ${back}`); });
   await step("A dishonest batch at a better price for one side", async () => {
-    await send(bob, { kind: "place", side: "buy", limit: 265_000, lots: 5 }); await wait(1_200); const p = plan(x.orders, x.home.last), bent = { ...p, price: p.price + 200, shares: { buy: p.shares.buy, sell: { traded: 0, asked: 0, spare: 0 } } }; let refused = false;
-    try { await chain.settle({ home: x.home, plan: bent, start: Date.now() - 1000, unchecked: true }); } catch { refused = true; } must(refused, "Midgard accepted a dishonest batch"); return "refused, as it should be";
+    await send(bob, { kind: "place", side: "buy", limit: 265_000, lots: 5 }); await wait(1_200); const p = plan(x.orders, x.home.last), bent = { ...p, price: p.price + 200, shares: { buy: p.shares.buy, sell: { traded: 0, asked: 0, spare: 0 } } }; let refused = "";
+    try { await chain.settle({ home: x.home, plan: bent, start: Date.now() - 1000, unchecked: true }); } catch (e) { refused = `${e.message} ${JSON.stringify(e.toJSON?.() ?? "")}`.replace(/\s+/g, " "); } must(refused, "Midgard accepted a dishonest batch"); return `refused: ${refused.slice(0, 260)}`;
   });
   await step("Ann cancels while a trade is waiting", async () => { await send(ann, { kind: "cancel", ref: x.orders.find((o) => o.side === "sell").ref }); must((await has(ann, dollar)) === 500e6 + 8 * 263_000, "Ann's earnings did not come back"); must(!x.orders.some((o) => o.side === "sell"), "still in the book"); });
   await step("Bob cancels too", () => send(bob, { kind: "cancel", ref: x.orders[0].ref })); must(x.orders.length === 0, "the book should be empty");
