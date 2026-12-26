@@ -3,6 +3,7 @@ __pycache__/
 .exchange-wallet
 .house-wallet
 history.json
+minutes.json
 market.json
 gifts.json
 logs/

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { crowd, ladder, steer } from "../site/core/crowd.js";
 import { ADA } from "../site/core/data.js";
-import { Exchange } from "../site/core/exchange.js";
+import { addTrade, candles, summary } from "../site/core/candles.js";
+import { Exchange, spread } from "../site/core/exchange.js";
 import { DOLLAR, MARKET, PracticeChain } from "../site/core/practice.js";
 
 const A = "a1".repeat(28), B = "b2".repeat(28), C = "c3".repeat(28);
@@ -24,7 +25,7 @@ test("cancelling returns everything, earnings included, and only to the owner", 
 });
 test("a cancellation that gets in first makes the matcher start again without it", async () => {
   const { chain, x, go, send } = await setup(); for (const w of [A, C]) await send({ kind: "place", address: w, side: "sell", limit: 100_000, lots: 10 }); await send({ kind: "place", address: B, side: "buy", limit: 100_000, lots: 20 }); go();
-  const real = chain.settle.bind(chain); let first = true; chain.settle = async (b) => { if (first) { first = false; const { id } = await chain.cancel({ address: A, order: x.orders.find((o) => o.owner === A) }); await chain.finish({ id }); } return real(b); };
+  const real = chain.settle.bind(chain); let first = true; chain.settle = async (b) => { if (first) { first = false; const { id } = await chain.cancel({ address: A, orders: x.orders.filter((o) => o.owner === A) }); await chain.finish({ id }); } return real(b); };
   await x.tick(); assert.equal(x.trades.length, 1); assert.equal(x.trades[0].lots, 10); assert.ok(x.trades[0].ok);
 });
 test("silly orders are turned away in plain words", async () => {
@@ -45,4 +46,21 @@ test("a long busy session neither makes nor loses a unit, and passes over nobody
 test("the house bot keeps what is right and replaces what is not", () => {
   const want = ladder({ fair: 263_000, tick: 100 }); assert.equal(want.length, 10); assert.ok(want.every((o) => o.limit % 100 === 0 && (o.side === "buy" ? o.limit < 263_000 : o.limit > 263_000)));
   assert.deepEqual(steer(want, want), { stale: [], fresh: [] }); const r = steer([want[0], { side: "buy", limit: 1, lots: 5 }], want); assert.equal(r.stale.length, 1); assert.equal(r.fresh.length, 9);
+});
+test("a scale order covers its range, adds up, and is placed and cancelled in one go", async () => {
+  const { chain, x, send } = await setup(), before = await chain.purse(A), orders = spread({ from: 99_000, to: 95_000, count: 5, lots: 103, tick: 100 });
+  assert.deepEqual(orders.map((o) => o.limit), [99_000, 98_000, 97_000, 96_000, 95_000]); assert.deepEqual(orders.map((o) => o.lots), [21, 21, 21, 20, 20]);
+  await send({ kind: "place", address: A, side: "buy", orders }); assert.equal(x.view(A).mine.length, 5); assert.equal((await chain.purse(A))[DOLLAR], before[DOLLAR] - orders.reduce((n, o) => n + o.limit * o.lots, 0));
+  await assert.rejects(x.prepare({ kind: "cancel", address: B, refs: x.view(A).mine.map((o) => o.ref) }), /another wallet/); const r = x.view(A).mine[0].ref; await assert.rejects(x.prepare({ kind: "cancel", address: A, refs: [r, r] }), /twice/);
+  await send({ kind: "cancel", address: A, refs: x.view(A).mine.map((o) => o.ref) }); assert.equal(x.view(A).mine.length, 0); assert.deepEqual(await chain.purse(A), before);
+});
+test("a bad rung stops the whole scale order", async () => {
+  const { x, send } = await setup(), p = (orders) => x.prepare({ kind: "place", address: A, side: "buy", orders }), ok = { limit: 90_000, lots: 5 };
+  await assert.rejects(p([ok, { limit: 90_050, lots: 5 }]), /price steps/); await assert.rejects(p([ok, { limit: 90_100, lots: 4 }]), /Each of the 2/); await assert.rejects(p([]), /at most/); await assert.rejects(p(Array(11).fill(ok)), /at most/); await assert.rejects(p([ok, null]), /price steps/); await assert.rejects(p("no"), /at most/);
+  for (let i = 0; i < 2; i++) await send({ kind: "place", address: A, side: "buy", orders: Array(9).fill(ok) }); await assert.rejects(p([ok, ok, ok]), /20 open orders/); assert.equal(x.view(A).mine.length, 18);
+});
+test("candles hold the open, high, low, close and amount of each stretch", () => {
+  const l = [], t = 1_000_000 * 60_000; for (const [s, p, n] of [[0, 10, 1], [10, 14, 2], [50, 8, 3], [59, 9, 4], [60, 20, 5], [16 * 60, 7, 6]]) addTrade(l, t + s * 1000, p, n);
+  assert.deepEqual(l[0], [1_000_000, 10, 14, 8, 9, 10]); assert.equal(l.length, 3); const d = candles(l, "day", t + 17 * 60_000); assert.equal(d.rows.reduce((n, r) => n + r[5], 0), 21); assert.equal(d.rows.length, 2);
+  assert.deepEqual(summary(l, t + 17 * 60_000), { from: 10, high: 20, low: 7, lots: 21, whole: false }); assert.equal(summary(l, t + 1e9), null);
 });

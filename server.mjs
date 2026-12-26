@@ -3,6 +3,7 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
+import { candles } from "./site/core/candles.js";
 import { crowd, House } from "./site/core/crowd.js";
 import { ADA } from "./site/core/data.js";
 import { Exchange } from "./site/core/exchange.js";
@@ -23,7 +24,7 @@ if (practice) {
     try {
       const { connect, secret: kept } = await import("./lib/connect.mjs"), secret = offline ? (_, make) => make() : kept; chain = offline ? (await (await import("./lib/offline.mjs")).offline()).chain : await connect(); let m = offline ? null : await load("market.json", null);
       if (!m) { m = { ...(await chain.open({ quote: chain.dollar, lot: 1_000_000, tick: 100, price: Math.round((await fair() ?? 127_000) / 100) * 100, gap: Number(env.GAP ?? 10) * 1000 })), quote: chain.dollar }; await keep("market.json", m); log(`Market opened: ${m.unit}`); }
-      const made = new Exchange({ chain, market: m.unit, max: Number(env.MAX_ORDERS ?? 50), log, history: offline ? [] : await load("history.json", []), save: (v) => keep("history.json", v), names: { [chain.dollar]: "test dollars" } });
+      const made = new Exchange({ chain, market: m.unit, max: Number(env.MAX_ORDERS ?? 50), log, history: offline ? [] : await load("history.json", []), save: (v) => keep("history.json", v), minutes: offline ? [] : await load("minutes.json", []), keep: (v) => keep("minutes.json", v), names: { [chain.dollar]: "test dollars" } });
       for (let i = 0; ; i++) { try { await made.refresh(); break; } catch (e) { if (i > 30) throw e; await new Promise((r) => setTimeout(r, 1000)); } }
       x = made; gifts = offline ? {} : await load("gifts.json", {}); down = null; log(`Connected to Midgard. Wallet: ${chain.address}`);
       const beat = async () => { await x.tick().catch((e) => { x.trouble = e.message; log(e.message); }); setTimeout(beat, 1000); }; void beat(); setInterval(() => x.follow().catch(() => {}), 20_000);
@@ -54,6 +55,7 @@ createServer(async (req, res) => {
   try {
     if (path.startsWith("/api/") && !x) return json(path === "/api/state" ? 200 : 503, path === "/api/state" ? { ready: false, trouble: down } : { error: down });
     if (path === "/api/state") { const a = q.get("address"), keys = a ? chain.keysOf(a) : null; return json(200, { ...x.view(keys?.pay), ...(keys && { purse: await chain.purse(a) }), gifts: Boolean(gifts) }); }
+    if (path === "/api/candles") return json(200, candles(x.minutes, q.get("range"), x.now()));
     const does = { "/api/prepare": (b) => x.prepare(b), "/api/finish": (b) => x.finish(b), "/api/gift": (b, ip) => gift(b.address, ip) }[path];
     if (req.method === "POST" && does) {
       if (!/^application\/json\b/.test(req.headers["content-type"] ?? "")) return json(415, { error: "json only" }); const ip = (env.CLIENT_IP_HEADER && req.headers[env.CLIENT_IP_HEADER]?.split(",").at(-1).trim()) || req.socket.remoteAddress, n = (hits.get(ip) ?? 0) + 1; hits.set(ip, n); if (n > 30) return json(429, { error: "Too fast. Wait a few seconds." });

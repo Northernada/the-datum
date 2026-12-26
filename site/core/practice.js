@@ -16,8 +16,8 @@ export class PracticeChain {
   async purse(a) { return { ...(this.purses.get(a) ?? {}) }; }
   async boxes() { return [...this.book.values()].map((b) => ({ ...b, value: { ...b.value } })); }
   async stateOf(tx) { const at = this.sent.get(tx); return at === undefined ? "lost" : this.now() - at > 25_000 ? "block" : "accepted"; }
-  async place({ address, value, cell }) { const id = hex(32); this.waiting.set(id, () => { const p = { ...(this.purses.get(address) ?? {}) }; for (const [u, n] of Object.entries(value)) add(p, u, -n); this.purses.set(address, p); this.put(cell, { ...value }, id); }); return { id }; }
-  async cancel({ address, order }) { const id = hex(32); this.waiting.set(id, () => { const k = keyOf(order.ref), b = this.book.get(k); if (!b || readCell(b.datum).owner !== address) throw Object.assign(new Error("That order has just been filled."), { plain: true }); this.book.delete(k); this.give(address, b.value); }); return { id }; }
+  async place({ address, boxes }) { const id = hex(32); this.waiting.set(id, () => { const p = { ...(this.purses.get(address) ?? {}) }; for (const b of boxes) for (const [u, n] of Object.entries(b.value)) add(p, u, -n); this.purses.set(address, p); boxes.forEach((b, i) => this.put(b.cell, { ...b.value }, id, i)); }); return { id }; }
+  async cancel({ address, orders }) { const id = hex(32); this.waiting.set(id, () => { const l = orders.map((o) => this.book.get(keyOf(o.ref))); if (l.some((b) => !b || readCell(b.datum).owner !== address)) throw Object.assign(new Error("That order has just been filled."), { plain: true }); for (const b of l) { this.book.delete(keyOf(b.ref)); this.give(address, b.value); } }); return { id }; }
   async finish({ id }) { const go = this.waiting.get(id); if (!go) throw Object.assign(new Error("That took too long. Try again."), { plain: true }); this.waiting.delete(id); if (this.takes) await new Promise((r) => setTimeout(r, this.takes)); go(); this.sent.set(id, this.now()); return { tx: id }; }
   /** Moves the money exactly as a batch would, after the contract's own test. */
   async settle({ home, plan, start }) {

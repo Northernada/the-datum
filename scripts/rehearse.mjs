@@ -1,6 +1,6 @@
 // Goes through everything the exchange does, for real:  node scripts/rehearse.mjs [--offline]
 import { connect } from "../lib/connect.mjs";
-import { Exchange } from "../site/core/exchange.js";
+import { Exchange, spread } from "../site/core/exchange.js";
 import { plan } from "../site/core/match.js";
 import { makeWallet, signerFrom } from "../site/wallet.js";
 
@@ -24,6 +24,8 @@ try {
   });
   await step("Ann cancels while a trade is waiting", async () => { await send(ann, { kind: "cancel", ref: x.orders.find((o) => o.side === "sell").ref }); must((await has(ann, dollar)) === 500e6 + 8 * 263_000, "Ann's earnings did not come back"); must(!x.orders.some((o) => o.side === "sell"), "still in the book"); });
   await step("Bob cancels too", () => send(bob, { kind: "cancel", ref: x.orders[0].ref })); must(x.orders.length === 0, "the book should be empty");
+  await step("Ann spreads 50 ADA over 5 prices, then cancels them together", async () => { const had = await chain.purse(ann.address); await send(ann, { kind: "place", side: "sell", orders: spread({ from: 264_000, to: 268_000, count: 5, lots: 50, tick: 100 }) }); must(x.orders.length === 5, "there should be five orders"); await send(ann, { kind: "cancel", refs: x.orders.map((o) => o.ref) }); must(x.orders.length === 0, "still in the book"); const now = await chain.purse(ann.address), cost = (had.lovelace ?? had[""] ?? 0) - (now.lovelace ?? now[""] ?? 0); must(now[dollar] === had[dollar] && cost < 1e6, "not everything came back"); return `one signature each, ${(cost / 1e6).toFixed(2)} ADA in network fees`; });
+  if (off) await step("Ten prices at once, twice, and all twenty cancelled", async () => { for (let i = 0; i < 2; i++) await send(bob, { kind: "place", side: "buy", orders: spread({ from: 250_000, to: 241_000, count: 10, lots: 60, tick: 100 }) }); must(x.orders.length === 20, "there should be twenty orders"); await x.prepare({ kind: "cancel", address: bob.address, refs: x.orders.map((o) => o.ref) }).then(async ({ id }) => x.finish({ id, ...(await bob.sign(id)) })); must(x.orders.length === 0, "still in the book"); const c = spent.at(-1); return `${(c.memory / 165_000).toFixed(0)}% of the memory`; });
   for (const n of big) await step(`A full batch of ${n} orders`, async () => {
     for (let i = 0; i < n; i++) { const side = i % 2 ? "buy" : "sell"; x.home && await send(i % 2 ? bob : ann, { kind: "place", side, limit: side === "buy" ? 263_000 : 262_500, lots: 5 + (i === 1 ? 3 : 0) }).catch((e) => { if (!/20 open/.test(e.message)) throw e; }); }
     await wait(1_100); const had = x.orders.length, p = await x.tick(); must(p, x.trouble ?? "nothing settled"); const c = spent.at(-1); for (const o of [...x.orders]) await send(o.owner === chain.keysOf(ann.address).pay ? ann : bob, { kind: "cancel", ref: o.ref });
