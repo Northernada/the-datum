@@ -41,3 +41,10 @@ test("an uncertain mint is never offered again until it is settled", async () =>
 });
 test("names fit Midgard's limit", () => assert.ok(copyNames("2026-12-26", 99999).every((n) => Buffer.byteLength(n) <= 32)));
 test("records fit in a Midgard output", () => { assert.ok(issueDatum(issue).length / 2 < 15500); assert.ok(copyDatum(issue, 12).length / 2 < 1100); });
+test("anything Midgard takes and later drops is done again, not counted", async () => {
+  const { mint } = await setup(); await settle(mint); const s = mint.state[issue.date], w = await reader(mint), first = s.record.tx, blockOf = mint.chain.blockOf;
+  s.record.block = undefined; mint.chain.blockOf = async () => null; await buy(mint, w); assert.equal(mint.view(issue.date).minted, 1); assert.equal(mint.view(issue.date).record.block, null);
+  const copy = s.copies[0], n = copy.n; mint.chain.drop(first); mint.chain.drop(copy.tx); mint.chain.blockOf = blockOf; await mint.sweep();
+  assert.equal(mint.view(issue.date).minted, 0); assert.equal(mint.copyOf(issue.date, w.address).status, "failed"); assert.notEqual(s.record.tx, first); assert.equal(s.record.status, "minted");
+  await buy(mint, w); assert.equal(mint.copyOf(issue.date, w.address).number, n); assert.equal(mint.view(issue.date).minted, 1);
+});

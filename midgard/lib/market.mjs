@@ -30,7 +30,13 @@ export class Market {
   }
   async purse(address) {
     if (!keysOf(address)) throw plainly("That is not a Midgard test address.");
-    const { lovelace, units } = await this.chain.purse(address);
+    const { lovelace, units } = await this.chain.purse(address), g = this.given[address];
+    // Starter ADA that never reached a block did not count.
+    if (g && !g.block) {
+      const block = g.tx && await this.chain.blockOf(g.tx).catch(() => null);
+      if (block) { g.block = block; await this.save(); }
+      else if (g.tx ? await this.chain.refused(g).catch(() => false) : !lovelace && !units.length) { delete this.given[address]; await this.save(); }
+    }
     return { ada: Number(lovelace) / 1e6, starter: this.starter && !this.given[address] ? this.starter : 0, tokens: Number(await this.chain.held(address, this.token)), units: units.filter((u) => u !== this.token).slice(0, 300).map((unit) => ({ unit, datum: this.piece(unit) })) };
   }
   /** Test ADA to begin with: once a wallet, with a daily limit for each visitor and for everyone. */
@@ -40,7 +46,7 @@ export class Market {
     const day = new Date(this.now()).toISOString().slice(0, 10), today = Object.values(this.given).filter((g) => g.day === day);
     if (today.length >= this.perDay || today.filter((g) => g.visitor === visitor).length >= 2) throw plainly("Today's starter ADA has all gone. Try again tomorrow.");
     this.given[address] = { day, visitor }; await this.save();
-    try { return { tx: await this.mint.queue(() => this.chain.fund(address, BigInt(this.starter) * 1_000_000n)) }; }
+    try { const { tx, expires } = await this.mint.queue(() => this.chain.fund(address, BigInt(this.starter) * 1_000_000n)); Object.assign(this.given[address], { tx, expires }); await this.save(); return { tx }; }
     catch (e) { if (!e.maySettle) { delete this.given[address]; await this.save(); } throw e.broke ? plainly("The paper has run out of test ADA to give away. Try again later.") : e; }
   }
   async prepare(request) {

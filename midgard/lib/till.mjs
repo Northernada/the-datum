@@ -10,10 +10,10 @@ export class Till {
     if (!this.cache || this.now() - this.cache.at > 5000) { const [minting, adverts] = await Promise.all([this.wallets.minting, this.wallets.adverts].map(async (address) => ({ address, balance: Number((await chain.purse(address)).lovelace) }))); this.cache = { at: this.now(), v: { minting, adverts } }; }
     return { open: true, ...this.cache.v, issued: this.mint.issued(), payments: Object.values(this.paid) };
   }
-  /** Notes new payments for adverts, so one still counts after the money has been spent. */
+  /** Notes new payments for adverts, so one still counts after the money has been spent. Only money in a block counts. */
   async sweep() {
     if (!this.mint.chain) return; let fresh = false;
-    for (const m of await this.mint.chain.coinsAt(this.wallets.adverts)) if (!this.paid[m.ref]) { this.paid[m.ref] = { value: String(m.lovelace), block_time: Math.floor(this.now() / 1000) }; fresh = true; }
+    for (const m of await this.mint.chain.coinsAt(this.wallets.adverts)) if (!this.paid[m.ref] && await this.mint.chain.blockOf(m.ref.split("#")[0]).catch(() => null)) { this.paid[m.ref] = { value: String(m.lovelace), block_time: Math.floor(this.now() / 1000) }; fresh = true; }
     if (fresh) await this.save();
   }
 }

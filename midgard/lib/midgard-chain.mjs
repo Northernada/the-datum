@@ -16,7 +16,9 @@ const MIN_LOVELACE = 5_000_000n; // goes to the owner with the NFT
 // Midgard holds 4310 lovelace for each byte kept; 900 covers the address, the NFTs and its overhead.
 const holding = (datum) => { const n = 4310n * BigInt(datum.length / 2 + 900); return n > MIN_LOVELACE ? n : MIN_LOVELACE; };
 const KEEP_LOVELACE = 2_000_000n; // left in the wallet so change is never too small
-const VALID_FOR_SLOTS = 600n; // a mint not taken within 10 minutes can never land
+// Midgard takes a transaction at once but only puts it in a block about every 15 minutes, and drops it,
+// with everything built on it, if it has expired by then. A day leaves room for a slow network.
+const VALID_FOR_SLOTS = 86_400n;
 const datumHex = (d) => d.cbor;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -50,6 +52,7 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
   const paperKey = await midgard.wallet().keyHash(), policyScript = `8200581c${paperKey}`;
   const policy = lucid.CML.NativeScript.from_cbor_hex(policyScript).hash().to_hex();
 
+  const sent = []; // every transaction this run has made
   const coins = async () => (await midgard.utxosAt(address)).filter((u) =>
     !u.output.datum && Object.keys(u.output.assets).every((k) => k === "lovelace"));
   const total = (list) => list.reduce((n, u) => n + u.output.assets.lovelace, 0n);
@@ -68,12 +71,17 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
       // Everyone signs on their own; the kit then joins the signatures.
       const parts = [await built.sign.withWitness(`825820${key}5840${signature}`).partial()];
       if (cosign) parts.push(await built.sign.withWallet(midgard.wallet()).partial());
-      await built.assemble(parts).submit();
+      await built.assemble(parts).submit(); sent.push(built.txIdHex);
     } };
   };
   const listed = async (ref) => { const u = (await midgard.utxosAt(MARKET)).find((x) => refOf(x) === ref); if (!u) throw short("This piece has just been sold or withdrawn."); return u; };
 
-  /** "minted", "failed", or null while it could still go either way. */
+  /** True once Midgard has dropped a transaction, even one it took at first. */
+  const refused = async ({ tx, expires }) => {
+    const { kind } = await midgard.txStatus(tx);
+    return kind === "rejected" || (kind === "not_found" && expires !== undefined && (await midgard.currentSlot()) > BigInt(expires) + 300n);
+  };
+  /** "minted", "failed", or null while it could still go either way. "minted" is Midgard's early yes: blockOf says when it is safe. */
   const outcome = async ({ tx, expires, address: to }) => {
     if ((await midgard.utxosAt(to)).some((u) => u.txHash === tx)) return "minted";
     const status = await midgard.txStatus(tx);
@@ -84,7 +92,7 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
   };
 
   return {
-    demo: false, explorer, address, outcome, policy, market: MARKET,
+    demo: false, explorer, address, outcome, refused, policy, sent, market: MARKET,
     listings: async () => (await midgard.utxosAt(MARKET)).filter((u) => u.output.datum).map((u) => ({ ref: refOf(u), assets: u.output.assets, datum: datumHex(u.output.datum) })),
     purse: async (a) => { const all = await midgard.utxosAt(a); return { lovelace: total(all.filter(isCoin)), units: all.flatMap(tokens).filter(([, n]) => n === 1n).map(([k]) => k) }; },
     list: async ({ address: a, keys, unit, price }) => {
@@ -123,13 +131,14 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
       const purse = await coins(); if (total(purse) < lovelace + 20_000_000n) throw Object.assign(new Error("The paper's wallet needs more test ADA."), { broke: true });
       const expires = (await midgard.currentSlot()) + VALID_FOR_SLOTS;
       const signed = await (await midgard.newTx().pay.ToAddress(to, { lovelace }).validTo(expires).complete({ presetWalletInputs: purse })).sign.withWallet().complete();
-      try { await signed.submit(); for (let i = 0; i < 60; i++) { const r = await outcome({ tx: signed.txIdHex, expires, address: to }); if (r === "minted") return signed.txIdHex; if (r === "failed") break; await sleep(1000); } } catch (e) { throw Object.assign(e, { maySettle: true }); }
+      try { await signed.submit(); sent.push(signed.txIdHex); for (let i = 0; i < 60; i++) { const r = await outcome({ tx: signed.txIdHex, expires, address: to }); if (r === "minted") return { tx: signed.txIdHex, expires: expires.toString() }; if (r === "failed") break; await sleep(1000); } } catch (e) { throw Object.assign(e, { maySettle: true }); }
       throw Object.assign(new Error("Sent, but not in the ledger yet."), { maySettle: true });
     },
     balance: async () => total(await coins()),
     /** The block that carried a transaction, or null while it waits for one. */
     blockOf: async (tx) => {
-      const { headerHash } = await midgard.txStatus(tx);
+      const { kind, headerHash } = await midgard.txStatus(tx);
+      if (kind !== "committed") return null;
       return /^[0-9a-f]{56}$/.test(headerHash ?? "") ? headerHash : null;
     },
     validAddress: (a) => {
@@ -153,7 +162,7 @@ export const openMidgard = async ({ endpoint, explorer, deployment, sdkDir, seed
       const tx = signed.txIdHex;
       await beforeSend(tx, expires.toString());
       try {
-        await signed.submit();
+        await signed.submit(); sent.push(tx);
         // Only call it minted once the network's own ledger shows it.
         for (let i = 0; i < 60; i++) {
           const result = await outcome({ tx, expires, address: to });

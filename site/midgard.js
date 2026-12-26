@@ -51,6 +51,8 @@ export const showWallet = async () => {
   body.replaceChildren(el("p", `${ada(p.ada * 1e6)} test ADA to spend`), el("div.coins", "", coin, el("p", p.tokens === 1 ? "1 Datum, the paper’s token" : `${p.tokens} Datum, the paper’s token`)),
     ...(ours.length ? [el("div.owned", "", ...ours.map((u) => el("figure", "", el("div.frame", "", draw(u.datum)), el("figcaption", `${titleOf(u.datum)}, copy ${u.datum.copy}`))))] : [el("p", "No pictures yet. Mint an issue and you get seven.")]),
     ...(others ? [el("p.meta", `And ${others} from elsewhere on Midgard.`)] : []), el("p", "Your address, which is safe to share:"), address, copy, words);
+  const { explorer } = await call("/api/gallery").catch(() => ({}));
+  if (/^https:/.test(explorer || "")) { const a = el("a", "See it on Midgard's explorer"); a.href = `${explorer}/address/${w.address}`; a.target = "_blank"; a.rel = "noopener"; copy.after(el("p", "", a)); }
 };
 
 /** The line that shows the wallet: its balance, and starter ADA if it has none. */

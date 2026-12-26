@@ -102,6 +102,11 @@ export class Mint {
           if (c.status === "minted" && !c.block) {
             const b = await this.chain.blockOf(c.tx).catch(() => null);
             if (b) { c.block = b; await this.save(); }
+            else if (await this.chain.refused({ tx: c.tx, expires: c.expires }).catch(() => false)) {
+              // Midgard took it, then dropped it before it reached a block. The paper tries its own again; a reader can mint again.
+              c.status = "failed"; if (c === s.record) c.at = 0; await this.save();
+              this.log(`Midgard dropped ${c === s.record ? "the record" : `copy ${c.n}`} of ${date} before it reached a block: ${c.tx}`);
+            }
           }
         }
         if (!s.record || (s.record.status === "failed" && this.now() > s.record.at + 10 * 60_000)) {

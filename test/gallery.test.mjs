@@ -63,3 +63,8 @@ test("section art is random by issue and repeatable by seed", () => {
   const trace = (seed) => DATUM_ART.sections.map((id) => { const calls = []; DATUM_ART.draw(new Proxy({}, { get: (_, k) => (...a) => calls.push([k, ...a]), set: () => true }), id, seed); return JSON.stringify(calls); });
   assert.deepEqual(trace("a1b2c3d4e5f60718"), trace("a1b2c3d4e5f60718")); trace("a1b2c3d4e5f60718").forEach((x, i) => assert.notEqual(x, trace("ffffffffffffffff")[i])); for (let i = 0; i < 400; i++) trace(String(i));
 });
+test("starter ADA that Midgard drops can be asked for again", async () => {
+  const chain = demoChain(), mint = { chain, issues: new Map(), issued: () => 0, queue: (f) => f() }, market = new Market({ mint, starter: 30, log() {} }), w = await signerFrom((await makeWallet()).entropy);
+  const { tx } = await market.start(w.address, "v"); await assert.rejects(market.start(w.address, "v"), /already/);
+  chain.drop(tx); assert.equal((await market.purse(w.address)).starter, 30); await market.start(w.address, "v"); assert.equal((await market.purse(w.address)).starter, 0);
+});

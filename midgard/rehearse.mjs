@@ -35,6 +35,13 @@ try {
   await step("Checking the seller was paid", () => until("the payment", async () => (await market.purse(ann.address)).ada >= before + 10));
   await step("Taking the second back", async () => { const i = await on(two); await does(ann, { kind: "cancel", ref: i.ref }); await until("the return", async () => !(await on(two)) && await holds(ann, two)); });
   await step("Paying for an advert", async () => { await does(bob, { kind: "pay", amount: 12_000_007 }); await until("the payment", async () => (await till.view()).adverts.balance === 12_000_007); });
-  console.log("\nEverything works on Midgard.");
+  // Midgard's quick yes is not the end of it: everything has to reach a block.
+  console.log("\nMidgard has taken every step. Now waiting for its next block, up to 40 minutes…");
+  for (let left = new Set(chain.sent), end = Date.now() + 40 * 60_000; left.size;) {
+    for (const tx of left) { if (await chain.refused({ tx }).catch(() => false)) throw new Error(`Midgard dropped a transaction before it reached a block: ${tx}`); if (await chain.blockOf(tx).catch(() => null)) left.delete(tx); }
+    if (left.size && Date.now() > end) throw new Error(`${left.size} transactions are still waiting for a block.`);
+    if (left.size) await new Promise((r) => setTimeout(r, 15_000));
+  }
+  console.log("\nEverything works on Midgard, and it is all in a block.");
 } catch (e) { console.log("\n\nStopped:", e.code === "ERR_MODULE_NOT_FOUND" ? "Midgard's kit is not built yet. Run: npm run mint:setup" : e.stack); process.exit(1); }
 process.exit(0);
