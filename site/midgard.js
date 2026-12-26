@@ -8,7 +8,7 @@ const button = (text, run, plain) => { const b = el(plain ? "button.plain" : "bu
 const saved = () => { try { const h = localStorage.getItem(KEY); return /^[0-9a-f]{64}$/.test(h || "") ? Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16)) : null; } catch { return null; } };
 const keep = (e) => { try { localStorage.setItem(KEY, toHex(e)); } catch { /* it still works until the page is closed */ } };
 let mine = null;
-export const open = async () => { const e = mine ? null : saved(); if (e) mine = await signerFrom(e); return mine; };
+export const open = async () => { const e = mine ? null : saved(); if (e) mine = { ...await signerFrom(e), entropy: e }; return mine; };
 export const forget = () => { mine = null; try { localStorage.removeItem(KEY); } catch { /* nothing kept */ } };
 
 export const call = async (path, body) => {
@@ -19,7 +19,7 @@ export const call = async (path, body) => {
 export const wallet = async () => (await open()) || new Promise((done) => {
   const box = el("dialog.walletbox"), page = (...x) => { box.replaceChildren(...x); (box.querySelector("input,textarea,button") || box).focus(); };
   const end = (w) => { box.close(); box.remove(); done(w); }, cancel = () => button("Cancel", () => end(null), true);
-  const use = async (entropy) => { mine = await signerFrom(entropy); keep(entropy); end(mine); window.dispatchEvent(new CustomEvent("datum-wallet", { detail: mine.address })); };
+  const use = async (entropy) => { mine = { ...await signerFrom(entropy), entropy }; keep(entropy); end(mine); window.dispatchEvent(new CustomEvent("datum-wallet", { detail: mine.address })); };
   const start = () => page(el("h3", "Your Midgard wallet"), el("p", "It is made in this browser, and it is only for test ADA. Never send real ADA to it."),
     button("Make me a wallet", async (b) => { b.disabled = true; try { words(await makeWallet()); } catch { page(el("p", "This browser cannot make a wallet. Try an up-to-date one."), cancel()); } }), button("I have 24 words", restore, true), cancel());
   const words = (w) => page(el("h3", "These 24 words are your wallet"), el("p", "Write them down in order and keep them private. They are the only way to get it back on another device."), el("ol.words", "", ...w.words.map((x, i) => el("li", "", el("b", String(i + 1)), x))), button("I have written them down", () => check(w)), cancel());
@@ -37,12 +37,29 @@ export const approvedArt = async () => { try { const a = await (await fetch("gal
 export const ada = (lovelace) => (lovelace / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 2 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Everything the wallet holds: its pictures, its Datum and its address. */
+export const showWallet = async () => {
+  const w = await open(); if (!w) return;
+  const box = el("dialog.walletbox.mywallet"), body = el("div", "Looking on Midgard…"), end = () => { box.close(); box.remove(); };
+  box.setAttribute("aria-label", "Your Midgard wallet"); box.append(el("h3", "Your Midgard wallet"), body, button("Close", end)); box.oncancel = (e) => { e.preventDefault(); end(); };
+  document.body.append(box); box.showModal();
+  let p; try { p = await call(`/api/purse?address=${w.address}`); } catch (e) { body.textContent = e.message; return; }
+  const ours = p.units.filter((u) => u.datum), others = p.units.length - ours.length, address = el("input"), copy = button("Copy address", async () => { address.select(); try { await navigator.clipboard.writeText(w.address); copy.textContent = "Copied"; } catch { copy.textContent = "Press copy on your keyboard"; } });
+  address.readOnly = true; address.value = w.address; address.setAttribute("aria-label", "Your address"); address.onfocus = () => address.select();
+  const coin = el("img"); coin.src = "datum.svg"; coin.alt = ""; coin.width = coin.height = 44;
+  const words = el("div", "", button("Show my 24 words", async () => { const list = await phraseFrom(w.entropy); words.replaceChildren(el("p", "Keep these private. Anyone who has them has your wallet."), el("ol.words", "", ...list.map((x, i) => el("li", "", el("b", String(i + 1)), x)))); }, true));
+  body.replaceChildren(el("p", `${ada(p.ada * 1e6)} test ADA to spend`), el("div.coins", "", coin, el("p", p.tokens === 1 ? "1 Datum, the paper’s token" : `${p.tokens} Datum, the paper’s token`)),
+    ...(ours.length ? [el("div.owned", "", ...ours.map((u) => el("figure", "", el("div.frame", "", draw(u.datum)), el("figcaption", `${titleOf(u.datum)}, copy ${u.datum.copy}`))))] : [el("p", "No pictures yet. Mint an issue and you get seven.")]),
+    ...(others ? [el("p.meta", `And ${others} from elsewhere on Midgard.`)] : []), el("p", "Your address, which is safe to share:"), address, copy, words);
+};
+
 /** The line that shows the wallet: its balance, and starter ADA if it has none. */
 export const purseLine = async (box, say, changed) => {
   const w = await open();
   if (!w) { box.replaceChildren(button("Open a Midgard wallet", async () => { if (await wallet()) changed(); })); return null; }
   const p = await call(`/api/purse?address=${w.address}`), out = [el("p.meta", `Your wallet: ${ada(p.ada * 1e6)} test ADA${p.tokens ? ` and ${p.tokens} Datum` : ""}`)];
   if (p.starter) out.push(button(`Get ${p.starter} test ADA, free`, async (b) => { b.disabled = true; say("Sending your starter ADA…"); try { await call("/api/start", { address: w.address }); say(`${p.starter} test ADA is in your wallet.`); changed(); window.dispatchEvent(new Event("datum-purse")); } catch (e) { say(e.message); b.disabled = false; } }));
+  out.push(button("See my wallet", showWallet));
   box.replaceChildren(...out); return p;
 };
 
