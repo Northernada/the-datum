@@ -1,0 +1,34 @@
+caught  shares can be negative: cannot_trade_an_order_backwards
+caught  shares can exceed what was asked: cannot_fill_beyond_the_size
+caught  other scripts' boxes allowed: cannot_settle_an_order_kept_elsewhere
+caught  any market will do: cannot_settle_an_order_for_another_market
+caught  fee allowance ignored: cannot_charge_past_the_allowance
+caught  buy limit ignored, with the price rule gone too: cannot_pick_a_kinder_price, cannot_charge_a_buyer_more_than_its_limit
+caught  sell limit ignored, with the price rule gone too: cannot_pick_a_kinder_price, cannot_pay_a_seller_less_than_its_limit
+caught  value not checked: cannot_short_a_payout, cannot_short_dollars, cannot_fill_an_order_that_cannot_pay
+caught  payout goes anywhere: cannot_pay_someone_else, cannot_take_the_staking
+caught  receipt not needed: cannot_drop_the_receipt
+caught  open orders can leave: cannot_move_an_open_order
+caught  open orders can change: cannot_change_what_is_left, cannot_change_the_owner, cannot_keep_the_fee_allowance_quiet
+caught  open orders can carry scripts: cannot_weigh_down_an_open_order
+caught  market token count: cannot_use_a_market_with_two_tokens
+caught  too early: cannot_go_early_and_say_so
+caught  market can leave: cannot_walk_off_with_the_market
+caught  market can be drained: cannot_drain_the_market_box
+caught  market can change: cannot_shorten_the_gap, cannot_misreport_the_price, cannot_skip_a_batch_number, cannot_swap_the_dollar_for_a_fake
+caught  price steps ignored: cannot_use_a_price_between_steps
+caught  negative fee: cannot_pay_a_trader_to_trade
+caught  bought need not equal sold: cannot_buy_more_than_is_sold
+caught  empty batches: cannot_trade_nothing
+caught  claimed shares not checked: cannot_slip_in_a_spare_lot
+caught  claimed size not checked: cannot_inflate_what_was_asked
+caught  any price that clears: cannot_pick_a_kinder_price
+caught  fees can be skimmed: cannot_skim_the_fee
+caught  anyone can settle: cannot_settle_without_the_check, cannot_settle_with_another_check
+caught  anyone can cancel: nobody_else_can_cancel, cannot_cancel_unsigned
+caught  market can be opened twice: cannot_open_the_same_market_again
+caught  two market tokens: cannot_make_two_market_tokens
+caught  market opens anywhere: cannot_open_away_from_the_book
+caught  market opens part way: cannot_open_part_way_through
+caught  market opens off the steps: cannot_open_off_the_price_steps
+33 of 33 caught
