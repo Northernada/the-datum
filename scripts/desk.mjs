@@ -17,7 +17,7 @@ if (process.argv[2] === "answer") {
   await writeFile(at("desk/verdicts.json"), `${JSON.stringify(record(verdicts, await json("waiting/answers.json", {}), waiting), null, 1)}\n`);
   console.log("Written to desk/verdicts.json"); process.exit(0);
 }
-const waiting = [], config = await json("config.json"), repo = /github\.com\/([\w-]+\/[\w.-]+)"/.exec(await readFile(at("site/config.js"), "utf8"))[1];
+const waiting = [], config = await json("config.json"), repo = run("git", ["remote", "get-url", "origin"]).toString().trim().replace(/\.git$/, "").split(/[/:]/).slice(-2).join("/");
 await rm(at("waiting"), { recursive: true, force: true }); await mkdir(at("waiting"));
 const call = async (url, { method }) => {
   if (method !== "GET") throw new Error("reading only");
