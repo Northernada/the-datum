@@ -27,6 +27,13 @@ cat > "$PLIST" <<P
 <key>StandardErrorPath</key><string>$(xml "$PWD/midgard/logs/mint.log")</string>
 </dict></plist>
 P
-launchctl bootout "gui/$(id -u)/org.thedatum.mint" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
+ME="gui/$(id -u)"
+launchctl bootout "$ME/org.thedatum.mint" 2>/dev/null || true
+# The old one takes a few seconds to finish, and the Mac refuses a new one until it has.
+for _ in $(seq 30); do launchctl print "$ME/org.thedatum.mint" >/dev/null 2>&1 || break; sleep 1; done
+for try in 1 2 3 4 5; do
+  if launchctl bootstrap "$ME" "$PLIST" 2>/dev/null; then break; fi
+  [ "$try" -lt 5 ] || { echo "The Mac would not start the mint. Wait a minute and run this again."; exit 1; }
+  sleep 3
+done
 echo "Running at http://127.0.0.1:4180. Progress is in midgard/logs/mint.log"
