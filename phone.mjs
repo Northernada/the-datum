@@ -12,3 +12,4 @@ for(const fix of [false,true])for(const [w,h] of [[320,640],[375,812],[390,844],
  log+=`${fix?"fixed":"now"} ${w} loaded=${ok} ${bad.join("; ")||"clean"}\n`;if(w==390)log+=JSON.stringify(r)+"\n";
  if(w==390||w==768)await p.locator("#wall").screenshot({path:`results/${fix?"fixed":"now"}-${w}.png`}).catch(e=>log+=e+"\n");await c.close()}
 await b.close();writeFileSync("results/log.txt",log);
+// again
