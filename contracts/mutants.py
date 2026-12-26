@@ -35,11 +35,12 @@ BREAKS = [
  ("market opens part way", "batch == 0,", "True,"),
  ("market opens off the steps", "last_price % tick == 0,", "True,"),
 ]
-text = open("validators/book.ak").read(); missed = 0
+FILES = ["lib/callover/rules.ak", "validators/book.ak"]; missed = 0
 for name, a, b in BREAKS:
-    if a not in text: print(f"NOT FOUND  {name}"); missed += 1; continue
+    path = next((f for f in FILES if a in open(f).read()), None)
+    if not path: print(f"NOT FOUND  {name}"); missed += 1; continue
     shutil.rmtree("/tmp/m", ignore_errors=True); shutil.copytree(".", "/tmp/m")
-    open("/tmp/m/validators/book.ak", "w").write(text.replace(a, b, 1))
+    text = open(path).read(); open("/tmp/m/" + path, "w").write(text.replace(a, b, 1))
     r = subprocess.run(["aiken", "check", "--max-success", "20"], cwd="/tmp/m", capture_output=True, text=True); out = r.stdout + r.stderr
     compiled = '"summary"' in out or "tests" in out.lower(); caught = r.returncode != 0 and '"failed": 0' not in out
     print(f"{'caught' if caught and compiled else 'MISSED'}  {name}" + ("" if '"failed"' in out else "  (did not compile)")); missed += not (caught and compiled)

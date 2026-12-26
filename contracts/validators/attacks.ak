@@ -4,7 +4,8 @@ use aiken/builtin
 use aiken/collection/list
 use aiken/crypto.{blake2b_256}
 use aiken/interval
-use book.{
+use book
+use callover/rules.{
   AssetId, Batch, Buy, Cancel, Cell, Market, Order, Sell, Settle, Share,
 }
 use cardano/address.{Address, Inline, Script, VerificationKey}
@@ -12,10 +13,10 @@ use cardano/assets
 use cardano/transaction.{
   InlineDatum, Input, NoDatum, Output, OutputReference, Transaction, placeholder,
 }
-use helpers.{
-  Row, accepts, at, batch_tx, book_address, book_hash, check, dollar, funds,
-  home_address, market_box, market_cell, order_box, order_cell, purse, result,
-  settle_hash, thief, token, trader,
+use callover/helpers.{
+  Row, accepts, at, batch_tx, book_address, book_hash, check, dollar,
+  home_address, market_box, market_cell, order_box, order_cell, purse,
+  settle_hash, thief, trader,
 }
 
 const nobody = Share { traded: 0, asked: 0, spare: 0 }

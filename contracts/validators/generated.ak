@@ -1,7 +1,7 @@
 //// Made by scripts/vectors.mjs. Do not edit.
 
-use book.{Batch, Buy, Sell, Share}
-use helpers.{Row, accepts, ready}
+use callover/helpers.{Row, accepts, ready}
+use callover/rules.{Batch, Buy, Sell, Share}
 
 test agrees_1() {
   accepts([Row { side: Buy, limit: 100500, lots: 1, filled: 1 }, Row { side: Buy, limit: 100500, lots: 4, filled: 4 }, Row { side: Sell, limit: 100500, lots: 8, filled: 4 }, Row { side: Sell, limit: 100500, lots: 5, filled: 1 }], 100900, Batch { price: 100500, fee: 1000, market: 0, buys: Share { traded: 5, asked: 5, spare: 0 }, sells: Share { traded: 5, asked: 13, spare: 1 } })

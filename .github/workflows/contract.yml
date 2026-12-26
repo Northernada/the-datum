@@ -13,7 +13,7 @@ jobs:
       - shell: bash --noprofile --norc {0}
         run: |
           R=/tmp/r; mkdir -p $R; cp -r contracts /tmp/c; cd /tmp/c
-          aiken fmt > $R/fmt.txt 2>&1; cp validators/*.ak $R/
+          aiken fmt > $R/fmt.txt 2>&1; mkdir -p $R/validators $R/lib; cp validators/*.ak $R/validators/; cp lib/callover/*.ak $R/lib/
           NO_COLOR=1 aiken check --max-success 200 > $R/check.txt 2>&1; echo "exit $?" >> $R/check.txt
           NO_COLOR=1 aiken build > $R/build.txt 2>&1
           h() { node -e 'const v=JSON.parse(require("fs").readFileSync("plutus.json")).validators.find(v=>v.title.startsWith("book."+process.argv[1]+"."));console.log(v.hash)' $1; }
@@ -21,5 +21,5 @@ jobs:
           O=$(h order); aiken blueprint apply -v market "581c$O" -o plutus.json >> $R/build.txt 2>&1
           cp plutus.json $R/; [ -f mutants.py ] && NO_COLOR=1 python3 mutants.py > $R/mutants.txt 2>&1
           cd "$GITHUB_WORKSPACE"; git config user.name "Callover"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          A=$(git commit-tree "$(rm -f /tmp/i; export GIT_INDEX_FILE=/tmp/i; mkdir -p results; cp $R/* results/; git add -f results; git write-tree)" -m "Results for $GITHUB_SHA")
+          A=$(git commit-tree "$(rm -f /tmp/i; export GIT_INDEX_FILE=/tmp/i; mkdir -p results; cp -r $R/* results/; git add -f results; git write-tree)" -m "Results for $GITHUB_SHA")
           git push -qf origin "$A:refs/heads/exchange-results"

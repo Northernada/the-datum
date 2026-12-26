@@ -15,7 +15,7 @@ while (good < 60) { const last = 100 * (985 + rnd(31)), b = book(2 + rnd(9), 10,
 for (const n of [10, 20, 30, 40, 50, 60]) { const orders = Array.from({ length: n }, (_, i) => ({ ref: { tx: "aa", index: i + 1 }, side: i % 2 ? "buy" : "sell", limit: i % 2 ? 100000 + 100 * (i % 7) : 100000 - 100 * (i % 7 + 1), lots: 100 + (i === 1 ? 50 : 0), feeLeft: 100000 }));
   const p = plan(orders, 100000, { max: n }); if (p.orders.length !== n) throw new Error(`size ${n}: ${p.orders.length}`);
   out.push(`test size_${n}_setup() {\n  ready(${fill(p)}, 100000, ${B(p)})\n}\n\ntest size_${n}_checked() {\n  accepts(${fill(p)}, 100000, ${B(p)})\n}`); }
-writeFileSync(new URL("../contracts/validators/generated.ak", import.meta.url), `//// Made by scripts/vectors.mjs. Do not edit.\n\nuse book.{Batch, Buy, Sell, Share}\nuse helpers.{Row, accepts, ready}\n\n${out.join("\n\n")}\n`);
+writeFileSync(new URL("../contracts/validators/generated.ak", import.meta.url), `//// Made by scripts/vectors.mjs. Do not edit.\n\nuse callover/helpers.{Row, accepts, ready}\nuse callover/rules.{Batch, Buy, Sell, Share}\n\n${out.join("\n\n")}\n`);
 // The bytes the app sends, pinned in the contract's tests.
 const k = "11".repeat(28), m = "22".repeat(28) + "4d";
 const order = cellData({ kind: "order", owner: k, payout: { pay: { hash: k, script: false }, stake: { hash: "33".repeat(28), script: false } }, market: m, side: "sell", limit: 263000, lots: 400, feeLeft: 500000 });
@@ -24,7 +24,7 @@ const batch = batchData({ price: 263000, fee: 1000, market: 2, buys: { traded: 1
 writeFileSync(new URL("../contracts/validators/bytes.ak", import.meta.url), `//// Made by scripts/vectors.mjs. Do not edit.
 
 use aiken/builtin
-use book.{AssetId, Batch, Buy, Cancel, Market, Order, Sell, Settle, Share}
+use callover/rules.{AssetId, Batch, Buy, Cancel, Market, Order, Sell, Settle, Share}
 use cardano/address.{Address, Inline, VerificationKey}
 use cardano/transaction.{OutputReference}
 

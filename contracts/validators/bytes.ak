@@ -1,7 +1,7 @@
 //// Made by scripts/vectors.mjs. Do not edit.
 
 use aiken/builtin
-use book.{AssetId, Batch, Buy, Cancel, Market, Order, Sell, Settle, Share}
+use callover/rules.{AssetId, Batch, Buy, Cancel, Market, Order, Sell, Settle, Share}
 use cardano/address.{Address, Inline, VerificationKey}
 use cardano/transaction.{OutputReference}
 

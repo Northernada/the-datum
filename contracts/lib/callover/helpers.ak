@@ -1,13 +1,9 @@
 //// Builds whole transactions for the tests.
 
 use aiken/collection/list
-use aiken/collection/pairs
-use aiken/crypto.{blake2b_256}
 use aiken/builtin
 use aiken/interval
-use book.{
-  AssetId, Batch, Buy, Cancel, Cell, Market, Order, Sell, Settle, Share, Side,
-}
+use callover/rules.{AssetId, Batch, Buy, Cell, Market, Order, Sell, Side, settles}
 use cardano/address.{Address, Script, VerificationKey}
 use cardano/assets
 use cardano/transaction.{
@@ -186,7 +182,7 @@ pub fn batch_tx(rows: List<Row>, last: Int, batch: Batch) -> Transaction {
 }
 
 pub fn check(batch: Batch, tx: Transaction) -> Bool {
-  book.settle.withdraw(batch, Script(settle_hash), tx)
+  settles(batch, tx)
 }
 
 pub fn accepts(rows: List<Row>, last: Int, batch: Batch) -> Bool {
