@@ -9,3 +9,8 @@ description = "Sell one NFT for a set ADA price, with nobody in the middle"
 name = "aiken-lang/stdlib"
 version = "v3.1.0"
 source = "github"
+
+[[dependencies]]
+name = "aiken-lang/fuzz"
+version = "v2.2.0"
+source = "github"

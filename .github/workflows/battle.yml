@@ -1,0 +1,32 @@
+name: Battle test
+on: { push: { branches: [battle], paths: ["gallery/**", ".github/workflows/battle.yml"] } }
+permissions: {}
+jobs:
+  attack:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aiken-lang/setup-aiken@v1
+        with: { version: v1.1.24 }
+      - run: |
+          mkdir -p /tmp/r; cp -r gallery /tmp/g; cd /tmp/g
+          aiken fmt > /tmp/r/fmt.txt 2>&1 || true
+          cp validators/gallery.ak /tmp/r/gallery.ak
+          aiken check --max-success 5000 > /tmp/r/check.txt 2>&1; echo "exit $?" >> /tmp/r/check.txt
+          aiken build > /tmp/r/build.txt 2>&1; node -e 'console.log(JSON.parse(require("fs").readFileSync("plutus.json")).validators[0].hash)' > /tmp/r/hash.txt
+          # Break one rule at a time. Every break must be caught.
+          mutant() { rm -rf /tmp/m; cp -r /tmp/g /tmp/m; python3 - "$1" "$2" "$3" <<'P'
+          import sys;n,a,b=sys.argv[1:];p='/tmp/m/validators/gallery.ak';s=open(p).read();assert s.count(a)>=1,n;open(p,'w').write(s.replace(a,b,1))
+          P
+          (cd /tmp/m && aiken check --max-success 300 > /tmp/m.txt 2>&1); echo "$1: exit $? ($(grep -cE '"status": *"fail"|FAIL' /tmp/m.txt) failing lines)" >> /tmp/r/mutants.txt; }
+          mutant "no price floor" "listing.price > 0," "True,"
+          mutant "anyone can be paid" "paid.address == listing.seller," "True,"
+          mutant "payment need not name the listing" "paid.datum == InlineDatum(settles)," "settles == settles,"
+          mutant "price off by one" "lovelace_of(paid.value) >= listing.price" "lovelace_of(paid.value) + 1 >= listing.price"
+          mutant "anyone can cancel" "list.has(tx.extra_signatories, listing.owner)" "list.length(tx.extra_signatories) >= 1"
+          mutant "seller loses the deposit" "+ lovelace_of(" "+ 0 * lovelace_of("
+        shell: bash --noprofile --norc {0}
+      - run: |
+          git config user.name "The Datum"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p results; cp /tmp/r/* results/; git add results; git commit -qm "Results"; git push -q
