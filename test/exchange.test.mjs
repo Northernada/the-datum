@@ -46,6 +46,7 @@ test("a long busy session neither makes nor loses a unit, and passes over nobody
 test("the house bot keeps what is right and replaces what is not", () => {
   const want = ladder({ fair: 263_000, tick: 100 }); assert.equal(want.length, 10); assert.ok(want.every((o) => o.limit % 100 === 0 && (o.side === "buy" ? o.limit < 263_000 : o.limit > 263_000)));
   assert.deepEqual(steer(want, want), { stale: [], fresh: [] }); const r = steer([want[0], { side: "buy", limit: 1, lots: 5 }], want); assert.equal(r.stale.length, 1); assert.equal(r.fresh.length, 9);
+  const moved = ladder({ fair: 263_100, tick: 100 }); assert.ok(steer(want, moved).stale.length > 0); assert.equal(steer(want, moved, 300).stale.length, 0);
 });
 test("a scale order covers its range, adds up, and is placed and cancelled in one go", async () => {
   const { chain, x, send } = await setup(), before = await chain.purse(A), orders = spread({ from: 99_000, to: 95_000, count: 5, lots: 103, tick: 100 });
@@ -63,4 +64,9 @@ test("candles hold the open, high, low, close and amount of each stretch", () =>
   const l = [], t = 1_000_000 * 60_000; for (const [s, p, n] of [[0, 10, 1], [10, 14, 2], [50, 8, 3], [59, 9, 4], [60, 20, 5], [16 * 60, 7, 6]]) addTrade(l, t + s * 1000, p, n);
   assert.deepEqual(l[0], [1_000_000, 10, 14, 8, 9, 10]); assert.equal(l.length, 3); const d = candles(l, "day", t + 17 * 60_000); assert.equal(d.rows.reduce((n, r) => n + r[5], 0), 21); assert.equal(d.rows.length, 2);
   assert.deepEqual(summary(l, t + 17 * 60_000), { from: 10, high: 20, low: 7, lots: 21, whole: false }); assert.equal(summary(l, t + 1e9), null);
+});
+test("past the spending limit, orders that cannot pay their share wait and the rest still trade", async () => {
+  let tight = false; const { chain, x, go, send } = await setup({ thrifty: () => tight }); await send({ kind: "place", address: A, side: "sell", limit: 99_000, lots: 10 }); await send({ kind: "place", address: C, side: "sell", limit: 100_000, lots: 10 }); await send({ kind: "place", address: B, side: "buy", limit: 101_000, lots: 10 });
+  const poor = x.orders.find((o) => o.owner === A), read = x.refresh.bind(x); x.refresh = async () => { const v = await read(); for (const o of x.orders) if (o.owner === A) o.feeLeft = 0; return v; }; assert.ok(poor);
+  tight = true; go(); assert.ok(await x.tick()); assert.equal(x.view(A).mine.length, 1); assert.equal(x.view(B).mine.length, 0); assert.equal(x.view(C).mine.length, 0);
 });

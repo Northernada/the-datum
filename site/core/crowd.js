@@ -4,13 +4,13 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)], near = (x, tick) =>
 /** The orders the house bot wants open around a fair price. */
 export const ladder = ({ fair, tick, levels = 5, step = .0015, lots = 200 }) => Array.from({ length: levels }, (_, i) => { const away = Math.max(tick * (i + 1), fair * step * (i + 1)), size = Math.round(lots * (1 + i * .5)); return [{ side: "buy", limit: near(fair - away, tick), lots: size }, { side: "sell", limit: near(fair + away, tick), lots: size }]; }).flat();
 /** What to cancel and what to add, leaving orders that are already right alone. */
-export const steer = (open, want) => { const left = [...want], stale = []; for (const o of open) { const i = left.findIndex((w) => w.side === o.side && w.limit === o.limit && o.lots >= w.lots * .5); if (i >= 0) left.splice(i, 1); else stale.push(o); } return { stale, fresh: left }; };
+export const steer = (open, want, close = 0) => { const left = [...want], stale = []; for (const o of open) { const i = left.findIndex((w) => w.side === o.side && Math.abs(w.limit - o.limit) <= close && o.lots >= w.lots * .5); if (i >= 0) left.splice(i, 1); else stale.push(o); } return { stale, fresh: left }; };
 
 export class House {
   constructor({ exchange, address, send, fair, options = {} }) { Object.assign(this, { exchange, address, send, fair, options }); }
   async turn() {
     const v = this.exchange.view(this.exchange.chain.keysOf(this.address).pay); if (!v.ready) return; const fair = await this.fair(v.market.last); if (!fair) return;
-    const { stale, fresh } = steer(v.mine, ladder({ fair, tick: v.market.tick, ...this.options }));
+    const { stale, fresh } = steer(v.mine, ladder({ fair, tick: v.market.tick, ...this.options }), fair * (this.options.close ?? 0));
     for (const o of stale.slice(0, 4)) await this.send({ kind: "cancel", address: this.address, ref: o.ref }).catch(() => {});
     for (const o of fresh.slice(0, 4)) await this.send({ kind: "place", address: this.address, ...o }).catch(() => {});
   }

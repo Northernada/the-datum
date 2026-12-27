@@ -14,6 +14,9 @@ const load = async (f, other) => JSON.parse(await readFile(here(f), "utf8").catc
 // Batches come every couple of seconds, so history is written at most twice a minute, and once more on the way out.
 const late = new Map(), soon = (f, v) => { if (!late.has(f)) setTimeout(() => { const now = late.get(f); late.delete(f); void keep(f, now); }, 30_000).unref(); late.set(f, v); };
 for (const s of ["SIGTERM", "SIGINT"]) process.on(s, async () => { await Promise.all([...late].map(([f, v]) => keep(f, v))); process.exit(0); });
+// What the exchange's wallet spends on matching, and how often its trader moves an order, each day.
+const LIMIT = Number(env.DAILY_LIMIT ?? 25) * 1e6, MOVES = Number(env.HOUSE_MOVES ?? 1000); let spent = { day: "", matching: 0, moves: 0 };
+const today = () => { const day = new Date().toISOString().slice(0, 10); if (spent.day !== day) spent = { day, matching: 0, moves: 0 }; return spent; };
 let x = null, chain = null, gifts = null, down = "The exchange is starting.";
 const GIFT = { ada: Number(env.GIFT_ADA ?? 60) * 1e6, dollars: 100e6 }, PER_DAY = Number(env.GIFTS_PER_DAY ?? 20);
 
@@ -27,7 +30,8 @@ if (practice) {
     try {
       const { connect, secret: kept } = await import("./lib/connect.mjs"), secret = offline ? (_, make) => make() : kept; chain = offline ? (await (await import("./lib/offline.mjs")).offline()).chain : await connect(); let m = offline ? null : await load("market.json", null);
       if (!m) { m = { ...(await chain.open({ quote: chain.dollar, lot: 1_000_000, tick: 100, price: Math.round((await fair() ?? 127_000) / 100) * 100, gap: Number(env.GAP ?? 2) * 1000 })), quote: chain.dollar }; await keep("market.json", m); log(`Market opened: ${m.unit}`); }
-      const made = new Exchange({ chain, market: m.unit, max: Number(env.MAX_ORDERS ?? 50), log, history: offline ? [] : await load("history.json", []), save: (v) => soon("history.json", v), minutes: offline ? [] : await load("minutes.json", []), keep: (v) => keep("minutes.json", v), names: { [chain.dollar]: "test dollars" } });
+      const made = new Exchange({ chain, market: m.unit, max: Number(env.MAX_ORDERS ?? 50), log, history: offline ? [] : await load("history.json", []), save: (v) => soon("history.json", v), minutes: offline ? [] : await load("minutes.json", []), keep: (v) => keep("minutes.json", v), names: { [chain.dollar]: "test dollars" }, thrifty: () => today().matching >= LIMIT });
+      spent = offline ? spent : await load("spent.json", spent); chain.onBatch = ({ cost }) => { const t = today(), was = t.matching; t.matching += Math.max(0, cost); if (was < LIMIT && t.matching >= LIMIT) log(`Today's limit of ${LIMIT / 1e6} ADA is reached. Until tomorrow, only orders that pay their own way are matched.`); soon("spent.json", t); };
       for (let i = 0; ; i++) { try { await made.refresh(); break; } catch (e) { if (i > 30) throw e; await new Promise((r) => setTimeout(r, 1000)); } }
       x = made; gifts = offline ? {} : await load("gifts.json", {}); down = null; log(`Connected to Midgard. Wallet: ${chain.address}`);
       const beat = async () => { await x.tick().catch((e) => { x.trouble = e.message; log(e.message); }); setTimeout(beat, 400); }; void beat(); setInterval(() => x.follow().catch(() => {}), 20_000);
@@ -42,7 +46,7 @@ async function fair() { try { const r = await fetch("https://api.coingecko.com/a
 async function house(secret) {
   const { entropyFrom, makeWallet, signerFrom } = await import("./site/wallet.js"), words = await secret("house-wallet", async () => (await makeWallet()).words.join(" ")), w = await signerFrom(await entropyFrom(words.split(" ")));
   if (((await chain.purse(w.address))[ADA] ?? 0) < 100e6 && !x.orders.some((o) => o.owner === w.pay)) await chain.gift(w.address, { ada: 400e6, dollars: 1_000e6 });
-  let price = null, asked = 0; const send = async (r) => { const { id } = await x.prepare(r); return x.finish({ id, ...(await w.sign(id)) }); }, bot = new House({ exchange: x, address: w.address, send, options: { levels: 4, lots: 20, step: .002 }, fair: async (last) => { if (Date.now() - asked > 60_000) { asked = Date.now(); price = await fair() ?? price; } return price ?? last; } });
+  let price = null, asked = 0; const send = async (r) => { const t = today(); if (t.moves >= MOVES) return null; t.moves++; soon("spent.json", t); const { id } = await x.prepare(r); return x.finish({ id, ...(await w.sign(id)) }); }, bot = new House({ exchange: x, address: w.address, send, options: { levels: 4, lots: 20, step: .002, close: .001 }, fair: async (last) => { if (Date.now() - asked > 60_000) { asked = Date.now(); price = await fair() ?? price; } return price ?? last; } });
   const turn = async () => { await bot.turn().catch((e) => log(`House: ${e.message}`)); setTimeout(turn, 15_000); }; void turn();
 }
 const gift = async (address, visitor) => {

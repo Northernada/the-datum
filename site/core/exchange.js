@@ -4,15 +4,15 @@ import { addTrade, summary } from "./candles.js";
 import { ADA, readCell } from "./data.js";
 import { check, clear, keyOf, plan } from "./match.js";
 
-export const DEPOSIT = 3_000_000, FEE_ALLOWANCE = 500_000, SMALLEST = 5, LARGEST = 1_000_000, RUNGS = 10;
+export const DEPOSIT = 3_000_000, FEE_ALLOWANCE = 500_000, SMALLEST = 5, LARGEST = 1_000_000, RUNGS = 10, FULL_SHARE = 35_000;
 const plainly = (m) => Object.assign(new Error(m), { plain: true });
 
 /** One order spread evenly over several prices, as separate orders. */
 export const spread = ({ from, to, count, lots, tick }) => Array.from({ length: count }, (_, i) => ({ limit: Math.round((from + (to - from) * i / (count - 1)) / tick) * tick, lots: Math.floor(lots / count) + (i < lots % count ? 1 : 0) }));
 
 export class Exchange {
-  constructor({ chain, market, names = {}, max = 30, match = true, perTrader = 20, now = Date.now, log = () => {}, history = [], save = () => {}, minutes = [], keep = () => {} }) {
-    Object.assign(this, { chain, market, names, max, match, perTrader, now, log, save, minutes, keep }); this.trades = history; this.orders = []; this.home = null; this.pending = new Map(); this.said = new Map(); this.busy = false; this.trouble = null;
+  constructor({ chain, market, names = {}, max = 30, match = true, thrifty = () => false, perTrader = 20, now = Date.now, log = () => {}, history = [], save = () => {}, minutes = [], keep = () => {} }) {
+    Object.assign(this, { chain, market, names, max, match, thrifty, perTrader, now, log, save, minutes, keep }); this.trades = history; this.orders = []; this.home = null; this.pending = new Map(); this.said = new Map(); this.busy = false; this.trouble = null;
   }
   /** Reads every box in the book. Anything malformed or underfunded is left out, as the contract would refuse it. */
   async refresh() {
@@ -37,7 +37,8 @@ export class Exchange {
       if (was !== undefined && this.home.batch !== was) this.note(lastBook);
       if (!this.match || this.now() < this.home.notBefore) return null;
       for (let go = 0; go < 3; go++) {
-        const book = this.orders, p = plan(book, this.home.last, { max: this.max }); if (!p) return null;
+        // Past the day's spending limit, only orders that can still pay their share of the fee are matched.
+        const book = this.orders, p = plan(this.thrifty() ? book.filter((o) => o.feeLeft >= FULL_SHARE) : book, this.home.last, { max: this.max }); if (!p) return null;
         const home = this.home, from = this.now();
         try {
           const tx = await this.chain.settle({ home, plan: p, start: Math.max(home.notBefore, this.now() - 1000) });
