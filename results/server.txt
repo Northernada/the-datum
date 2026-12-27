@@ -1,0 +1,10 @@
+2026-12-27T09:39:36 Callover: http://127.0.0.1:4391
+2026-12-27T09:39:36 Market opened: 75a29ca27e86b0962cb0a5e7ebe720045d95077a1f46149fc739423dd7fe829bc1202d4b45654a9f8d017ed3132639e28f419564a348a8c62e627ac9
+2026-12-27T09:39:36 Connected to Midgard. Wallet: addr_test1qr4d5pppr8gq7w33w77elavpeukmn45xu8kngkt6p8xqjcq79suh2yyt3d0qaxtjsuesvcwrx5cnga8qhpc3ukz9zvgqekvx8y
+2026-12-27T09:39:36 SundaeSwap v3 pool opened: 97feed8e6506e9b3684c56e6e195df5a4469cdc82e0337b351b6b6bf
+2026-12-27T09:39:53 Batch 1: 40 lots at 127900
+2026-12-27T09:39:54 Batch 2: 10 lots at 127200
+2026-12-27T09:39:55 Pool settled 1 orders
+2026-12-27T09:39:56 Pool settled 1 orders
+2026-12-27T09:39:57 Pool settled 1 orders
+2026-12-27T09:39:57 Pool settled 1 orders

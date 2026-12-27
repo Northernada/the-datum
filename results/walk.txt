@@ -1,0 +1,15 @@
+ok  Opens with a market ($0.1274)
+ok  Makes a wallet and checks a word
+ok  Gets test money (61.5 ADA$100.00Wallet)
+ok  Buys 40 ADA now (1Buy40 ADA$0.1279$0.05Accepted)
+ok  Sells 10 ADA now (2Sell10 ADA$0.1272$0.01Accepted)
+ok  Sees the trades on the chart (09:39  Open $0.1279 High $0.1279 Low $0.1272 Close $0.1272 Traded 50 ADA )
+ok  Spreads 30 ADA over 5 prices, then cancels them together (91.4 ADA$96.16Wallet)
+ok  Swaps 10 ADA in the SundaeSwap v3 pool (10 ADA for $1.24Settled in 0.0s)
+ok  Swaps back again ($1.18 for 9.47 ADASettled in 0.0s)
+ok  Adds money to the pool, then takes it all out (Took out 15 ADA and $1.91Settled in 0.0s)
+CONSOLE Failed to load resource: the server responded with a status of 400 (Bad Request)
+ok  Refuses an order bigger than the wallet (You need $636.00 in test dollars.)
+ok  Keeps the wallet after a reload (90.1 ADA$96.22Wallet then 90.1 ADA$96.22Wallet)
+ok  Fits a phone
+exit 0

@@ -1,0 +1,19 @@
+Starting Midgard's own validation offline… done in 1.0s
+Giving two traders test money… done in 0.0s
+Opening a market… done in 0.1s
+Ann offers 20 ADA for sale at $0.2630… done in 0.0s
+Bob bids for 8 ADA at $0.2650… done in 0.0s
+Settling a batch… done in 0.1s (8 ADA at $0.2630, checked: true, 0.061 ADA in fees, 0.030 from each trader, 0.000 from the exchange)
+Checking who got what… done in 0.0s
+A dishonest batch at a better price for one side… done in 1.2s (refused: refused: observe redeemer 3:0: UPLC PV11 execution failed (2): "")
+Ann cancels while a trade is waiting… done in 0.0s
+Bob cancels too… done in 0.0s
+Ann spreads 50 ADA over 5 prices, then cancels them together… done in 0.0s (one signature each, 0.03 ADA in network fees)
+Ten prices at once, twice, and all twenty cancelled… done in 0.1s (8% of the memory)
+Timing ten trades, one after another… done in 7.9s (an order takes 0.01s to be accepted, a batch 0.01s, all ten in 8s)
+A full batch of 30 orders… done in 1.4s (30 of 30 settled, 0.117 ADA in fees, 0.004 from each trader, 0.005 from the exchange, using 42% of the memory, 27% of the CPU and 11,741 of 32,768 bytes)
+A full batch of 40 orders… done in 1.5s (40 of 40 settled, 0.137 ADA in fees, 0.003 from each trader, 0.006 from the exchange, using 56% of the memory, 35% of the CPU and 13,656 of 32,768 bytes)
+A full batch of 50 orders… done in 1.8s (50 of 50 settled, 0.156 ADA in fees, 0.003 from each trader, 0.006 from the exchange, using 69% of the memory, 44% of the CPU and 15,571 of 32,768 bytes)
+
+Everything works under Midgard's own rules.
+exit 0

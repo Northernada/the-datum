@@ -1,0 +1,24 @@
+Starting Midgard's own validation offline… done in 0.9s
+Giving two traders and the pool test money… done in 0.0s
+Making the v3 settings… done in 0.1s
+Opening an ADA and dollar pool… done in 0.1s
+   Pool 66421b187fe3… holds 1000.00 ADA and $127.00, $0.1270 each
+Ann swaps 20 ADA for dollars… done in 0.1s (got $2.4829, 5% of the memory, 3% of the CPU, 16,602 of 32,768 bytes, 0.166 ADA in fees)
+Bob swaps $2 for ADA… done in 0.0s (got 16.0767 ADA)
+Ann adds money to the pool… done in 0.0s (40.0000 ADA and $5.0409, 6% of the memory, 3% of the CPU, 16,798 of 32,768 bytes, 0.168 ADA in fees)
+Ann takes half of it out again… done in 0.0s (20.0000 ADA and $2.5205)
+Bob asks for too good a price, waits, then cancels… done in 0.0s
+A settler who keeps some of Ann's dollars… done in 0.0s (refused: refused: spend redeemer 0:0: UPLC PV11 execution failed (2): "")
+A settler who takes from the pool… done in 0.0s (refused: refused: spend redeemer 0:0: UPLC PV11 execution failed (2): "")
+A settler who overcharges… done in 0.0s (refused: refused: spend redeemer 0:1: UPLC PV11 execution failed (2): "")
+4 swaps in one batch… done in 0.0s (each paid 0.0525 ADA, 12% of the memory, 6% of the CPU, 17,049 of 32,768 bytes, 0.171 ADA in fees)
+8 swaps in one batch… done in 0.1s (each paid 0.0313 ADA, 20% of the memory, 11% of the CPU, 17,672 of 32,768 bytes, 0.177 ADA in fees)
+12 swaps in one batch… done in 0.1s (each paid 0.0242 ADA, 29% of the memory, 15% of the CPU, 18,295 of 32,768 bytes, 0.183 ADA in fees)
+16 swaps in one batch… done in 0.2s (each paid 0.0206 ADA, 37% of the memory, 19% of the CPU, 18,917 of 32,768 bytes, 0.189 ADA in fees)
+20 swaps in one batch… done in 0.2s (each paid 0.0185 ADA, 46% of the memory, 24% of the CPU, 19,539 of 32,768 bytes, 0.195 ADA in fees)
+24 swaps in one batch… too many (You have ten pool orders waiting. Let some settle first. "")
+Moving the pool's fees to the exchange's wallet… done in 0.0s (2.7100 ADA)
+
+The pool now holds 964.15 ADA and $137.34, $0.1424 each.
+SundaeSwap v3 works under Midgard's own rules.
+exit 0

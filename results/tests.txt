@@ -1,0 +1,30 @@
+✔ an order rests, part fills, finishes, and pays out to the last unit (38.737726ms)
+✔ cancelling returns everything, earnings included, and only to the owner (2.475538ms)
+✔ a cancellation that gets in first makes the matcher start again without it (1.384829ms)
+✔ silly orders are turned away in plain words (260.373498ms)
+✔ no batch can come early, and another matcher's batch is still noticed (2.974834ms)
+✔ a long busy session neither makes nor loses a unit, and passes over nobody (959.877801ms)
+✔ the house bot keeps what is right and replaces what is not (0.342512ms)
+✔ a scale order covers its range, adds up, and is placed and cancelled in one go (0.698744ms)
+✔ a bad rung stops the whole scale order (0.529991ms)
+✔ candles hold the open, high, low, close and amount of each stretch (0.34862ms)
+✔ past the spending limit, orders that cannot pay their share wait and the rest still trade (0.519917ms)
+✔ the example in the spec clears at 101 for 75 lots (1.212151ms)
+✔ every plan trades the most possible, passes the contract's test, and leaves nobody better waiting (3288.676154ms)
+✔ a big book is cut down to what fits, best prices first (439.104223ms)
+✔ altered batches are refused (857.134375ms)
+✔ the checker names orders a matcher left out (18.17362ms)
+✔ boxes read back exactly, and nonsense reads as nothing (1.159392ms)
+✔ a swap gives the most the rule allows, for the least it can cost (46.187005ms)
+✔ nobody gains by adding money and taking it straight out (21.800726ms)
+✔ pool data survives being written and read (3.589042ms)
+✔ a long session makes and loses nothing (88.994952ms)
+✔ only the owner can cancel, and a poor price waits (138.682573ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4679.865904
