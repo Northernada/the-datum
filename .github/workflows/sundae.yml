@@ -1,0 +1,20 @@
+name: Sundae v3
+on: { push: { branches: [exchange], paths: ["sundae/contracts/**", ".github/workflows/sundae.yml"] } }
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aiken-lang/setup-aiken@v1
+        with: { version: v1.1.24 }
+      - shell: bash --noprofile --norc {0}
+        run: |
+          R=/tmp/r; mkdir -p $R; cp -r sundae/contracts /tmp/c; cd /tmp/c; aiken --version > $R/version.txt
+          NO_COLOR=1 timeout 900 aiken build > $R/build.txt 2>&1; echo "exit $?" >> $R/build.txt; cp plutus.json aiken.lock $R/
+          NO_COLOR=1 timeout 1200 aiken check > $R/check.txt 2>&1; echo "exit $?" >> $R/check.txt
+          cd "$GITHUB_WORKSPACE"; git config user.name "Callover"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf results; mkdir results; cp $R/* results/; git add -f results; T=$(git write-tree --prefix=results/)
+          D=$(printf '040000 tree %s\tresults\n' "$T" | git mktree); git push -qf origin "$(git commit-tree $D -m "Results for $GITHUB_SHA"):refs/heads/exchange-sundae"
