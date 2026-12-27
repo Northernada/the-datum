@@ -1,0 +1,55 @@
+    Compiling sundae/contracts 0.0.0 (/tmp/c)
+    Resolving sundae/contracts
+   Downloaded 3 packages in 0.47s from network
+    Compiling aiken-lang/stdlib v2 (/tmp/c/build/packages/aiken-lang-stdlib)
+    Compiling KtorZ/aicone a9ae9ef8b6bdb183ea020ea97f6b648f9343924e (/tmp/c/build/packages/KtorZ-aicone)
+    Compiling KtorZ/tx_util 48a3e88ff3776f30133f9c3a5852f2b5163ae51e (/tmp/c/build/packages/KtorZ-tx_util)
+   Generating project's blueprint (/tmp/c/plutus.json)
+REDEEMER SPAN: 88..96
+REDEEMER SPAN: 1872..1880
+REDEEMER SPAN: 2823..2847
+REDEEMER SPAN: 1872..1880
+REDEEMER SPAN: 2823..2847
+REDEEMER SPAN: 1646..1669
+REDEEMER SPAN: 2578..2600
+REDEEMER SPAN: 16983..17002
+REDEEMER SPAN: 2578..2600
+REDEEMER SPAN: 16983..17002
+REDEEMER SPAN: 659..685
+REDEEMER SPAN: 5478..5486
+REDEEMER SPAN: 659..685
+REDEEMER SPAN: 5478..5486
+  ⚠ Ignoring file with invalid module name at: "/tmp/c/lib/calculation/
+  │ InputSorting.md"
+  help: Module names are lowercase, (ascii) alpha-numeric and may contain
+        dashes or underscores.
+
+  ⚠ I came across an unused variable: d
+    ╭─[/tmp/c/lib/tests/examples/ex_shared.ak:11:22]
+ 11 │ d: Data
+    · ───┬───
+    ·    ╰── unused identifier
+    ╰────
+  help: No big deal, but you might want to remove it or use a discard _d to
+        get rid of that warning.
+        
+        You should also know that, unlike in typical imperative languages,
+        unused let-bindings are fully_ignored in Aiken.
+        They will not produce any side-effect (such as error calls).
+        Programs with or without unused variables are semantically
+        equivalent.
+        
+        If you do want to enforce some side-effects, use expect with a
+        discard _d instead of let.
+        
+
+  ⚠ I discovered an unused imported module: cbor
+   ╭─[/tmp/c/lib/tests/examples/ex_shared.ak:1:1]
+ 1 │ use aiken/cbor
+   · ───────┬──────
+   ·        ╰── unused module
+   ╰────
+  help: No big deal, but you might want to remove it to get rid of that
+        warning.
+
+      Summary 0 errors, 3 warnings

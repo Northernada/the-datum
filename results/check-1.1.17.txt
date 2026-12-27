@@ -1,0 +1,1125 @@
+    Compiling sundae/contracts 0.0.0 (.)
+    Resolving sundae/contracts
+      Fetched 1 package in 0.02s from cache
+    Compiling aiken-lang/stdlib v2 (./build/packages/aiken-lang-stdlib)
+    Compiling KtorZ/aicone a9ae9ef8b6bdb183ea020ea97f6b648f9343924e (./build/packages/KtorZ-aicone)
+    Compiling KtorZ/tx_util 48a3e88ff3776f30133f9c3a5852f2b5163ae51e (./build/packages/KtorZ-tx_util)
+   Collecting all tests scenarios across all modules
+      Testing ...
+{
+  "seed": 1355241267,
+  "summary": {
+    "total": 84,
+    "passed": 84,
+    "failed": 0,
+    "kind": {
+      "unit": 84,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "calculation/deposit",
+      "summary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "kind": {
+          "unit": 1,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "deposit_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 306001,
+            "cpu": 94798631
+          }
+        }
+      ]
+    },
+    {
+      "name": "calculation/process",
+      "summary": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "kind": {
+          "unit": 2,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "process_orders_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 376179,
+            "cpu": 135010813
+          }
+        },
+        {
+          "title": "process_30_shuffled_orders_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 8415477,
+            "cpu": 2565083753
+          }
+        }
+      ]
+    },
+    {
+      "name": "oracle",
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "kind": {
+          "unit": 6,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "oracle_basic",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1029756,
+            "cpu": 331764082
+          }
+        },
+        {
+          "title": "oracle_burn_mint",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 221563,
+            "cpu": 60337276
+          }
+        },
+        {
+          "title": "oracle_redeemer_indices_can_have_extras",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1031152,
+            "cpu": 332138957
+          }
+        },
+        {
+          "title": "oracle_redeemer_indices_must_match_up",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 697942,
+            "cpu": 215545250
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect oracle_datum.owner == owner"
+          ]
+        },
+        {
+          "title": "oracle_wrong_datum",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 718900,
+            "cpu": 222263759
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect reserve_a == oracle_datum.reserve_a"
+          ]
+        },
+        {
+          "title": "oracle_fake_token",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 483320,
+            "cpu": 142422856
+          }
+        }
+      ]
+    },
+    {
+      "name": "shared",
+      "summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "kind": {
+          "unit": 4,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "is_sqrt1",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1001,
+            "cpu": 220149
+          }
+        },
+        {
+          "title": "is_sqrt2",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1001,
+            "cpu": 220149
+          }
+        },
+        {
+          "title": "test_has_exact_token_count",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 177845,
+            "cpu": 46454474
+          }
+        },
+        {
+          "title": "count_orders_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 155027,
+            "cpu": 52905469
+          }
+        }
+      ]
+    },
+    {
+      "name": "tests/aiken/deposit",
+      "summary": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "kind": {
+          "unit": 2,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "deposit_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 417689,
+            "cpu": 129855250
+          }
+        },
+        {
+          "title": "deposit_test_minimum",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 310144,
+            "cpu": 96381486
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect issued_lp_tokens > 0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tests/aiken/donation",
+      "summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "kind": {
+          "unit": 3,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "donation",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 181322,
+            "cpu": 53537602
+          }
+        },
+        {
+          "title": "donation_with_remainder",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 173375,
+            "cpu": 55904699
+          }
+        },
+        {
+          "title": "donation_with_wrong_remainder",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 148813,
+            "cpu": 47673733
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect or {\n      !has_remainder,\n      // Make sure we're paying the result to the correct destination (both the address and the datum),\n      // with the correct amount; In the special case where Datum is \"Self\" (for example for a repeating strategy)\n      // use the input datum for validation\n      and {\n        output.value == remainder,\n        when destination is {\n          Fixed { address, datum } -> and {\n              output.address == address,\n              output.datum == datum,\n            }\n          Self -> {\n            let Output { address: input_address, datum: input_datum, .. } =\n              input_utxo\n            and {\n              output.address == input_address,\n              output.datum == input_datum,\n            }\n          }\n        },\n      },\n    }"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tests/aiken/record",
+      "summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "kind": {
+          "unit": 4,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "record",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 109818,
+            "cpu": 33931133
+          }
+        },
+        {
+          "title": "record_must_pay_to_destination",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 109818,
+            "cpu": 33849296
+          }
+        },
+        {
+          "title": "record_must_have_token",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 89817,
+            "cpu": 26174673
+          }
+        },
+        {
+          "title": "record_bad_datum",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 145142,
+            "cpu": 42344383
+          }
+        }
+      ]
+    },
+    {
+      "name": "tests/aiken/swap",
+      "summary": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "kind": {
+          "unit": 2,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "swap_mintakes_too_high",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 231627,
+            "cpu": 72307808
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect takes >= min_received_3rd"
+          ]
+        },
+        {
+          "title": "swap_different_bid_ask",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 250745,
+            "cpu": 76769935
+          }
+        }
+      ]
+    },
+    {
+      "name": "tests/aiken/withdrawal",
+      "summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "kind": {
+          "unit": 3,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "withdrawal_ok",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 295330,
+            "cpu": 91523577
+          }
+        },
+        {
+          "title": "withdrawal_wrong_output_value",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 232819,
+            "cpu": 71068783
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect output.value == remainder"
+          ]
+        },
+        {
+          "title": "withdrawal_wrong_payout_address",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 275377,
+            "cpu": 86854020
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n    when destination is {\n      Fixed { address, datum } -> and {\n          output.address == address,\n          output.datum == datum,\n        }\n      Self -> {\n        let Output { address: input_address, datum: input_datum, .. } =\n          input_utxo\n        and {\n          output.address == input_address,\n          output.datum == input_datum,\n        }\n      }\n    }"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tests/examples/ex_order",
+      "summary": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "kind": {
+          "unit": 8,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "example_swap",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1243054,
+            "cpu": 384681445
+          },
+          "traces": [
+            "D8799FD87A80D8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FF1A002625A0D8799FD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD87980FFD87A9F9F40401A00989680FF9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF4544554D4D5900FFFFD87980FF"
+          ]
+        },
+        {
+          "title": "example_deposit",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1292845,
+            "cpu": 400021660
+          },
+          "traces": [
+            "D8799FD87A80D8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FF1A002625A0D8799FD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD87980FFD87B9F9F9F40401A00989680FF9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF4544554D4D591A00989680FFFFFFD87980FF"
+          ]
+        },
+        {
+          "title": "example_withdrawal",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1168373,
+            "cpu": 358903054
+          },
+          "traces": [
+            "D8799FD87A80D8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FF1A002625A0D8799FD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD87980FFD87C9F9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF416C1A00989680FFFFD87980FF"
+          ]
+        },
+        {
+          "title": "example_strategy",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1384112,
+            "cpu": 421257355
+          },
+          "traces": [
+            "D8799FD8799F581CFC2C4A6AE8048B0B5AFFC169DFD496A7ACE7D08288C476D9D7A5804EFFD8799F581CC279A3FB3B4E62BBC78E288783B58045D4AE82A18867D8352D02775AFF1A000F4240D8799FD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD87980FFD8799FD8799F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCFFFFFD87980FF"
+          ]
+        },
+        {
+          "title": "example_strategy_execution",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1096139,
+            "cpu": 343403750
+          },
+          "traces": [
+            "D8799FD8799F5820797831EC63153A84AE1393BD5FEA14196684F1DD12D6485E93CFE373D142E0D301FFD8799FD8799FD87A9F1903E8FFD87A80FFD8799FD87A9F192710FFD87A80FFFFD87A9F9F40401A00989680FF9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF4544554D4D5900FFFFD87980FF"
+          ]
+        },
+        {
+          "title": "example_signed_strategy_execution",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1413168,
+            "cpu": 439076173
+          },
+          "traces": [
+            "D8799FD8799FD8799F5820797831EC63153A84AE1393BD5FEA14196684F1DD12D6485E93CFE373D142E0D301FFD8799FD8799FD87A9F1903E8FFD87A80FFD8799FD87A9F192710FFD87A80FFFFD87A9F9F40401A00989680FF9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF4544554D4D5900FFFFD87980FFD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFFF"
+          ]
+        },
+        {
+          "title": "example_cancel_redeemer",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 37629,
+            "cpu": 10689128
+          },
+          "traces": [
+            "43D87A80"
+          ]
+        },
+        {
+          "title": "example_scoop_redeemer",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 37629,
+            "cpu": 10689128
+          },
+          "traces": [
+            "43D87980"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tests/examples/ex_pool",
+      "summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "kind": {
+          "unit": 4,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "example_pool_datum",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 647520,
+            "cpu": 188634793
+          },
+          "traces": [
+            "D8799F433132339F9F4040FF9F581C9A9693A9A37912A5097918F97918D15240C92AB729A0B7C4AA144D774653554E444145FFFF1B000012660B73748D1907D01907D0D87A8018641A00989680FF"
+          ]
+        },
+        {
+          "title": "example_pool_scoop_redeemer",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 128116,
+            "cpu": 37109883
+          },
+          "traces": [
+            "D8799F00009F9F01D87A8000FFFFFF"
+          ]
+        },
+        {
+          "title": "example_pool_withdraw_fees_redeemer",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 70526,
+            "cpu": 20295327
+          },
+          "traces": [
+            "D8799F18640100FF"
+          ]
+        },
+        {
+          "title": "example_pool_mint_redeemer",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 424675,
+            "cpu": 123652182
+          },
+          "traces": [
+            "D87A9F9F9F4040FF9F581C9A9693A9A37912A5097918F97918D15240C92AB729A0B7C4AA144D774653554E444145FFFF0001FF"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tests/examples/ex_settings",
+      "summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "kind": {
+          "unit": 3,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "example_settings_datum",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2126086,
+            "cpu": 657418750
+          },
+          "traces": [
+            "5F5840D8799FD8799F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFD8799FD8799F581C7B143FF4F054348AD825C692DD9DB8F1760A8E58400EACF9AF9F99306513FFD87A80FFD8799F581C17BBD2D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFD8799FD8799F581C6AF53FF4F054348A5840D825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FF9F010AFFD8799F9F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFF5835FF9FD8799F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFFF001A002625A01A004C4B4000D87980FFFF"
+          ]
+        },
+        {
+          "title": "example_big_settings_datum",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 9227720,
+            "cpu": 2739040297
+          },
+          "traces": [
+            "D8799FD8799F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFD8799FD8799F581C7B143FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD8799F581C17BBD2D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FF9F010AFFD8799F9F581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02400581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02401581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02402581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02403581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02404581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02405581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02406581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02407581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02408581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02409581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02410581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02411581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02412581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02413581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02414581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02415581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02416581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02417581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02418581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02419581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02421581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02422581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02423581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02424581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02425581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02426581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02427581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02428581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02429FFFF9FD8799F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFFF001A002625A01A004C4B4000D87980FF"
+          ]
+        },
+        {
+          "title": "example_mainnet_boot_settings_datum",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 12039271,
+            "cpu": 3565492057
+          },
+          "traces": [
+            "D8799FD87C9F039FD8799F581C8582E6A55CCBD7AF4CABE35D6DA6EAA3D543083E1CE822ADD9917730FFD8799F581C7180D7AD9AAF20658D8F88C32A2E5C287425618C32C9BB82D6B6C8F8FFD8799F581CBBA4DFF30F517F2859F8F295A97D3D85F26A818078F9294256FDA2D8FFD8799F581C1F68495896A7BA5132198145359311E991A1463E95CCC6F56703653DFFD8799F581CF65E667D512B26AA98A97AC22E958E5201E7EA279D74B2E4EC5883DBFFFFFFD8799FD87A9F581C1854E9028A89496E9772A54882729D16554F8ED9AF27EC6046C9A87CFFD87A80FFD87C9F039FD8799F581C8582E6A55CCBD7AF4CABE35D6DA6EAA3D543083E1CE822ADD9917730FFD8799F581C7180D7AD9AAF20658D8F88C32A2E5C287425618C32C9BB82D6B6C8F8FFD8799F581CBBA4DFF30F517F2859F8F295A97D3D85F26A818078F9294256FDA2D8FFD8799F581C1F68495896A7BA5132198145359311E991A1463E95CCC6F56703653DFFD8799F581CF65E667D512B26AA98A97AC22E958E5201E7EA279D74B2E4EC5883DBFFFFFFD8799FD87A9F581CC0D7AA781D14F206F1F6468F0A2D49187D1EBCB8F59C59D75D0C27A7FFD87A80FF9F000AFFD8799F9F581C570CD6294587645D26C690A72D40FEDE1E7A28CB3DDC78FF76655820581C61F1BAEDA28F3F83413B92A7D28D2F7B545D718F2F28F971B92B3A21581C251F7FB11F84F81653EE5B76A10DD29FA36EC7717AAFE689490CB7E4581C6510A3EC0A6F273E31ACC82F9F2FFB089413549A04149EA37EF8D33B581C9366B01D6BAF040245EE07127FC8AF4F04A75B91C6A97F69C7F6463A581CC5825983BB454DD743BEFC1DD65EE05934666C417503060E1D4FEF47581C70FA8CE8DDA9372AA9B7DC9F5756390E78939744C79550CC3A264B79581CF7B1175EA4F7980E717E19C76731E4E6FF3A2AC560DC17A6BE8EC204581CA14CB1A14C4B5810A21103E389F4ABDBDEC010B766E2DC329A4E0E96581C40282B949ABDA48A573FE2757971A1369D2674AC9B6D98C1C2BDBDF7581CBAEC408A6FEDD39AC0404A2F82C6E75EF06659D8596F9D0AF6E01241581CFE9315A8D1F638A4836E9EC396D43E1F6BA88E45A7F5A5E37A77071A581CC6B0D1B88337B91507AA5C6496AFC497F399ED8980C2054448EAAB6C581C8CA0E08CDBC30FA0DD21833D7370D666493ECC28B136DF179F97FB5D581CF7E1830A1F885AED62FC834C1DFFCADD68A8548E88FFD0B0040B960B581CEE8ED5EF92D0A51C6962AAC7012906D280AEB412900A7621F782C7C9581C1DDC54CE9D4D3A35A0FF4707636F8627CC491197AC435BA4FCF4D838581CCBA4B71BD8CECC54C526BCD71DA84F6F79E568604E574149854DBB86581CF52CDEC15FFCC8ACE593DC3E0078458BA07A8C47866BA866E4554B6D581C53D6B12089D642D3BFDC61D5F0F3FDDFEEB56F55DCD5BD796B5C25A1581CDD8A02814820616B137E0FB4852FD8AAB36875D849919CA68AA6CB70581C0B23328355B40D671D1A7DED332C697E1446AE0BB7301AF2A7ED9577581C8BE85963F17386D34BCD53B857071A01EE3C7CA543E4BD674492F78B581CB3EC1A4FA75B0C9291AF873D3D5365B46AB22EFF2BC3F12D5064561B581C6C8ECF30BA1A025DD324CB0598C8FF87522B324901299CF3F4F1D0B2581C7A7A02BEABB674125D734A24817AEA9505B9113540CC72F4EF5C2FAF581C2DAA1C8BB06659A89886F6B2677B8D8CCD1C2C7E9EF7EA4BE88AC404581C6A054C69EA18300B0FCB330E07A8B56015D15527F31A361B1B1291DE581CEE33744F202C96C2024B25B6CC177AD9537D46437CD48CC291F58009581C37EB116B3FF8A70E4BE778B5E8D30D3B40421FFE6622F6A983F67F3FFFFF9FD87A9F581C4399813DAD91BB78A5EB17C26FF50852BC75D3FA7B6E9AE87232CCC1FFFF1A000510E01A000290401A000290400000FF"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tests/order",
+      "summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "kind": {
+          "unit": 3,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "scoop_order_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 57647,
+            "cpu": 17090534
+          }
+        },
+        {
+          "title": "scoop_order_extra_withdrawals",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 71623,
+            "cpu": 21748282
+          }
+        },
+        {
+          "title": "scoop_order_missing_stake_script_withdrawal",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 64635,
+            "cpu": 19419408
+          }
+        }
+      ]
+    },
+    {
+      "name": "tests/pool",
+      "summary": {
+        "total": 35,
+        "passed": 35,
+        "failed": 0,
+        "kind": {
+          "unit": 35,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "ok_scoop_swap_swap",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1508109,
+            "cpu": 475190350
+          }
+        },
+        {
+          "title": "ok_scoop_swap_deposit",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1588938,
+            "cpu": 497706398
+          }
+        },
+        {
+          "title": "ok_scoop_swap_with_surplus",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1546835,
+            "cpu": 485840261
+          }
+        },
+        {
+          "title": "ok_scoop_swap_with_over_rounding",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1691017,
+            "cpu": 526789110
+          }
+        },
+        {
+          "title": "scoop_bad_destination",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 911632,
+            "cpu": 284155365
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n    when destination is {\n      Fixed { address, datum } -> and {\n          output_address == address,\n          output_datum == datum,\n        }\n      Self -> {\n        let Output { address: input_address, datum: input_datum, .. } =\n          input_utxo\n        and {\n          output_address == input_address,\n          output_datum == input_datum,\n        }\n      }\n    }"
+          ]
+        },
+        {
+          "title": "scoop_payouts_swapped",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1078354,
+            "cpu": 334694710
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect output_value == out_value"
+          ]
+        },
+        {
+          "title": "pool_validator_ignores_fee",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1520665,
+            "cpu": 479540980
+          }
+        },
+        {
+          "title": "scoop_high_swap_fees",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1627805,
+            "cpu": 509099622
+          }
+        },
+        {
+          "title": "output_missing_nft",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1497824,
+            "cpu": 467686779
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n          has_expected_pool_value(\n            pool_script_hash,\n            actual_identifier,\n            pool_output_value,\n            pool_policy_a,\n            pool_asset_name_a,\n            final_a,\n            pool_policy_b,\n            pool_asset_name_b,\n            final_b,\n            final_lp,\n            actual_protocol_fees,\n          )"
+          ]
+        },
+        {
+          "title": "scoop_pool_output_wallet_address",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 491291,
+            "cpu": 154034055
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n          pool_output_address.payment_credential == Script(pool_script_hash)"
+          ]
+        },
+        {
+          "title": "scoop_pool_output_wrong_script",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 491291,
+            "cpu": 154034055
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n          pool_output_address.payment_credential == Script(pool_script_hash)"
+          ]
+        },
+        {
+          "title": "scoop_pool_output_change_staking_credential",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1544613,
+            "cpu": 487444327
+          }
+        },
+        {
+          "title": "scooper_not_in_settings",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1412608,
+            "cpu": 439499905
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n          when authorized_scoopers is {\n            Some(authorized_scoopers) -> {\n              // OPTIMIZATION: skip 10 entries at a time\n              // OPTIMIZATION: assume scooper is first extra_signatory? have to assume there will only ever be one extra_signatory\n              expect Some(scooper_sig) =\n                list.at(extra_signatories, signatory_index)\n              expect Some(scooper) = list.at(authorized_scoopers, scooper_index)\n              // must be an authorized scooper\n              scooper_sig == scooper\n            }\n            _ -> True\n          }"
+          ]
+        },
+        {
+          "title": "withdraw_fees_transaction_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1277659,
+            "cpu": 414443356
+          }
+        },
+        {
+          "title": "withdraw_fees_transaction_wrong_pool_input",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 791891,
+            "cpu": 255295685
+          }
+        },
+        {
+          "title": "withdraw_fees_transaction_change_pool_staking_address_valid_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1349589,
+            "cpu": 438620999
+          }
+        },
+        {
+          "title": "withdraw_fees_transaction_change_pool_staking_address_invalid_test",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1341185,
+            "cpu": 437535154
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect\n            list.any(\n              settings_datum.authorized_staking_keys,\n              fn(a) { pool_output_address.stake_credential == Some(Inline(a)) },\n            )"
+          ]
+        },
+        {
+          "title": "overdraw_test",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1108323,
+            "cpu": 353556750
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect amount <= initial_protocol_fees"
+          ]
+        },
+        {
+          "title": "update_pool_fees_transaction_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 775794,
+            "cpu": 251425923
+          }
+        },
+        {
+          "title": "illegal_new_pool_fees_test",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 747630,
+            "cpu": 237092911
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect shared.fees_in_legal_range(bid_fees_per_10_thousand)"
+          ]
+        },
+        {
+          "title": "cannot_update_pool_fees_transaction_test",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 747830,
+            "cpu": 240560852
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect Some(fee_manager) = datum.fee_manager"
+          ]
+        },
+        {
+          "title": "update_pool_fees_transaction_with_script_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 810764,
+            "cpu": 263810502
+          }
+        },
+        {
+          "title": "scoop_strategy_self",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1470381,
+            "cpu": 468553919
+          }
+        },
+        {
+          "title": "mint_test_two_nfts",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 1059244,
+            "cpu": 326475934
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect asset == (pool_script_hash, pool_nft_name(identifier), 1)"
+          ]
+        },
+        {
+          "title": "mint_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1037493,
+            "cpu": 323992409
+          }
+        },
+        {
+          "title": "mint_exotic_pair",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1232540,
+            "cpu": 380668835
+          }
+        },
+        {
+          "title": "mint_test_wrong_address",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 784727,
+            "cpu": 240388499
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect pool_output.address.payment_credential == Script(own_policy_id)"
+          ]
+        },
+        {
+          "title": "mint_test_nonvoid_datum",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 784053,
+            "cpu": 237983433
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect metadata_output.datum == InlineDatum(Void)"
+          ]
+        },
+        {
+          "title": "has_expected_pool_value_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 156476,
+            "cpu": 49108222
+          }
+        },
+        {
+          "title": "has_expected_pool_value_test2",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 214518,
+            "cpu": 67263135
+          }
+        },
+        {
+          "title": "has_expected_pool_value_withdraw_all",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 118643,
+            "cpu": 38788428
+          }
+        },
+        {
+          "title": "evaporate_pool_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 583206,
+            "cpu": 187560057
+          }
+        },
+        {
+          "title": "dont_evaporate_pool_test",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 555042,
+            "cpu": 178361281
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect amount == initial_protocol_fees"
+          ]
+        },
+        {
+          "title": "attempt_evaporate_pool_test",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 570490,
+            "cpu": 182202729
+          }
+        },
+        {
+          "title": "burn_pool",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 204935,
+            "cpu": 61533501
+          }
+        }
+      ]
+    },
+    {
+      "name": "tests/settings",
+      "summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "kind": {
+          "unit": 4,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "mint_invalid_settings_multiple_nft",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 193503,
+            "cpu": 64483149
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect [settings_output] =\n      list.filter(\n        transaction.outputs,\n        fn(output) { assets.without_lovelace(output.value) == expected_mint },\n      )"
+          ]
+        },
+        {
+          "title": "mint_valid_settings",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 336410,
+            "cpu": 106897136
+          }
+        },
+        {
+          "title": "test_spend_settings_change_ada_rider",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 392736,
+            "cpu": 132914952
+          }
+        },
+        {
+          "title": "test_spend_settings_change_value",
+          "status": "pass",
+          "on_failure": "succeed_eventually",
+          "execution_units": {
+            "mem": 323496,
+            "cpu": 105938653
+          },
+          "traces": [
+            "the validator crashed / exited prematurely",
+            "expect own_output.address == own_address"
+          ]
+        }
+      ]
+    }
+  ]
+}

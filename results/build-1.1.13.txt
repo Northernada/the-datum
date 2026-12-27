@@ -1,0 +1,256 @@
+    Compiling sundae/contracts 0.0.0 (.)
+    Resolving sundae/contracts
+      Fetched 3 packages in 0.08s from cache
+    Compiling aiken-lang/stdlib v2 (./build/packages/aiken-lang-stdlib)
+    Compiling KtorZ/aicone a9ae9ef8b6bdb183ea020ea97f6b648f9343924e (./build/packages/KtorZ-aicone)
+    Compiling KtorZ/tx_util 48a3e88ff3776f30133f9c3a5852f2b5163ae51e (./build/packages/KtorZ-tx_util)
+   Generating project's blueprint (./plutus.json)
+
+  ⚠ Ignoring file with invalid module name at: "./lib/calculation/
+  │ InputSorting.md"
+  help: Module names are lowercase, (ascii) alpha-numeric and may contain
+        dashes or underscores.
+
+
+  ⚠ I came across an unused variable: d
+    ╭─[./lib/tests/examples/ex_shared.ak:11:22]
+ 11 │ d: Data
+    · ───┬───
+    ·    ╰── unused identifier
+    ╰────
+  help: No big deal, but you might want to remove it or use a discard _d to
+        get rid of that warning.
+        
+        You should also know that, unlike in typical imperative languages,
+        unused let-bindings are fully_ignored in Aiken.
+        They will not produce any side-effect (such as error calls). Programs
+        with or without unused variables are semantically equivalent.
+        
+        If you do want to enforce some side-effects, use expect with a discard
+        _d instead of let.
+        
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+    ╭─[./lib/tests/examples/ex_shared.ak:57:12]
+ 57 │ OutputReference(tx_a, idx_a)
+    · ──────────────┬─────────────
+    ·               ╰── prefer destructuring with named fields
+    ╰────
+  help: Try instead:
+        
+        ╰─▶ OutputReference { output_index: tx_a, transaction_id: idx_a }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+    ╭─[./lib/tests/examples/ex_shared.ak:57:49]
+ 57 │ OutputReference(tx_b, idx_b)
+    · ──────────────┬─────────────
+    ·               ╰── prefer destructuring with named fields
+    ╰────
+  help: Try instead:
+        
+        ╰─▶ OutputReference { output_index: tx_b, transaction_id: idx_b }
+
+
+  ⚠ I discovered an unused imported module: cbor
+   ╭─[./lib/tests/examples/ex_shared.ak:1:1]
+ 1 │ use aiken/cbor
+   · ───────┬──────
+   ·        ╰── unused module
+   ╰────
+  help: No big deal, but you might want to remove it to get rid of that
+        warning.
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+    ╭─[./lib/calculation/record.ak:34:7]
+ 34 │ Fixed(address, _)
+    · ────────┬────────
+    ·         ╰── prefer destructuring with named fields
+    ╰────
+  help: Try instead:
+        
+        ╰─▶ Fixed { address, .. }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./lib/calculation/process.ak:146:5]
+ 146 │ order.Strategy(signer)
+     · ───────────┬──────────
+     ·            ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ order.Strategy { auth: signer }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./lib/calculation/process.ak:188:5]
+ 188 │ order.Swap(offer, min_received)
+     · ───────────────┬───────────────
+     ·                ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ order.Swap { min_received: offer, offer: min_received }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./lib/calculation/process.ak:216:5]
+ 216 │ order.Deposit(assets)
+     · ──────────┬──────────
+     ·           ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ order.Deposit { assets }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./lib/calculation/process.ak:246:5]
+ 246 │ order.Withdrawal(amount)
+     · ────────────┬───────────
+     ·             ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ order.Withdrawal { amount }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./lib/calculation/process.ak:279:5]
+ 279 │ order.Donation(assets)
+     · ───────────┬──────────
+     ·            ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ order.Donation { assets }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./lib/calculation/process.ak:313:5]
+ 313 │ order.Record(policy)
+     · ──────────┬─────────
+     ·           ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ order.Record { policy }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./lib/calculation/process.ak:429:11]
+ 429 │ order.Strategy(..)
+     · ─────────┬────────
+     ·          ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ order.Strategy { .. }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./validators/pool.ak:343:7]
+ 343 │ CreatePool(assets, pool_output_ix, metadata_output_ix)
+     · ───────────────────────────┬──────────────────────────
+     ·                            ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ CreatePool {
+              assets,
+              metadata_output: pool_output_ix,
+              pool_output: metadata_output_ix,
+            }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./validators/pool.ak:533:7]
+ 533 │ MintLP(pool_ident)
+     · ─────────┬────────
+     ·          ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ MintLP { identifier: pool_ident }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./validators/pool.ak:547:7]
+ 547 │ BurnPool(pool_ident)
+     · ──────────┬─────────
+     ·           ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ BurnPool { identifier: pool_ident }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./validators/tests/pool.ak:459:12]
+ 459 │ Fixed(dest, datum)
+     · ─────────┬────────
+     ·          ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ Fixed { address: dest, datum }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./validators/tests/pool.ak:481:12]
+ 481 │ Fixed(dest, datum)
+     · ─────────┬────────
+     ·          ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ Fixed { address: dest, datum }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./validators/tests/pool.ak:661:12]
+ 661 │ Fixed(dest, datum)
+     · ─────────┬────────
+     ·          ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ Fixed { address: dest, datum }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+     ╭─[./validators/tests/pool.ak:682:12]
+ 682 │ Fixed(dest, datum)
+     · ─────────┬────────
+     ·          ╰── prefer destructuring with named fields
+     ╰────
+  help: Try instead:
+        
+        ╰─▶ Fixed { address: dest, datum }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+      ╭─[./validators/tests/pool.ak:1342:9]
+ 1342 │ CreatePool(_, ix, mx)
+      · ──────────┬──────────
+      ·           ╰── prefer destructuring with named fields
+      ╰────
+  help: Try instead:
+        
+        ╰─▶ CreatePool { metadata_output: ix, pool_output: mx, .. }
+
+
+  ⚠ I tripped over a confusing constructor destructuring
+    ╭─[./validators/pool_stake.ak:81:7]
+ 81 │ Publishing(..)
+    · ───────┬──────
+    ·        ╰── prefer destructuring with named fields
+    ╰────
+  help: Try instead:
+        
+        ╰─▶ Publishing { .. }
+
+      Summary 0 errors, 22 warnings

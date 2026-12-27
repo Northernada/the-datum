@@ -1,0 +1,41 @@
+    Compiling sundae/contracts 0.0.0 (.)
+    Resolving sundae/contracts
+      Fetched 3 packages in 0.08s from cache
+    Compiling aiken-lang/stdlib v2 (./build/packages/aiken-lang-stdlib)
+    Compiling KtorZ/aicone a9ae9ef8b6bdb183ea020ea97f6b648f9343924e (./build/packages/KtorZ-aicone)
+    Compiling KtorZ/tx_util 48a3e88ff3776f30133f9c3a5852f2b5163ae51e (./build/packages/KtorZ-tx_util)
+   Generating project's blueprint (./plutus.json)
+  ⚠ Ignoring file with invalid module name at: "./lib/calculation/
+  │ InputSorting.md"
+  help: Module names are lowercase, (ascii) alpha-numeric and may contain
+        dashes or underscores.
+
+  ⚠ I came across an unused variable: d
+    ╭─[./lib/tests/examples/ex_shared.ak:11:22]
+ 11 │ d: Data
+    · ───┬───
+    ·    ╰── unused identifier
+    ╰────
+  help: No big deal, but you might want to remove it or use a discard _d to
+        get rid of that warning.
+        
+        You should also know that, unlike in typical imperative languages,
+        unused let-bindings are fully_ignored in Aiken.
+        They will not produce any side-effect (such as error calls).
+        Programs with or without unused variables are semantically
+        equivalent.
+        
+        If you do want to enforce some side-effects, use expect with a
+        discard _d instead of let.
+        
+
+  ⚠ I discovered an unused imported module: cbor
+   ╭─[./lib/tests/examples/ex_shared.ak:1:1]
+ 1 │ use aiken/cbor
+   · ───────┬──────
+   ·        ╰── unused module
+   ╰────
+  help: No big deal, but you might want to remove it to get rid of that
+        warning.
+
+      Summary 0 errors, 3 warnings

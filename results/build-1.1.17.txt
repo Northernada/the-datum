@@ -1,0 +1,7 @@
+    Compiling sundae/contracts 0.0.0 (.)
+    Resolving sundae/contracts
+      Fetched 3 packages in 0.15s from cache
+    Compiling aiken-lang/stdlib v2 (./build/packages/aiken-lang-stdlib)
+    Compiling KtorZ/aicone a9ae9ef8b6bdb183ea020ea97f6b648f9343924e (./build/packages/KtorZ-aicone)
+    Compiling KtorZ/tx_util 48a3e88ff3776f30133f9c3a5852f2b5163ae51e (./build/packages/KtorZ-tx_util)
+   Generating project's blueprint (./plutus.json)

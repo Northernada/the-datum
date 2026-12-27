@@ -1,0 +1,42 @@
+== 1.1.0 aiken v1.1.0+be31a7c
+build exit 0
+check exit 0
+  help: Module names are lowercase, (ascii) alpha-numeric and may contain
+        dashes or underscores.
+
+      Summary 84 checks, 0 errors, 1 warning
+== 1.1.2 aiken v1.1.2+7047c77
+build exit 0
+check exit 0
+  help: Module names are lowercase, (ascii) alpha-numeric and may contain
+        dashes or underscores.
+
+      Summary 84 checks, 0 errors, 1 warning
+== 1.1.5 aiken v1.1.5+a7741ec
+build exit 0
+check exit 0
+  help: Module names are lowercase, (ascii) alpha-numeric and may contain
+        dashes or underscores.
+
+      Summary 84 checks, 0 errors, 1 warning
+== 1.1.9 aiken v1.1.9+2217206
+build exit 0
+check exit 0
+      ]
+    }
+  ]
+}
+== 1.1.13 aiken v1.1.13+900bf91
+build exit 0
+check exit 0
+      ]
+    }
+  ]
+}
+== 1.1.17 aiken v1.1.17+c3a7fba
+build exit 0
+check exit 0
+      ]
+    }
+  ]
+}

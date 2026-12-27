@@ -1,0 +1,330 @@
+    Compiling sundae/contracts 0.0.0 (.)
+    Resolving sundae/contracts
+      Fetched 1 package in 0.01s from cache
+    Compiling aiken-lang/stdlib v2 (./build/packages/aiken-lang-stdlib)
+    Compiling KtorZ/aicone a9ae9ef8b6bdb183ea020ea97f6b648f9343924e (./build/packages/KtorZ-aicone)
+    Compiling KtorZ/tx_util 48a3e88ff3776f30133f9c3a5852f2b5163ae51e (./build/packages/KtorZ-tx_util)
+      Testing ...
+
+    ┍━ calculation/deposit ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:   335449, cpu:  100189722] deposit_test
+    ┕━━━━━━━━━━━━━━━━━━━━━ 1 tests | 1 passed | 0 failed
+
+    ┍━ calculation/process ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:   414679, cpu:  141170813] process_orders_test
+    │ PASS [mem:  9268477, cpu: 2701563753] process_30_shuffled_orders_test
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2 tests | 2 passed | 0 failed
+
+    ┍━ oracle ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:  1156976, cpu:  355218378] oracle_basic
+    │ PASS [mem:   232927, cpu:   62167642] oracle_burn_mint
+    │ PASS [mem:  1158372, cpu:  355593253] oracle_redeemer_indices_can_have_extras
+    │ PASS [mem:   779414, cpu:  230989430] oracle_redeemer_indices_must_match_up
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect oracle_datum.owner == owner
+    │ PASS [mem:   800340, cpu:  237624789] oracle_wrong_datum
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect reserve_a == oracle_datum.reserve_a
+    │ PASS [mem:   535024, cpu:  153365430] oracle_fake_token
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6 tests | 6 passed | 0 failed
+
+    ┍━ shared ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:     1101, cpu:     236149] is_sqrt1
+    │ PASS [mem:     1101, cpu:     236149] is_sqrt2
+    │ PASS [mem:   190145, cpu:   48422474] test_has_exact_token_count
+    │ PASS [mem:   165127, cpu:   54521469] count_orders_test
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4 tests | 4 passed | 0 failed
+
+    ┍━ tests/aiken/deposit ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:   455142, cpu:  136848606] deposit_test
+    │ PASS [mem:   330598, cpu:  100657698] deposit_test_minimum
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect issued_lp_tokens > 0
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2 tests | 2 passed | 0 failed
+
+    ┍━ tests/aiken/donation ━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:   196322, cpu:   55937602] donation
+    │ PASS [mem:   188075, cpu:   58256699] donation_with_remainder
+    │ PASS [mem:   168813, cpu:   50873733] donation_with_wrong_remainder
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect or {
+    │       !has_remainder,
+    │       // Make sure we're paying the result to the correct destination (both the address and the datum),
+    │       // with the correct amount; In the special case where Datum is "Self" (for example for a repeating strategy)
+    │       // use the input datum for validation
+    │       and {
+    │         output.value == remainder,
+    │         when destination is {
+    │           Fixed { address, datum } -> and {
+    │               output.address == address,
+    │               output.datum == datum,
+    │             }
+    │           Self -> {
+    │             let Output { address: input_address, datum: input_datum, .. } =
+    │               input_utxo
+    │             and {
+    │               output.address == input_address,
+    │               output.datum == input_datum,
+    │             }
+    │           }
+    │         },
+    │       },
+    │     }
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3 tests | 3 passed | 0 failed
+
+    ┍━ tests/aiken/record ━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:   116850, cpu:   35062316] record
+    │ PASS [mem:   116850, cpu:   34980479] record_must_pay_to_destination
+    │ PASS [mem:    95317, cpu:   27054673] record_must_have_token
+    │ PASS [mem:   153974, cpu:   43763566] record_bad_datum
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4 tests | 4 passed | 0 failed
+
+    ┍━ tests/aiken/swap ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:   252011, cpu:   76092284] swap_mintakes_too_high
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect takes >= min_received_3rd
+    │ PASS [mem:   274665, cpu:   81171403] swap_different_bid_ask
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2 tests | 2 passed | 0 failed
+
+    ┍━ tests/aiken/withdrawal ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:   320586, cpu:   95982430] withdrawal_ok
+    │ PASS [mem:   315662, cpu:   91387335] withdrawal_wrong_output_value
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect output.value == remainder
+    │ PASS [mem:   315697, cpu:   93877686] withdrawal_wrong_payout_address
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect
+    │     when destination is {
+    │       Fixed { address, datum } -> and {
+    │           output.address == address,
+    │           output.datum == datum,
+    │         }
+    │       Self -> {
+    │         let Output { address: input_address, datum: input_datum, .. } =
+    │           input_utxo
+    │         and {
+    │           output.address == input_address,
+    │           output.datum == input_datum,
+    │         }
+    │       }
+    │     }
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3 tests | 3 passed | 0 failed
+
+    ┍━ tests/examples/ex_order ━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:  1303354, cpu:  394329445] example_swap
+    │ · with traces
+    │ | D8799FD87A80D8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FF1A002625A0D8799FD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD87980FFD87A9F9F40401A00989680FF9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF4544554D4D5900FFFFD87980FF
+    │ PASS [mem:  1355545, cpu:  410053660] example_deposit
+    │ · with traces
+    │ | D8799FD87A80D8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FF1A002625A0D8799FD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD87980FFD87B9F9F9F40401A00989680FF9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF4544554D4D591A00989680FFFFFFD87980FF
+    │ PASS [mem:  1225073, cpu:  367975054] example_withdrawal
+    │ · with traces
+    │ | D8799FD87A80D8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FF1A002625A0D8799FD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD87980FFD87C9F9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF416C1A00989680FFFFD87980FF
+    │ PASS [mem:  1451212, cpu:  431993355] example_strategy
+    │ · with traces
+    │ | D8799FD8799F581CFC2C4A6AE8048B0B5AFFC169DFD496A7ACE7D08288C476D9D7A5804EFFD8799F581CC279A3FB3B4E62BBC78E288783B58045D4AE82A18867D8352D02775AFF1A000F4240D8799FD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD87980FFD8799FD8799F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCFFFFFD87980FF
+    │ PASS [mem:  1148739, cpu:  351819750] example_strategy_execution
+    │ · with traces
+    │ | D8799FD8799F5820797831EC63153A84AE1393BD5FEA14196684F1DD12D6485E93CFE373D142E0D301FFD8799FD8799FD87A9F1903E8FFD87A80FFD8799FD87A9F192710FFD87A80FFFFD87A9F9F40401A00989680FF9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF4544554D4D5900FFFFD87980FF
+    │ PASS [mem:  1480968, cpu:  449924173] example_signed_strategy_execution
+    │ · with traces
+    │ | D8799FD8799FD8799F5820797831EC63153A84AE1393BD5FEA14196684F1DD12D6485E93CFE373D142E0D301FFD8799FD8799FD87A9F1903E8FFD87A80FFD8799FD87A9F192710FFD87A80FFFFD87A9F9F40401A00989680FF9F581CD441227553A0F1A965FEE7D60A0F724B368DD1BDDBC208730FCCEBCF4544554D4D5900FFFFD87980FFD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFFF
+    │ PASS [mem:    41391, cpu:   15246439] example_cancel_redeemer
+    │ · with traces
+    │ | 43D87A80
+    │ PASS [mem:    41391, cpu:   15246439] example_scoop_redeemer
+    │ · with traces
+    │ | 43D87980
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8 tests | 8 passed | 0 failed
+
+    ┍━ tests/examples/ex_pool ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:   706966, cpu: 1502077379] example_pool_datum
+    │ · with traces
+    │ | D8799F433132339F9F4040FF9F581C9A9693A9A37912A5097918F97918D15240C92AB729A0B7C4AA144D774653554E444145FFFF1B000012660B73748D1907D01907D0D87A8018641A00989680FF
+    │ PASS [mem:   139380, cpu:  177004999] example_pool_scoop_redeemer
+    │ · with traces
+    │ | D8799F00009F9F01D87A8000FFFFFF
+    │ PASS [mem:    76780, cpu:   66438541] example_pool_withdraw_fees_redeemer
+    │ · with traces
+    │ | D8799F18640100FF
+    │ PASS [mem:   461483, cpu:  722052778] example_pool_mint_redeemer
+    │ · with traces
+    │ | D87A9F9F9F4040FF9F581C9A9693A9A37912A5097918F97918D15240C92AB729A0B7C4AA144D774653554E444145FFFF0001FF
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4 tests | 4 passed | 0 failed
+
+    ┍━ tests/examples/ex_settings ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:  2228786, cpu:  673850750] example_settings_datum
+    │ · with traces
+    │ | 5F5840D8799FD8799F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFD8799FD8799F581C7B143FF4F054348AD825C692DD9DB8F1760A8E58400EACF9AF9F99306513FFD87A80FFD8799F581C17BBD2D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFD8799FD8799F581C6AF53FF4F054348A5840D825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FF9F010AFFD8799F9F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFF5835FF9FD8799F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFFF001A002625A01A004C4B4000D87980FFFF
+    │ PASS [mem:  9662420, cpu: 2808592297] example_big_settings_datum
+    │ · with traces
+    │ | D8799FD8799F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFD8799FD8799F581C7B143FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FFD8799F581C17BBD2D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFD8799FD8799F581C6AF53FF4F054348AD825C692DD9DB8F1760A8E0EACF9AF9F99306513FFD87A80FF9F010AFFD8799F9F581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02400581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02401581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02402581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02403581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02404581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02405581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02406581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02407581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02408581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02409581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02410581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02411581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02412581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02413581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02414581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02415581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02416581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02417581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02418581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02419581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02421581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02422581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02423581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02424581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02425581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02426581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02427581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02428581C725011D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA02429FFFF9FD8799F581C6313A1D2C296EB3341E159B6C5C6991DE11E81062B95108C9AA024ADFFFF001A002625A01A004C4B4000D87980FF
+    │ PASS [mem: 12601171, cpu: 3655396057] example_mainnet_boot_settings_datum
+    │ · with traces
+    │ | D8799FD87C9F039FD8799F581C8582E6A55CCBD7AF4CABE35D6DA6EAA3D543083E1CE822ADD9917730FFD8799F581C7180D7AD9AAF20658D8F88C32A2E5C287425618C32C9BB82D6B6C8F8FFD8799F581CBBA4DFF30F517F2859F8F295A97D3D85F26A818078F9294256FDA2D8FFD8799F581C1F68495896A7BA5132198145359311E991A1463E95CCC6F56703653DFFD8799F581CF65E667D512B26AA98A97AC22E958E5201E7EA279D74B2E4EC5883DBFFFFFFD8799FD87A9F581C1854E9028A89496E9772A54882729D16554F8ED9AF27EC6046C9A87CFFD87A80FFD87C9F039FD8799F581C8582E6A55CCBD7AF4CABE35D6DA6EAA3D543083E1CE822ADD9917730FFD8799F581C7180D7AD9AAF20658D8F88C32A2E5C287425618C32C9BB82D6B6C8F8FFD8799F581CBBA4DFF30F517F2859F8F295A97D3D85F26A818078F9294256FDA2D8FFD8799F581C1F68495896A7BA5132198145359311E991A1463E95CCC6F56703653DFFD8799F581CF65E667D512B26AA98A97AC22E958E5201E7EA279D74B2E4EC5883DBFFFFFFD8799FD87A9F581CC0D7AA781D14F206F1F6468F0A2D49187D1EBCB8F59C59D75D0C27A7FFD87A80FF9F000AFFD8799F9F581C570CD6294587645D26C690A72D40FEDE1E7A28CB3DDC78FF76655820581C61F1BAEDA28F3F83413B92A7D28D2F7B545D718F2F28F971B92B3A21581C251F7FB11F84F81653EE5B76A10DD29FA36EC7717AAFE689490CB7E4581C6510A3EC0A6F273E31ACC82F9F2FFB089413549A04149EA37EF8D33B581C9366B01D6BAF040245EE07127FC8AF4F04A75B91C6A97F69C7F6463A581CC5825983BB454DD743BEFC1DD65EE05934666C417503060E1D4FEF47581C70FA8CE8DDA9372AA9B7DC9F5756390E78939744C79550CC3A264B79581CF7B1175EA4F7980E717E19C76731E4E6FF3A2AC560DC17A6BE8EC204581CA14CB1A14C4B5810A21103E389F4ABDBDEC010B766E2DC329A4E0E96581C40282B949ABDA48A573FE2757971A1369D2674AC9B6D98C1C2BDBDF7581CBAEC408A6FEDD39AC0404A2F82C6E75EF06659D8596F9D0AF6E01241581CFE9315A8D1F638A4836E9EC396D43E1F6BA88E45A7F5A5E37A77071A581CC6B0D1B88337B91507AA5C6496AFC497F399ED8980C2054448EAAB6C581C8CA0E08CDBC30FA0DD21833D7370D666493ECC28B136DF179F97FB5D581CF7E1830A1F885AED62FC834C1DFFCADD68A8548E88FFD0B0040B960B581CEE8ED5EF92D0A51C6962AAC7012906D280AEB412900A7621F782C7C9581C1DDC54CE9D4D3A35A0FF4707636F8627CC491197AC435BA4FCF4D838581CCBA4B71BD8CECC54C526BCD71DA84F6F79E568604E574149854DBB86581CF52CDEC15FFCC8ACE593DC3E0078458BA07A8C47866BA866E4554B6D581C53D6B12089D642D3BFDC61D5F0F3FDDFEEB56F55DCD5BD796B5C25A1581CDD8A02814820616B137E0FB4852FD8AAB36875D849919CA68AA6CB70581C0B23328355B40D671D1A7DED332C697E1446AE0BB7301AF2A7ED9577581C8BE85963F17386D34BCD53B857071A01EE3C7CA543E4BD674492F78B581CB3EC1A4FA75B0C9291AF873D3D5365B46AB22EFF2BC3F12D5064561B581C6C8ECF30BA1A025DD324CB0598C8FF87522B324901299CF3F4F1D0B2581C7A7A02BEABB674125D734A24817AEA9505B9113540CC72F4EF5C2FAF581C2DAA1C8BB06659A89886F6B2677B8D8CCD1C2C7E9EF7EA4BE88AC404581C6A054C69EA18300B0FCB330E07A8B56015D15527F31A361B1B1291DE581CEE33744F202C96C2024B25B6CC177AD9537D46437CD48CC291F58009581C37EB116B3FF8A70E4BE778B5E8D30D3B40421FFE6622F6A983F67F3FFFFF9FD87A9F581C4399813DAD91BB78A5EB17C26FF50852BC75D3FA7B6E9AE87232CCC1FFFF1A000510E01A000290401A000290400000FF
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3 tests | 3 passed | 0 failed
+
+    ┍━ tests/order ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:    61547, cpu:   17714534] scoop_order_test
+    │ PASS [mem:    76923, cpu:   22596282] scoop_order_extra_withdrawals
+    │ PASS [mem:    69235, cpu:   20155408] scoop_order_missing_stake_script_withdrawal
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3 tests | 3 passed | 0 failed
+
+    ┍━ tests/pool ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:  1665286, cpu:  502832145] ok_scoop_swap_swap
+    │ PASS [mem:  1754975, cpu:  527081340] ok_scoop_swap_deposit
+    │ PASS [mem:  1704712, cpu:  513594056] ok_scoop_swap_with_surplus
+    │ PASS [mem:  1855494, cpu:  555598905] ok_scoop_swap_with_over_rounding
+    │ PASS [mem:   992304, cpu:  298212416] scoop_bad_destination
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect
+    │     when destination is {
+    │       Fixed { address, datum } -> and {
+    │           output_address == address,
+    │           output_datum == datum,
+    │         }
+    │       Self -> {
+    │         let Output { address: input_address, datum: input_datum, .. } =
+    │           input_utxo
+    │         and {
+    │           output_address == input_address,
+    │           output_datum == input_datum,
+    │         }
+    │       }
+    │     }
+    │ PASS [mem:  1199350, cpu:  355828188] scoop_payouts_swapped
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect output_value == out_value
+    │ PASS [mem:  1677442, cpu:  507118775] pool_validator_ignores_fee
+    │ PASS [mem:  1789182, cpu:  537413417] scoop_high_swap_fees
+    │ PASS [mem:  1659401, cpu:  496032574] output_missing_nft
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect
+    │           has_expected_pool_value(
+    │             pool_script_hash,
+    │             actual_identifier,
+    │             pool_output_value,
+    │             pool_policy_a,
+    │             pool_asset_name_a,
+    │             final_a,
+    │             pool_policy_b,
+    │             pool_asset_name_b,
+    │             final_b,
+    │             final_lp,
+    │             actual_protocol_fees,
+    │           )
+    │ PASS [mem:   698175, cpu:  208619101] scoop_pool_output_wallet_address
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect
+    │           pool_output_address.payment_credential == Script(pool_script_hash)
+    │ PASS [mem:   698175, cpu:  208619101] scoop_pool_output_wrong_script
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect
+    │           pool_output_address.payment_credential == Script(pool_script_hash)
+    │ PASS [mem:  1702090, cpu:  515134122] scoop_pool_output_change_staking_credential
+    │ PASS [mem:  1554185, cpu:  464645700] scooper_not_in_settings
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect
+    │           when authorized_scoopers is {
+    │             Some(authorized_scoopers) -> {
+    │               // OPTIMIZATION: skip 10 entries at a time
+    │               // OPTIMIZATION: assume scooper is first extra_signatory? have to assume there will only ever be one extra_signatory
+    │               expect Some(scooper_sig) =
+    │                 list.at(extra_signatories, signatory_index)
+    │               expect Some(scooper) = list.at(authorized_scoopers, scooper_index)
+    │               // must be an authorized scooper
+    │               scooper_sig == scooper
+    │             }
+    │             _ -> True
+    │           }
+    │ PASS [mem:  1415021, cpu:  438884226] withdraw_fees_transaction_test
+    │ PASS [mem:   809078, cpu:  247222421] withdraw_fees_transaction_wrong_pool_input
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect InlineDatum(datum) = pool_input.datum
+    │ PASS [mem:  1490551, cpu:  463637869] withdraw_fees_transaction_change_pool_staking_address_valid_test
+    │ PASS [mem:  1209988, cpu:  377388080] withdraw_fees_transaction_change_pool_staking_address_invalid_test
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect
+    │             list.any(
+    │               settings_datum.authorized_staking_keys,
+    │               fn(a) { pool_output_address.stake_credential == Some(Inline(a)) },
+    │             )
+    │ PASS [mem:   956966, cpu:  290013403] overdraw_test
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect amount <= initial_protocol_fees
+    │ PASS [mem:   848386, cpu:  263358987] update_pool_fees_transaction_test
+    │ PASS [mem:   827918, cpu:  250504842] illegal_new_pool_fees_test
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect shared.fees_in_legal_range(bid_fees_per_10_thousand)
+    │ PASS [mem:   808054, cpu:  250607970] cannot_update_pool_fees_transaction_test
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect Some(fee_manager) = datum.fee_manager
+    │ PASS [mem:   885156, cpu:  276031566] update_pool_fees_transaction_with_script_test
+    │ PASS [mem:  1621882, cpu:  496324904] scoop_strategy_self
+    │ PASS [mem:  1097029, cpu:  319234138] mint_test_two_nfts
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect asset == (pool_script_hash, pool_nft_name(identifier), 1)
+    │ PASS [mem:  1142137, cpu:  342915349] mint_test
+    │ PASS [mem:  1358876, cpu:  403531620] mint_exotic_pair
+    │ PASS [mem:  1119663, cpu:  337043931] mint_test_wrong_address
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect pool_output.address.payment_credential == Script(own_policy_id)
+    │ PASS [mem:  1097888, cpu:  326478393] mint_test_nonvoid_datum
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect metadata_output.datum == InlineDatum(Void)
+    │ PASS [mem:   169304, cpu:   51184954] has_expected_pool_value_test
+    │ PASS [mem:   231246, cpu:   69963867] has_expected_pool_value_test2
+    │ PASS [mem:   129271, cpu:   40513160] has_expected_pool_value_withdraw_all
+    │ PASS [mem:   643986, cpu:  198108025] evaporate_pool_test
+    │ PASS [mem:   615522, cpu:  188861249] dont_evaporate_pool_test
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect amount == initial_protocol_fees
+    │ PASS [mem:   630670, cpu:  192654697] attempt_evaporate_pool_test
+    │ PASS [mem:   220535, cpu:   64029501] burn_pool
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35 tests | 35 passed | 0 failed
+
+    ┍━ tests/settings ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │ PASS [mem:   213535, cpu:   67764812] mint_invalid_settings_multiple_nft
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect [settings_output] =
+    │       list.filter(
+    │         transaction.outputs,
+    │         fn(output) { assets.without_lovelace(output.value) == expected_mint },
+    │       )
+    │ PASS [mem:   369542, cpu:  112274799] mint_valid_settings
+    │ PASS [mem:   429600, cpu:  138966278] test_spend_settings_change_ada_rider
+    │ PASS [mem:   343528, cpu:  109220316] test_spend_settings_change_value
+    │ · with traces
+    │ | the validator crashed / exited prematurely
+    │ | expect own_output.address == own_address
+    ┕━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4 tests | 4 passed | 0 failed
+
+  ⚠ Ignoring file with invalid module name at: "./lib/calculation/
+  │ InputSorting.md"
+  help: Module names are lowercase, (ascii) alpha-numeric and may contain
+        dashes or underscores.
+
+      Summary 84 checks, 0 errors, 1 warning
