@@ -67,7 +67,7 @@ export class Pool {
     if (this.busy) return null; this.busy = true; const from = this.now();
     try {
       await this.refresh(); if (!this.home || this.home.opens > this.now()) return null; const p = scoop(this.home, this.orders, this.chain.terms, this.max); if (!p) return null;
-      const tx = await this.chain.scoop({ pool: this.home, ...p }), took = this.now() - from; this.trouble = null; for (const d of p.done) this.done.unshift({ tx, at: this.now(), took, owner: d.order.owner, fee: p.fee, ...d.did }); this.done.length = Math.min(this.done.length, 500); this.log(`Pool settled ${p.done.length} orders`); await this.refresh(); return p;
+      const tx = await this.chain.scoop({ pool: this.home, ...p }), took = this.now() - from; this.trouble = null; for (const d of p.done) this.done.unshift({ tx, at: this.now(), took, owner: d.order.owner, fee: p.fee, ...d.did }); this.done.length = Math.min(this.done.length, 500); this.log(`Pool settled ${p.done.length} orders`); await this.refresh(); if (this.chain.collect && this.home.fees > 25_000_000) { await this.chain.collect({ pool: this.home, amount: this.home.fees - 5_000_000 }); await this.refresh(); } return p;
     } catch (e) { this.trouble = e.message; throw e; } finally { this.busy = false; }
   }
   view(owner) {
@@ -82,7 +82,7 @@ export class Pool {
     if (kind === "swap") { if (![h.a, h.b].includes(give) || !whole(amount) || !whole(min)) throw plainly("Enter an amount to swap."); ask = { kind, give, amount, take: give === h.a ? h.b : h.a, least: min }; value[give] = (value[give] ?? 0) + amount; }
     else if (kind === "deposit") { if (!whole(ada) || !whole(dollars)) throw plainly("Enter how much to add."); ask = { kind, a: ada, unit: h.b, b: dollars }; value[ADA] += ada; value[h.b] = dollars; }
     else if (kind === "withdraw") { if (!whole(amount)) throw plainly("Enter how much to take out."); ask = { kind, unit: h.share, amount }; value[h.share] = amount; } else throw plainly("That is not something the pool can do.");
-    const purse = await this.chain.purse(address); for (const [u, n] of Object.entries(value)) if ((purse[u] ?? 0) < n + (u === ADA ? 1_000_000 : 0)) throw plainly(u === ADA ? `You need ${((n + 1e6) / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 2 })} ADA, including 2.5 ADA that comes back.` : u === h.share ? "You do not have that much in the pool." : `You need $${(n / 1e6).toFixed(2)} in ${this.names[u] ?? "dollars"}.`);
+    const purse = await this.chain.purse(address); for (const [u, n] of Object.entries(value)) if ((purse[u] ?? 0) < n + (u === ADA ? 1_500_000 : 0)) throw plainly(u === ADA ? `You need ${((n + 1.5e6) / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 2 })} ADA, including 2.5 ADA that comes back.` : u === h.share ? "You do not have that much in the pool." : `You need $${(n / 1e6).toFixed(2)} in ${this.names[u] ?? "dollars"}.`);
     const o = { id: h.id, owner: keys.pay, most, to: { pay: { hash: keys.pay, script: false }, stake: keys.stake ? { hash: keys.stake, script: false } : null }, ask, value }; if (!run(h.state, h, o, most)) throw plainly(kind === "swap" ? "The price has moved. Look at the new amount and try again." : "That is too small for the pool.");
     return this.chain.poolPlace({ address, value, datum: orderData(o) });
   }

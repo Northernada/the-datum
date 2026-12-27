@@ -1,6 +1,7 @@
 // A pretend chain that follows the contract's rules, for trying the exchange with nothing at stake.
 import { ADA, cellData, readCell } from "./data.js";
 import { byRef, keyOf, verify } from "./match.js";
+import { poolData, readPool } from "./pool.js";
 const hex = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => x.toString(16).padStart(2, "0")).join("");
 const add = (v, u, n) => { const t = (v[u] ?? 0) + n; if (t < 0) throw new Error("that box cannot pay for this"); if (t) v[u] = t; else delete v[u]; return v; };
 export const MARKET = "ca110e".padEnd(56, "0") + "4d", DOLLAR = "d0".repeat(28) + "74555344";
@@ -32,6 +33,15 @@ export class PracticeChain {
     for (const [o, f, v, i, paid] of out) if (f === o.lots) this.give(o.payout.pay.hash, v); else this.put({ kind: "order", owner: o.owner, payout: o.payout, market: o.market, side: o.side, limit: o.limit, lots: o.lots - f, feeLeft: o.feeLeft - paid }, v, tx, i);
     this.sent.set(tx, this.now()); return tx;
   }
+  // ---- a pretend SundaeSwap v3 pool, following the same sums
+  openPool({ ada, dollars, fee = 30, unit = DOLLAR }) { const lp = Math.floor(Math.sqrt(ada * dollars)), id = "5a".repeat(28); this.terms = { base: 170_000, simple: 10_000 }; this.shareUnit = "5d".repeat(28) + "0014df10" + id; this.pool = { ref: { tx: hex(32), index: 0 }, value: { [ADA]: ada + 3_000_000, [unit]: dollars }, datum: poolData({ id, a: ADA, b: unit, lp, fee, opens: 0, fees: 3_000_000 }) }; this.queue = new Map(); }
+  async poolBoxes() { return { home: { ...this.pool }, orders: [...this.queue.values()].map((b) => ({ ...b, value: { ...b.value } })) }; }
+  async poolPlace({ address, value, datum }) { const id = hex(32); this.waiting.set(id, () => { const p = { ...(this.purses.get(address) ?? {}) }; for (const [u, n] of Object.entries(value)) add(p, u, -n); this.purses.set(address, p); const ref = { tx: id, index: 0 }; this.queue.set(keyOf(ref), { ref, value, datum }); }); return { id }; }
+  async poolCancel({ address, order }) { const id = hex(32); this.waiting.set(id, () => { const b = this.queue.get(keyOf(order.ref)); if (!b) throw Object.assign(new Error("That has already gone through."), { plain: true }); this.queue.delete(keyOf(b.ref)); this.give(address, b.value); }); return { id }; }
+  async scoop({ pool, done, after, fees }) {
+    await this.pause(); if (done.some((d) => !this.queue.has(keyOf(d.order.ref)))) throw new Error("an order has gone"); const tx = hex(32); for (const d of done) { this.queue.delete(keyOf(d.order.ref)); this.give(d.order.to.pay.hash, d.value); }
+    this.pool = { ref: { tx, index: 0 }, value: { [ADA]: Number(after.a) + fees, [pool.b]: Number(after.b) }, datum: poolData({ ...readPool(this.pool.datum), lp: after.lp, fees }) }; this.sent.set(tx, this.now()); return tx;
+  }
   /** Everything there is, for proving nothing is made or lost. */
-  total() { const t = {}; for (const v of [...this.purses.values(), ...[...this.book.values()].map((b) => b.value)]) for (const [u, n] of Object.entries(v)) t[u] = (t[u] ?? 0) + n; return t; }
+  total() { const t = {}; for (const v of [...this.purses.values(), ...[...this.book.values(), ...(this.pool ? [this.pool, ...this.queue.values()] : [])].map((b) => b.value)]) for (const [u, n] of Object.entries(v)) t[u] = (t[u] ?? 0) + n; return t; }
 }
