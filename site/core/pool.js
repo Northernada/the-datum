@@ -2,7 +2,8 @@
 import { ADA, addressData, B, C, I, read } from "./data.js";
 import { keyOf } from "./match.js";
 
-export const RIDER = 2_000_000; // ADA that travels with an order and comes back with the result
+export const RIDER = 2_500_000; // ADA that travels with an order and comes back with the result
+const HELD = 2_000_000n; // what the contract keeps out of a deposit
 const T = 10_000n, L = (...x) => (x.length ? `9f${x.join("")}ff` : "80"), some = (x) => C(0, x), NONE = C(1), VOID = C(0), split = (u) => (u === ADA ? ["", ""] : [u.slice(0, 56), u.slice(56)]), pair = (u) => L(...split(u).map(B)), one = (u, n) => L(...split(u).map(B), I(n)), signer = (key) => C(0, B(key)), KEY = (hash) => C(0, B(hash));
 
 // ---- what the contracts read
@@ -41,7 +42,7 @@ export const run = (s, pool, o, fee) => {
       const buying = q.give === pool.a && q.take === pool.b; if (!buying && !(q.give === pool.b && q.take === pool.a)) return null; const r = buying ? swap(s.a, s.b, pool.fee, BigInt(q.amount)) : swap(s.b, s.a, pool.fee, BigInt(q.amount)); if (!r || r.gets < BigInt(q.least)) return null;
       add(q.give, -r.uses); add(ADA, -F); add(q.take, r.gets); if (buying) { next.a += r.uses; next.b -= r.gets; } else { next.b += r.uses; next.a -= r.gets; } return { next, value: v, did: { kind: "swap", give: q.give, gave: Number(r.uses), got: Number(r.gets) } };
     }
-    if (q.kind === "deposit") { if (q.unit !== pool.b) return null; const r = deposit(s, least(BigInt(q.a), BigInt(v[ADA] ?? 0) - BigInt(RIDER) - F), least(BigInt(q.b), BigInt(v[pool.b] ?? 0))); if (!r) return null; add(ADA, -r.a - F); add(pool.b, -r.b); add(pool.share, r.lp); return { next: { a: s.a + r.a, b: s.b + r.b, lp: s.lp + r.lp }, value: v, did: { kind: "deposit", a: Number(r.a), b: Number(r.b), lp: Number(r.lp) } }; }
+    if (q.kind === "deposit") { if (q.unit !== pool.b) return null; const r = deposit(s, least(BigInt(q.a), BigInt(v[ADA] ?? 0) - HELD - F), least(BigInt(q.b), BigInt(v[pool.b] ?? 0))); if (!r) return null; add(ADA, -r.a - F); add(pool.b, -r.b); add(pool.share, r.lp); return { next: { a: s.a + r.a, b: s.b + r.b, lp: s.lp + r.lp }, value: v, did: { kind: "deposit", a: Number(r.a), b: Number(r.b), lp: Number(r.lp) } }; }
     if (q.unit !== pool.share) return null; const n = least(BigInt(q.amount), BigInt(v[pool.share] ?? 0)); if (n <= 0n || n >= s.lp) return null; const r = withdraw(s, n); add(pool.share, -n); add(ADA, r.a - F); add(pool.b, r.b); return { next: { a: s.a - r.a, b: s.b - r.b, lp: s.lp - n }, value: v, did: { kind: "withdraw", a: Number(r.a), b: Number(r.b), lp: Number(n) } };
   } catch { return null; }
 };
@@ -81,7 +82,7 @@ export class Pool {
     if (kind === "swap") { if (![h.a, h.b].includes(give) || !whole(amount) || !whole(min)) throw plainly("Enter an amount to swap."); ask = { kind, give, amount, take: give === h.a ? h.b : h.a, least: min }; value[give] = (value[give] ?? 0) + amount; }
     else if (kind === "deposit") { if (!whole(ada) || !whole(dollars)) throw plainly("Enter how much to add."); ask = { kind, a: ada, unit: h.b, b: dollars }; value[ADA] += ada; value[h.b] = dollars; }
     else if (kind === "withdraw") { if (!whole(amount)) throw plainly("Enter how much to take out."); ask = { kind, unit: h.share, amount }; value[h.share] = amount; } else throw plainly("That is not something the pool can do.");
-    const purse = await this.chain.purse(address); for (const [u, n] of Object.entries(value)) if ((purse[u] ?? 0) < n + (u === ADA ? 1_000_000 : 0)) throw plainly(u === ADA ? `You need ${((n + 1e6) / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 2 })} ADA, including 2 ADA that comes back.` : u === h.share ? "You do not have that much in the pool." : `You need $${(n / 1e6).toFixed(2)} in ${this.names[u] ?? "dollars"}.`);
+    const purse = await this.chain.purse(address); for (const [u, n] of Object.entries(value)) if ((purse[u] ?? 0) < n + (u === ADA ? 1_000_000 : 0)) throw plainly(u === ADA ? `You need ${((n + 1e6) / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 2 })} ADA, including 2.5 ADA that comes back.` : u === h.share ? "You do not have that much in the pool." : `You need $${(n / 1e6).toFixed(2)} in ${this.names[u] ?? "dollars"}.`);
     const o = { id: h.id, owner: keys.pay, most, to: { pay: { hash: keys.pay, script: false }, stake: keys.stake ? { hash: keys.stake, script: false } : null }, ask, value }; if (!run(h.state, h, o, most)) throw plainly(kind === "swap" ? "The price has moved. Look at the new amount and try again." : "That is too small for the pool.");
     return this.chain.poolPlace({ address, value, datum: orderData(o) });
   }
