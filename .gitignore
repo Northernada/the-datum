@@ -4,6 +4,7 @@ __pycache__/
 .house-wallet
 history.json
 minutes.json
+pool.json
 spent.json
 market.json
 gifts.json

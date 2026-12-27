@@ -6,6 +6,13 @@ A stablecoin order book on Midgard's Preprod test network. Orders collect for tw
     npm test            # the matching rules
     npm run launch      # the real thing, on Midgard's test network (macOS, Node 24)
 
+Next to the order book is a swap pool. It runs SundaeSwap v3's open-source contracts, unmodified, compiled for
+Midgard. It is a separate test deployment, not run or endorsed by Sundae Labs: see `sundae/NOTICE.md`.
+
+    node scripts/pool.mjs --offline    # everything the pool does, under Midgard's own validation
+
+Unlike the order book, only this exchange may settle the pool's batches, which is how v3 prevents front-running.
+
 ## Who can do what
 
 | | |

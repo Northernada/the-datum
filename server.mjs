@@ -7,6 +7,7 @@ import { candles } from "./site/core/candles.js";
 import { crowd, House } from "./site/core/crowd.js";
 import { ADA } from "./site/core/data.js";
 import { Exchange } from "./site/core/exchange.js";
+import { Pool } from "./site/core/pool.js";
 import { DOLLAR, MARKET, PracticeChain } from "./site/core/practice.js";
 
 const env = process.env, here = (p) => fileURLToPath(new URL(p, import.meta.url)), practice = process.argv.includes("--practice"), offline = process.argv.includes("--offline"), port = Number(env.PORT ?? 4190), log = (m) => console.log(`${new Date().toISOString().slice(0, 19)} ${m}`);
@@ -17,7 +18,7 @@ for (const s of ["SIGTERM", "SIGINT"]) process.on(s, async () => { await Promise
 // What the exchange's wallet spends on matching, and how often its trader moves an order, each day.
 const LIMIT = Number(env.DAILY_LIMIT ?? 25) * 1e6, MOVES = Number(env.HOUSE_MOVES ?? 1000); let spent = { day: "", matching: 0, moves: 0 };
 const today = () => { const day = new Date().toISOString().slice(0, 10); if (spent.day !== day) spent = { day, matching: 0, moves: 0 }; return spent; };
-let x = null, chain = null, gifts = null, down = "The exchange is starting.";
+let pool = null, poolDown = "The pool is not open yet.", x = null, chain = null, gifts = null, down = "The exchange is starting.";
 const GIFT = { ada: Number(env.GIFT_ADA ?? 60) * 1e6, dollars: 100e6 }, PER_DAY = Number(env.GIFTS_PER_DAY ?? 20);
 
 if (process.argv.includes("--address")) {
@@ -25,20 +26,32 @@ if (process.argv.includes("--address")) {
 }
 if (practice) {
   chain = new PracticeChain(); x = new Exchange({ chain, market: MARKET, max: 40, log, names: { [DOLLAR]: "practice dollars" } }); await x.refresh(); const c = crowd({ exchange: x, chain, units: { base: ADA, quote: DOLLAR } }); setInterval(c.bot, 3500); setInterval(c.someone, 1100); setInterval(() => x.tick().catch((e) => log(e.message)), 250);
+  chain.openPool({ ada: 20_000e6, dollars: 2_540e6 }); pool = new Pool({ chain, names: x.names, log }); await pool.refresh(); setInterval(() => pool.tick().catch((e) => log(e.message)), 250);
 } else {
   const start = async () => {
     try {
-      const { connect, secret: kept } = await import("./lib/connect.mjs"), secret = offline ? (_, make) => make() : kept; chain = offline ? (await (await import("./lib/offline.mjs")).offline()).chain : await connect(); let m = offline ? null : await load("market.json", null);
+      let kit; const { connect, secret: kept } = await import("./lib/connect.mjs"), secret = offline ? (_, make) => make() : kept; const { loadKit } = await import("./lib/connect.mjs"); kit = offline ? await (await import("./lib/offline.mjs")).offline() : { chain: await connect(), ...(await loadKit()) }; chain = kit.chain; let m = offline ? null : await load("market.json", null);
       if (!m) { m = { ...(await chain.open({ quote: chain.dollar, lot: 1_000_000, tick: 100, price: Math.round((await fair() ?? 127_000) / 100) * 100, gap: Number(env.GAP ?? 2) * 1000 })), quote: chain.dollar }; await keep("market.json", m); log(`Market opened: ${m.unit}`); }
       const made = new Exchange({ chain, market: m.unit, max: Number(env.MAX_ORDERS ?? 50), log, history: offline ? [] : await load("history.json", []), save: (v) => soon("history.json", v), minutes: offline ? [] : await load("minutes.json", []), keep: (v) => keep("minutes.json", v), names: { [chain.dollar]: "test dollars" }, thrifty: () => today().matching >= LIMIT });
       spent = offline ? spent : await load("spent.json", spent); chain.onBatch = ({ cost }) => { const t = today(), was = t.matching; t.matching += Math.max(0, cost); if (was < LIMIT && t.matching >= LIMIT) log(`Today's limit of ${LIMIT / 1e6} ADA is reached. Until tomorrow, only orders that pay their own way are matched.`); soon("spent.json", t); };
       for (let i = 0; ; i++) { try { await made.refresh(); break; } catch (e) { if (i > 30) throw e; await new Promise((r) => setTimeout(r, 1000)); } }
       x = made; gifts = offline ? {} : await load("gifts.json", {}); down = null; log(`Connected to Midgard. Wallet: ${chain.address}`);
       const beat = async () => { await x.tick().catch((e) => { x.trouble = e.message; log(e.message); }); setTimeout(beat, 400); }; void beat(); setInterval(() => x.follow().catch(() => {}), 20_000);
-      if (env.HOUSE !== "off") await house(secret);
+      if (env.POOL !== "off") void openPool(kit).catch((e) => log(`Pool: ${e.message}`)); if (env.HOUSE !== "off") await house(secret);
     } catch (e) { down = "The exchange cannot reach Midgard. It tries again every minute."; log(`Not connected: ${e.code === "ERR_MODULE_NOT_FOUND" ? "Midgard's kit was not found. Set MIDGARD_SDK to its folder." : e.message}`); setTimeout(start, 60_000); }
   };
   void start();
+}
+/** A SundaeSwap v3 pool next to the order book. Each step is written down, so a restart carries on and never pays twice. */
+async function openPool(kit) {
+  const { sundae } = await import("./lib/sundae.mjs"), sun = sundae({ desk: chain.desk, lucid: kit.lucid, options: {} }), size = Number(env.POOL_ADA ?? 400) * 1e6; let d = offline ? {} : await load("pool.json", {}), waited = 60_000;
+  for (;;) try {
+    const note = async (v) => { d = v; if (!offline) await keep("pool.json", v); };
+    if (!d.boot) { if (await chain.balance() < size + 60e6) throw Object.assign(new Error(`the pool needs ${(size + 60e6) / 1e6} test ADA in the exchange's wallet`), { short: true }); await note(await sun.deploy()); }
+    if (!d.id) { const price = await fair() ?? 127_000, dollars = Math.round(size * price / 1e6); await chain.gift(chain.address, { ada: 5e6, dollars: dollars + 1e6 }); await note(await sun.create({ ...d, unit: chain.dollar, ada: size, dollars })); log(`SundaeSwap v3 pool opened: ${d.id}`); }
+    sun.use(d); const p = new Pool({ chain: sun, max: 20, log, names: x.names }); for (let i = 0; !(await p.refresh()); i++) { if (i > 30) throw new Error("the pool cannot be found"); await new Promise((r) => setTimeout(r, 1000)); } pool = p; break;
+  } catch (e) { poolDown = e.short ? "The pool is waiting for test ADA." : "The pool could not open. It tries again shortly."; log(`Pool: ${e.message}`); await new Promise((r) => setTimeout(r, waited)); waited = Math.min(waited * 2, 3_600_000); }
+  const beat = async () => { await pool.tick().catch((e) => log(`Pool: ${e.message}`)); setTimeout(beat, pool.trouble ? 5000 : 500); }; void beat();
 }
 /** The going price of real ADA, so the test market looks sensible. */
 async function fair() { try { const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=cardano&vs_currencies=usd", { signal: AbortSignal.timeout(10_000) }), p = (await r.json()).cardano?.usd; return p > .01 && p < 100 ? Math.round(p * 1e6) : null; } catch { return null; } }
@@ -47,7 +60,12 @@ async function house(secret) {
   const { entropyFrom, makeWallet, signerFrom } = await import("./site/wallet.js"), words = await secret("house-wallet", async () => (await makeWallet()).words.join(" ")), w = await signerFrom(await entropyFrom(words.split(" ")));
   if (((await chain.purse(w.address))[ADA] ?? 0) < 100e6 && !x.orders.some((o) => o.owner === w.pay)) await chain.gift(w.address, { ada: 400e6, dollars: 1_000e6 });
   let price = null, asked = 0; const send = async (r) => { const t = today(); if (t.moves >= MOVES) return null; t.moves++; soon("spent.json", t); const { id } = await x.prepare(r); return x.finish({ id, ...(await w.sign(id)) }); }, bot = new House({ exchange: x, address: w.address, send, options: { levels: 4, lots: 20, step: .002, close: .001 }, fair: async (last) => { if (Date.now() - asked > 60_000) { asked = Date.now(); price = await fair() ?? price; } return price ?? last; } });
-  const turn = async () => { await bot.turn().catch((e) => log(`House: ${e.message}`)); setTimeout(turn, 15_000); }; void turn();
+  // Trades against the pool when it drifts more than 1% from the going price, so its price stays sensible.
+  const level = async () => {
+    const goal = price, v = pool?.view(w.pay), t = today(); if (!goal || !v?.ready || v.mine.length || Math.abs(v.price / goal - 1) < .01 || t.moves >= MOVES) return; const a = Math.sqrt(v.a * v.b / (goal / 1e6)) - v.a, buying = a < 0, amount = Math.floor(Math.min(buying ? -a * goal / 1e6 : a, buying ? 30e6 : 150e6)); if (amount < 1e5) return; t.moves++;
+    const { id } = await pool.prepare({ kind: "swap", address: w.address, give: buying ? chain.dollar : ADA, amount, least: 1 }); await chain.finish({ id, ...(await w.sign(id)) });
+  };
+  const turn = async () => { await bot.turn().catch((e) => log(`House: ${e.message}`)); await level().catch((e) => log(`House: ${e.message}`)); setTimeout(turn, 15_000); }; void turn();
 }
 const gift = async (address, visitor) => {
   const plain = (m) => Object.assign(new Error(m), { plain: true }); if (!chain.keysOf(address)) throw plain("That is not a test wallet address."); const day = new Date().toISOString().slice(0, 10), today = Object.values(gifts).filter((g) => g.day === day);
@@ -63,7 +81,9 @@ createServer(async (req, res) => {
     if (path.startsWith("/api/") && !x) return json(path === "/api/state" ? 200 : 503, path === "/api/state" ? { ready: false, trouble: down } : { error: down });
     if (path === "/api/state") { const a = q.get("address"), keys = a ? chain.keysOf(a) : null; return json(200, { ...x.view(keys?.pay), ...(keys && { purse: await chain.purse(a) }), gifts: Boolean(gifts) }); }
     if (path === "/api/candles") return json(200, candles(x.minutes, q.get("range"), x.now()));
-    const does = { "/api/prepare": (b) => x.prepare(b), "/api/finish": (b) => x.finish(b), "/api/gift": (b, ip) => gift(b.address, ip) }[path];
+    if (path === "/api/pool") { const a = q.get("address"), keys = a ? chain.keysOf(a) : null; return json(200, pool ? { ...pool.view(keys?.pay), dollar: pool.home.b, explorer: chain.explorer, ...(keys && { purse: await chain.purse(a) }) } : { ready: false, trouble: poolDown }); }
+    if (path.startsWith("/api/pool/") && !pool) return json(503, { error: poolDown });
+    const does = { "/api/prepare": (b) => x.prepare(b), "/api/finish": (b) => x.finish(b), "/api/pool/prepare": (b) => pool.prepare(b), "/api/pool/finish": (b) => chain.finish(b), "/api/gift": (b, ip) => gift(b.address, ip) }[path];
     if (req.method === "POST" && does) {
       if (!/^application\/json\b/.test(req.headers["content-type"] ?? "")) return json(415, { error: "json only" }); const ip = (env.CLIENT_IP_HEADER && req.headers[env.CLIENT_IP_HEADER]?.split(",").at(-1).trim()) || req.socket.remoteAddress, n = (hits.get(ip) ?? 0) + 1; hits.set(ip, n); if (n > 30) return json(429, { error: "Too fast. Wait a few seconds." });
       return json(200, await does(await body(req), ip));

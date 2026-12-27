@@ -3,6 +3,7 @@ import { ADA } from "./core/data.js";
 import { DEPOSIT, FEE_ALLOWANCE, RUNGS, SMALLEST, spread } from "./core/exchange.js";
 import * as purse from "./purse.js";
 import { live, practice } from "./session.js";
+import { swapScreen } from "./swap.js";
 
 const $ = (id) => document.getElementById(id), main = document.querySelector("main"), el = (t, text, ...kids) => { const [tag, c] = t.split("."), e = document.createElement(tag); if (c) e.className = c; if (text !== "" && text != null) e.textContent = text; e.append(...kids); return e; };
 const money = (micro) => `$${(micro / 1e6).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, BOX = DEPOSIT + FEE_ALLOWANCE;
@@ -100,4 +101,6 @@ const look = async () => {
   if (fresh || !history) await loadChart(); else if (main.dataset.view === "depth") pictures(); follow(); tally(); ladder(); speak(fresh); tables(); await account();
 };
 const session = window.CALLOVER?.practice ? await practice() : await live(purse);
-press($("ranges"), "range", range); more("open"); view("price"); tally(); await look(); setInterval(() => { if (!document.hidden) void look(); }, 700); setInterval(() => speak(false), 1000); addEventListener("resize", () => { pictures(); ladder(); });
+const swaps = swapScreen({ session, toast, secs, account: () => said.delete("account") }), go = (v) => { const swap = v === "swap"; $("swap").hidden = !swap; main.hidden = swap; sheet(false); press($("places"), "place", swap ? "swap" : "trade"); if (swap) void swaps.look(); else { pictures(); ladder(); } };
+$("places").onclick = (e) => { const v = e.target.dataset.place; if (v) { try { history_(v); } catch { /* the page still changes */ } go(v); } }; const history_ = (v) => { location.hash = v; }; addEventListener("hashchange", () => go(location.hash.slice(1)));
+press($("ranges"), "range", range); more("open"); go(location.hash.slice(1)); view("price"); tally(); await look(); setInterval(() => { if (!document.hidden) { void look(); if (!$("swap").hidden) void swaps.look(); } }, 700); setInterval(() => speak(false), 1000); addEventListener("resize", () => { pictures(); ladder(); });

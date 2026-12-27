@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>Callover</h1><span id="kind"></span><div id="account"></div></header>
+<header><h1>Callover</h1><nav id="places" aria-label="Screens"><button type="button" data-place="trade">Trade</button><button type="button" data-place="swap">Swap</button></nav><span id="kind"></span><div id="account"></div></header>
 <main data-view="price" data-more="open">
   <section id="strip" aria-label="The market now">
     <div class="pair"><b>ADA / USD</b><span id="price">$0.0000</span></div>
@@ -56,6 +56,30 @@
   </section>
   <nav id="act" aria-label="Trade"><button type="button" data-side="buy">Buy</button><button type="button" data-side="sell">Sell</button></nav>
 </main>
+<section id="swap" hidden aria-label="Swap">
+  <form id="swapper" class="card" novalidate>
+    <h2>Swap</h2>
+    <div class="big"><label for="pay">You pay</label><input id="pay" inputmode="decimal" autocomplete="off" value="20"><b id="payunit"></b><button type="button" class="link" id="paymax">Max</button></div>
+    <button type="button" id="flip" aria-label="Swap the other way round">↓↑</button>
+    <div class="big"><label for="get">You get about</label><output id="get" for="pay">0</output><b id="getunit"></b></div>
+    <button class="main" id="doswap">Swap</button>
+    <p class="note" id="swapnote" role="alert"></p>
+    <dl id="terms"></dl>
+  </form>
+  <form id="pooler" class="card" novalidate>
+    <h2>The pool</h2>
+    <dl id="holds"></dl>
+    <div class="tabs" id="pooltabs"><button type="button" data-do="deposit">Add money</button><button type="button" data-do="withdraw">Take it out</button></div>
+    <div class="field only-add"><label for="addada">ADA</label><input id="addada" inputmode="decimal" autocomplete="off" value="50"></div>
+    <div class="field only-add"><label for="addusd">Dollars</label><input id="addusd" inputmode="decimal" autocomplete="off"></div>
+    <div class="quick only-out" id="parts"><button type="button" data-part="25">25%</button><button type="button" data-part="50">50%</button><button type="button" data-part="75">75%</button><button type="button" data-part="100">All</button></div>
+    <p id="poolabout"></p>
+    <button class="main" id="dopool">Add money</button>
+    <p class="note" id="poolnote" role="alert"></p>
+  </form>
+  <section class="card wide2"><h2>Your swaps</h2><div id="swaps"></div></section>
+  <p id="credit">Swaps run on SundaeSwap v3's open-source contracts, compiled for Midgard. This is a separate test deployment. It is not run or endorsed by Sundae Labs, and their audits do not cover it.</p>
+</section>
 <div id="shade"></div><p id="toast" role="status"></p>
 <dialog id="box"></dialog>
 <script>window.CALLOVER={practice:false}</script>

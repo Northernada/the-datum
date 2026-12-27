@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 stop() { printf '\n%s\n' "$*"; exit 1; }
-NEED="${NEED:-1000}" WAIT="${LAUNCH_WAIT:-20}" PORT="${PORT:-4190}" LABEL=org.callover.exchange
+NEED="${NEED:-1500}" WAIT="${LAUNCH_WAIT:-20}" PORT="${PORT:-4190}" LABEL=org.callover.exchange
 
 say "1 of 4  Checking this computer"
 command -v node >/dev/null || stop "Node is missing. Install version 24 from https://nodejs.org, open a new Terminal window and run this again."
@@ -18,11 +18,11 @@ if [ -f .rehearsed ]; then echo "Already done."; else
   out="$(node server.mjs --address)" || stop "$out"
   address="$(sed -n 2p <<<"$out" | tr -d ' ')"
   balance() { sed -n 's/^Balance: \([0-9]*\).*/\1/p'; }
-  have="$(balance <<<"$out")"; [ ! -f .funded ] || NEED=500 # a rehearsal has already spent some
+  have="$(balance <<<"$out")"; [ ! -f .funded ] || NEED=900 # a rehearsal has already spent some
   if [ "${have:-0}" -lt "$NEED" ]; then
     cat <<T
 The exchange has its own new wallet, with ${have:-0} test ADA in it. It needs $NEED:
-about 250 for a rehearsal, 400 for its own trader, and the rest to give to visitors.
+about 250 for a rehearsal, 400 for its own trader, 460 to open the swap pool, and the rest to give to visitors.
 
 Send $NEED test ADA on Midgard to:
 
@@ -73,4 +73,5 @@ done
 for _ in $(seq 60); do curl -fsS --max-time 5 "http://127.0.0.1:$PORT/api/state" 2>/dev/null | grep -q '"ready":true' && OPEN=1 && break; sleep 2; done
 [ -n "${OPEN:-}" ] || stop "It started but has not opened a market yet. Copy the end of logs/exchange.log into the chat with Claude."
 echo "Open at http://127.0.0.1:$PORT on this Mac. It starts by itself when you log in."
+echo "The swap pool opens by itself a minute or so later. Its progress is in logs/exchange.log."
 echo "To let anyone use it, run:  tailscale funnel --bg --https=8443 $PORT"
