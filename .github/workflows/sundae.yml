@@ -8,13 +8,15 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
-      - uses: aiken-lang/setup-aiken@v1
-        with: { version: v1.1.24 }
       - shell: bash --noprofile --norc {0}
         run: |
-          R=/tmp/r; mkdir -p $R; cp -r sundae/contracts /tmp/c; cd /tmp/c; aiken --version > $R/version.txt
-          NO_COLOR=1 timeout 900 aiken build > $R/build.txt 2>&1; echo "exit $?" >> $R/build.txt; cp plutus.json aiken.lock $R/
-          NO_COLOR=1 timeout 1200 aiken check > $R/check.txt 2>&1; echo "exit $?" >> $R/check.txt
+          R=/tmp/r; mkdir -p $R /tmp/a
+          for v in 1.1.0 1.1.2 1.1.5 1.1.9 1.1.13 1.1.17; do
+            curl -fsSL "https://github.com/aiken-lang/aiken/releases/download/v$v/aiken-x86_64-unknown-linux-gnu.tar.gz" | tar xz -C /tmp/a --one-top-level=$v || { curl -fsSL "https://github.com/aiken-lang/aiken/releases/download/v$v/aiken-x86_64-unknown-linux-musl.tar.gz" | tar xz -C /tmp/a --one-top-level=$v; }
+            A=$(find /tmp/a/$v -type f -name aiken | head -1); rm -rf /tmp/c; cp -r sundae/contracts /tmp/c; cd /tmp/c; echo "== $v $($A --version)" >> $R/summary.txt
+            NO_COLOR=1 timeout 300 $A build > $R/build-$v.txt 2>&1; echo "build exit $?" >> $R/summary.txt; [ -f plutus.json ] && cp plutus.json $R/plutus-$v.json
+            NO_COLOR=1 timeout 400 $A check > $R/check-$v.txt 2>&1; echo "check exit $?" >> $R/summary.txt; tail -4 $R/check-$v.txt >> $R/summary.txt; cd "$GITHUB_WORKSPACE"
+          done
           cd "$GITHUB_WORKSPACE"; git config user.name "Callover"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf results; mkdir results; cp $R/* results/; git add -f results; T=$(git write-tree --prefix=results/)
           D=$(printf '040000 tree %s\tresults\n' "$T" | git mktree); git push -qf origin "$(git commit-tree $D -m "Results for $GITHUB_SHA"):refs/heads/exchange-sundae"
