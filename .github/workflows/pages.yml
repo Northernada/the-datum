@@ -1,7 +1,7 @@
 name: Put online
 # Puts the site online when a person changes it. New issues are put online by Publish.
 on:
-  push: { branches: [main], paths: ["site/**", "scripts/stamp.mjs", "scripts/share.*", ".github/workflows/pages.yml"] }
+  push: { branches: [main], paths: ["offline/**", "site/**", "scripts/stamp.mjs", "scripts/share.*", ".github/workflows/pages.yml"] }
   workflow_dispatch:
 concurrency: { group: publish }
 permissions: {}
@@ -16,6 +16,6 @@ jobs:
         with: { node-version: 24 }
       - run: node scripts/share.mjs && node scripts/stamp.mjs
       - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
+        with: { path: offline } # the paper is offline: "site" puts it back
       - id: go
         uses: actions/deploy-pages@v4

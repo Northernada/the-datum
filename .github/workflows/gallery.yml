@@ -1,8 +1,5 @@
 name: Gallery
 on:
-  schedule:
-    - cron: "4,34 * * * *"
-  push: { branches: [main], paths: [desk/verdicts.json] }
   workflow_dispatch:
 concurrency: { group: publish }
 permissions: {}
@@ -39,7 +36,7 @@ jobs:
         run: node scripts/share.mjs && node scripts/stamp.mjs
       - if: steps.keep.outputs.changed == 'yes'
         uses: actions/upload-pages-artifact@v3
-        with: { path: site }
+        with: { path: offline }
   pages:
     needs: look
     if: needs.look.outputs.changed == 'yes'

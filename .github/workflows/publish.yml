@@ -2,9 +2,6 @@ name: Publish
 # Mondays follow Intersect's weekend update; Thursdays follow Wednesday's community digest.
 # The second time is a safety net and does nothing if the issue is already out.
 on:
-  schedule:
-    - cron: "23 6 * * 1,4"
-    - cron: "23 9 * * 1,4"
   workflow_dispatch:
 concurrency: { group: publish }
 permissions: {}
@@ -31,7 +28,7 @@ jobs:
           git diff --cached --quiet || { git commit -m "Issue for $(date -u +%F)"; git pull --rebase; git push; }
       - run: node scripts/share.mjs && node scripts/stamp.mjs
       - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
+        with: { path: offline }
   pages:
     needs: issue
     runs-on: ubuntu-latest
