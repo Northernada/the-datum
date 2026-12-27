@@ -15,7 +15,12 @@ echo "Ready, using the Midgard kit that The Datum already built."
 
 say "2 of 4  Test ADA"
 if [ -f .rehearsed ]; then echo "Already done."; else
-  out="$(node server.mjs --address)" || stop "$out"
+  told=""
+  until out="$(node server.mjs --address 2>/dev/null)"; do
+    case "$out" in *"different Midgard"*|*"Refusing"*|*"Cannot find"*) stop "$out";; esac
+    [ -n "$told" ] || { echo "Midgard is not answering at the moment. Leave this window open: it checks every minute and carries on when Midgard is back."; told=1; }
+    sleep "${MIDGARD_WAIT:-60}"
+  done
   address="$(sed -n 2p <<<"$out" | tr -d ' ')"
   balance() { sed -n 's/^Balance: \([0-9]*\).*/\1/p'; }
   have="$(balance <<<"$out")"; [ ! -f .funded ] || NEED=900 # a rehearsal has already spent some
